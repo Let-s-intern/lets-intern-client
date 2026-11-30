@@ -70,7 +70,8 @@ export const useAllChallengeQuestionsQuery = ({
     ],
     queryFn: async () => {
       const res = await axiosV2.get('/admin/challenge/questions', {
-        params: { answerStatus, page: page - 1, size, userId },
+        // 서버는 페이지를 1부터 센다(0 도 1 과 같은 첫 페이지). 화면 페이지 번호를 그대로 보낸다
+        params: { answerStatus, page, size, userId },
       });
       return challengeQuestionsResponseSchema.parse(res.data.data);
     },
