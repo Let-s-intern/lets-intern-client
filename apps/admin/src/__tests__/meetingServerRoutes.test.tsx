@@ -64,11 +64,12 @@ describe('회의 서버 라우트', () => {
     ).toBeInTheDocument();
   }, 15_000);
 
-  it('시스템 관리 메뉴가 SSO 와 회의 서버를 함께 담는다', () => {
+  it('시스템 관리 메뉴가 SSO, AI 계정, 회의 서버를 함께 담는다', () => {
     const group = navData.find((item) => item.title === '시스템 관리');
 
     expect(group?.itemList).toEqual([
       { name: 'SSO 리다이렉트 화이트리스트', url: '/sso/redirect-whitelist' },
+      { name: 'AI 계정 관리', url: '/ai-accounts' },
       { name: '회의 서버 관리', url: '/meeting-servers' },
     ]);
   });

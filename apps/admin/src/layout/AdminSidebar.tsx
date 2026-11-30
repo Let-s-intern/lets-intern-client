@@ -176,6 +176,10 @@ export const navData = [
         url: '/sso/redirect-whitelist',
       },
       {
+        name: 'AI 계정 관리',
+        url: '/ai-accounts',
+      },
+      {
         name: '회의 서버 관리',
         url: '/meeting-servers',
       },
