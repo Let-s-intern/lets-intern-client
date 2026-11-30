@@ -244,4 +244,76 @@ describe('ChallengeInquiryAnswerPage', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  describe('AI 답변 표시', () => {
+    const aiQuestion = {
+      ...serverQuestion,
+      answeredByAi: true,
+      answeredAt: '2026-11-30T09:30:00',
+    };
+
+    it('AI 답변이면 표시와 답변 시각, 사람 답변으로 바뀐다는 안내를 보인다', async () => {
+      get.mockResolvedValue({ data: { data: aiQuestion } });
+
+      renderPage();
+
+      await screen.findByLabelText('답변 입력창');
+      expect(screen.getByText('AI 답변')).toBeInTheDocument();
+      expect(screen.getByText('2026-11-30 09:30에 등록됨')).toBeInTheDocument();
+      expect(
+        screen.getByText('저장하면 사람 답변으로 바뀝니다.'),
+      ).toBeInTheDocument();
+    });
+
+    it('사람 답변이면 표시와 안내가 없다', async () => {
+      get.mockResolvedValue({
+        data: {
+          data: {
+            ...serverQuestion,
+            answeredByAi: false,
+            answeredAt: '2026-11-30T10:00:00',
+          },
+        },
+      });
+
+      renderPage();
+
+      await screen.findByLabelText('답변 입력창');
+      expect(screen.queryByText('AI 답변')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('저장하면 사람 답변으로 바뀝니다.'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('답변이 없는 문의에는 표시와 안내가 없다', async () => {
+      get.mockResolvedValue({
+        data: {
+          data: {
+            ...serverQuestion,
+            answerStatus: 'WAITING',
+            answer: null,
+            answeredByAi: false,
+            answeredAt: null,
+          },
+        },
+      });
+
+      renderPage();
+
+      await screen.findByLabelText('답변 입력창');
+      expect(screen.queryByText('AI 답변')).not.toBeInTheDocument();
+      expect(
+        screen.queryByText('저장하면 사람 답변으로 바뀝니다.'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('서버 배포 전이라 새 필드가 없어도 표시 없이 열린다', async () => {
+      get.mockResolvedValue({ data: { data: serverQuestion } });
+
+      renderPage();
+
+      await screen.findByLabelText('답변 입력창');
+      expect(screen.queryByText('AI 답변')).not.toBeInTheDocument();
+    });
+  });
 });

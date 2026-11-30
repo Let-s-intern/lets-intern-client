@@ -4,6 +4,7 @@ import {
   useChallengeQuestionQuery,
 } from '@/api/challenge-question/challengeQuestion';
 import EditorApp from '@/common/lexical/EditorApp';
+import AiAnswerNotice from '@/domain/admin/challenge/inquiry/ui/AiAnswerNotice';
 import { ApiError } from '@letscareer/api';
 import { isAxiosError } from 'axios';
 import { useRef } from 'react';
@@ -138,6 +139,9 @@ const ChallengeInquiryAnswerPage = () => {
 
       <section className="mb-8">
         <p className="mb-1 text-xsmall14 font-medium text-gray-700">답변</p>
+        {question.answeredByAi && (
+          <AiAnswerNotice answeredAt={question.answeredAt} />
+        )}
         {/* 목록에서 넘긴 값은 오래됐을 수 있어, 서버 값이 확정된 뒤에 그린다 */}
         {!isPlaceholderData && (
           <EditorApp
