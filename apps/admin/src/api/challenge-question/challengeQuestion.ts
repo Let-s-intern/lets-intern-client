@@ -25,6 +25,9 @@ const challengeQuestionItemSchema = z.object({
   // 서버 배포 전이면 필드가 없다
   isAnswerRead: z.boolean().optional().default(false),
   imageUrls: z.array(z.string()).optional().default([]),
+  // 서버 배포 전이면 필드가 없다. 없으면 사람 답변으로 본다
+  answeredByAi: z.boolean().optional().default(false),
+  answeredAt: z.string().nullable().optional(),
   createDate: z.string(),
 });
 

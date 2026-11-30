@@ -80,4 +80,51 @@ describe('useChallengeQuestionQuery', () => {
     await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
     expect(result.current.data?.answer).toBe('서버 답변');
   });
+
+  it('AI 답변 필드가 오면 그대로 파싱한다', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: {
+          ...serverQuestion,
+          answeredByAi: true,
+          answeredAt: '2026-11-30T09:30:00',
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useChallengeQuestionQuery(3, 7), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.answeredByAi).toBe(true);
+    expect(result.current.data?.answeredAt).toBe('2026-11-30T09:30:00');
+  });
+
+  it('서버 배포 전이라 AI 답변 필드가 없으면 사람 답변(false)으로 파싱한다', async () => {
+    get.mockResolvedValue({ data: { data: serverQuestion } });
+
+    const { result } = renderHook(() => useChallengeQuestionQuery(3, 7), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.answeredByAi).toBe(false);
+    expect(result.current.data?.answeredAt).toBeUndefined();
+  });
+
+  it('answeredAt 이 null 이어도 파싱한다', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: { ...serverQuestion, answeredByAi: false, answeredAt: null },
+      },
+    });
+
+    const { result } = renderHook(() => useChallengeQuestionQuery(3, 7), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.answeredAt).toBeNull();
+  });
 });
