@@ -8,6 +8,7 @@ import {
 import WarningModal from '@/common/alert/WarningModal';
 import EmptyContainer from '@/common/container/EmptyContainer';
 import LoadingContainer from '@/common/loading/LoadingContainer';
+import AiAnswerBadge from '@/domain/admin/challenge/inquiry/ui/AiAnswerBadge';
 import TableLayout from '@/domain/admin/ui/table/TableLayout';
 import MuiPagination from '@/domain/program/pagination/MuiPagination';
 import { usePageableWithSearchParams } from '@/hooks/usePageableWithSearchParams';
@@ -61,9 +62,16 @@ const ChallengeInquiryPage = () => {
       {
         field: 'answerStatus',
         headerName: '답변 상태',
-        width: 100,
+        width: 170,
         valueGetter: (value) =>
           value === 'WAITING' ? '답변 대기' : '답변 완료',
+        // AI 가 남긴 답변에만 표시를 붙인다. 사람 답변과 답변 대기에는 붙이지 않는다
+        renderCell: ({ row, formattedValue }) => (
+          <div className="flex h-full items-center gap-2">
+            <span>{formattedValue}</span>
+            {row.answeredByAi && <AiAnswerBadge />}
+          </div>
+        ),
       },
       {
         field: 'isAnswerRead',

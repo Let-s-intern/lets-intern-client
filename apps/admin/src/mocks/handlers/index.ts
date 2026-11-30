@@ -4,6 +4,7 @@ import { accessLogHandlers } from './accessLog';
 import { adminFeedbackHandlers } from './adminFeedback';
 import { adminLiveMentoringHandlers } from './adminLiveMentoring';
 import { adminParticipantHandlers, adminRefundHandlers } from './adminRefund';
+import { aiAccountHandlers } from './aiAccount';
 import { ssoHandlers } from './sso';
 
 /**
@@ -21,4 +22,5 @@ export const handlers: RequestHandler[] = [
   ...adminParticipantHandlers,
   ...accessLogHandlers,
   ...ssoHandlers,
+  ...aiAccountHandlers,
 ];

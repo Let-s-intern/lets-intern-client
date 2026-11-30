@@ -233,6 +233,11 @@ const SsoRedirectWhitelistCreate = lazy(
   () => import('./domain/admin/pages/sso/SsoRedirectWhitelistCreate'),
 );
 
+// AI 계정 화이트리스트 (LC-3689)
+const AiAccounts = lazy(
+  () => import('./domain/admin/pages/ai-account/AiAccounts'),
+);
+
 // 회의 서버 (LC-3439)
 const MeetingServers = lazy(
   () => import('./domain/admin/pages/meeting-server/MeetingServers'),
@@ -608,6 +613,9 @@ export const router = createBrowserRouter([
         path: '/sso/redirect-whitelist/new',
         element: withSuspense(<SsoRedirectWhitelistCreate />),
       },
+
+      // AI 계정
+      { path: '/ai-accounts', element: withSuspense(<AiAccounts />) },
 
       // 회의 서버
       { path: '/meeting-servers', element: withSuspense(<MeetingServers />) },
