@@ -43,7 +43,7 @@ describe('useAllChallengeQuestionsQuery', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(get).toHaveBeenCalledWith('/admin/challenge/questions', {
-      params: { answerStatus: undefined, page: 0, size: 20, userId: 7 },
+      params: { answerStatus: undefined, page: 1, size: 20, userId: 7 },
     });
     expect(queryClient.getQueryCache().getAll()[0].queryKey).toEqual([
       CHALLENGE_QUESTIONS_QUERY_KEY,
@@ -60,7 +60,8 @@ describe('useAllChallengeQuestionsQuery', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(get.mock.calls[0][1].params.userId).toBeUndefined();
-    expect(get.mock.calls[0][1].params.page).toBe(1);
+    // 서버는 페이지를 1부터 센다. 화면 페이지 번호를 그대로 보낸다
+    expect(get.mock.calls[0][1].params.page).toBe(2);
     expect(queryClient.getQueryCache().getAll()[0].queryKey).toEqual([
       CHALLENGE_QUESTIONS_QUERY_KEY,
       'all',
