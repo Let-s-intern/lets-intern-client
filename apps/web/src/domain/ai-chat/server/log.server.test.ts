@@ -140,4 +140,25 @@ describe('AI 상담 Turso 로그', () => {
       placement: 'program_catalog',
     });
   });
+
+  it('뷰에서 질문과 띄운 항목, 항목별 클릭 수를 한 번에 본다', async () => {
+    const rows = (
+      await db.execute(
+        'SELECT created_at_kst, placement, query, item_rank, item_key, click_count, first_clicked_at_kst FROM ai_chat_log_view ORDER BY item_rank',
+      )
+    ).rows;
+    expect(rows.map((r) => [r.item_key, r.click_count])).toEqual([
+      ['c1', 0],
+      ['c2', 1],
+    ]);
+    expect(rows[0]).toMatchObject({
+      placement: 'home',
+      query: '자소서 첨삭 받고 싶어요',
+      first_clicked_at_kst: null,
+    });
+    expect(String(rows[1].first_clicked_at_kst)).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/,
+    );
+    expect(String(rows[0].created_at_kst)).toMatch(/^\d{4}-/);
+  });
 });
