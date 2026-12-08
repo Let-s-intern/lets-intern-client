@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,18 @@ const isAdminQuery = vi.fn();
 // 사이드바는 어드민 여부만 확인하고 그린다. 조회 자체는 이 테스트의 관심사가 아니다.
 vi.mock('@/api/user/user', () => ({
   useIsAdminQuery: () => isAdminQuery(),
+}));
+
+const pinnedUrls = vi.fn();
+const putPinnedMenu = vi.fn();
+
+// 고정 메뉴는 서버에 저장된 주소 목록을 그린다
+vi.mock('@/api/pinned-menu/pinnedMenu', () => ({
+  useAdminPinnedMenuQuery: () => ({ data: pinnedUrls() }),
+  usePutAdminPinnedMenuMutation: () => ({
+    mutate: putPinnedMenu,
+    isPending: false,
+  }),
 }));
 
 const renderSidebar = (path = '/') =>
@@ -25,6 +38,8 @@ const historyGroup = () =>
 
 beforeEach(() => {
   isAdminQuery.mockReturnValue({ data: true, isLoading: false });
+  pinnedUrls.mockReturnValue(['/users', '/coupons', '/magnet/list']);
+  putPinnedMenu.mockReset();
 });
 
 describe('AdminSidebar 히스토리 그룹', () => {
@@ -194,7 +209,8 @@ describe('AdminSidebar 고정 메뉴', () => {
     expect(titles[0]).toBe('고정 메뉴');
   });
 
-  it('커리어 DB, 쿠폰 관리, 마그넷 관리/등록 세 항목을 둔다', () => {
+  it('서버에 저장된 순서대로 메뉴 이름과 주소를 그린다', () => {
+    pinnedUrls.mockReturnValue(['/magnet/list', '/users']);
     renderSidebar();
 
     const links = within(pinnedGroup()).getAllByRole('link');
@@ -202,9 +218,59 @@ describe('AdminSidebar 고정 메뉴', () => {
     expect(
       links.map((link) => [link.textContent, link.getAttribute('href')]),
     ).toEqual([
-      ['커리어 DB', '/users'],
-      ['쿠폰 관리', '/coupons'],
       ['마그넷 관리/등록', '/magnet/list'],
+      ['커리어 DB', '/users'],
     ]);
+  });
+
+  it('메뉴에서 사라진 주소는 그리지 않는다', () => {
+    pinnedUrls.mockReturnValue(['/removed-menu', '/coupons']);
+    renderSidebar();
+
+    expect(
+      within(pinnedGroup())
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['쿠폰 관리']);
+  });
+
+  it('편집 창에서 순서를 바꿔 저장하면 그 순서로 보낸다', async () => {
+    renderSidebar();
+
+    await userEvent.click(screen.getByRole('button', { name: '편집' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: '마그넷 관리/등록 위로' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: '저장' }));
+
+    expect(putPinnedMenu).toHaveBeenCalledWith(
+      ['/users', '/magnet/list', '/coupons'],
+      expect.anything(),
+    );
+  });
+
+  it('편집 창에서 체크하면 맨 뒤에 붙고, 해제하면 빠진다', async () => {
+    renderSidebar();
+
+    await userEvent.click(screen.getByRole('button', { name: '편집' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.click(within(dialog).getByLabelText('쿠폰 관리'));
+    await userEvent.click(within(dialog).getByLabelText('리드 이벤트'));
+    await userEvent.click(within(dialog).getByRole('button', { name: '저장' }));
+
+    expect(putPinnedMenu).toHaveBeenCalledWith(
+      ['/users', '/magnet/list', '/leads/events'],
+      expect.anything(),
+    );
+  });
+
+  it('밖으로 나가는 링크는 고를 수 없다', async () => {
+    renderSidebar();
+
+    await userEvent.click(screen.getByRole('button', { name: '편집' }));
+
+    expect(
+      within(screen.getByRole('dialog')).queryByLabelText('홈페이지로 이동'),
+    ).not.toBeInTheDocument();
   });
 });

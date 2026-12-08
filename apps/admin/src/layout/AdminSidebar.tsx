@@ -1,9 +1,14 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { ImExit } from 'react-icons/im';
 import { IoIosArrowDown } from 'react-icons/io';
 import { Link, useLocation } from 'react-router-dom';
 
+import {
+  useAdminPinnedMenuQuery,
+  usePutAdminPinnedMenuMutation,
+} from '@/api/pinned-menu/pinnedMenu';
 import { useIsAdminQuery } from '@/api/user/user';
+import PinnedMenuEditDialog from './pinned-menu/PinnedMenuEditDialog';
 import AdminSidebarSearch from './sidebar-search/AdminSidebarSearch';
 import StatsEmbedSection from './StatsEmbedSection';
 
@@ -268,18 +273,36 @@ export const navData = [
   },
 ];
 
+const PINNED_TITLE = '고정 메뉴';
+
+/** 고정할 수 있는 메뉴. 밖으로 나가는 링크는 뺀다 */
+const pinnableSections = navData
+  .map((section) => ({
+    title: section.title,
+    itemList: section.itemList
+      .filter((item) => !('external' in item && item.external))
+      .map(({ name, url }) => ({ name, url })),
+  }))
+  .filter((section) => section.itemList.length > 0);
+
+const pinnableNameByUrl = new Map(
+  pinnableSections.flatMap((section) =>
+    section.itemList.map((item) => [item.url, item.name] as const),
+  ),
+);
+
 /**
- * 운영이 가장 자주 쓰는 메뉴. 검색 바로 아래에 모든 어드민 공통으로 고정한다.
+ * 서버에 저장된 고정 메뉴 주소를 사이드바 그룹 모양으로 바꾼다. 모든 어드민이 같은 목록을 본다.
+ * 이름은 navData 에서 찾고, 메뉴에서 사라진 주소는 뺀다.
  * navData 에는 넣지 않는다. 넣으면 메뉴 검색 결과에 같은 항목이 두 번 나온다.
  */
-export const pinnedNavSection = {
-  title: '고정 메뉴',
-  itemList: [
-    { name: '커리어 DB', url: '/users' },
-    { name: '쿠폰 관리', url: '/coupons' },
-    { name: '마그넷 관리/등록', url: '/magnet/list' },
-  ],
-};
+export const toPinnedNavSection = (urls: string[]) => ({
+  title: PINNED_TITLE,
+  itemList: urls.flatMap((url) => {
+    const name = pinnableNameByUrl.get(url);
+    return name ? [{ name, url }] : [];
+  }),
+});
 
 /**
  * 지금 주소에 해당하는 메뉴 주소. 같은 주소거나 그 아래 경로면 맞고, 여럿이 맞으면 가장 긴 것을 고른다.
@@ -297,8 +320,13 @@ export const AdminSidebar = () => {
   const { data: isAdmin, isLoading } = useIsAdminQuery();
   const { pathname } = useLocation();
   const activeUrl = findActiveNavUrl(pathname);
+  const { data: pinnedUrls = [] } = useAdminPinnedMenuQuery(!!isAdmin);
+  const putPinnedMenu = usePutAdminPinnedMenuMutation();
+  const [isEditingPinned, setIsEditingPinned] = useState(false);
 
   if (isLoading || !isAdmin) return null;
+
+  const pinnedNavSection = toPinnedNavSection(pinnedUrls);
 
   return (
     <aside>
@@ -313,9 +341,19 @@ export const AdminSidebar = () => {
                 <h3 className="text-xsmall16 font-medium">
                   {navSection.title}
                 </h3>
-                <i className="text-xl text-neutral-600">
-                  <IoIosArrowDown />
-                </i>
+                {navSection.title === PINNED_TITLE ? (
+                  <button
+                    type="button"
+                    className="text-xsmall14 text-neutral-400 hover:text-white"
+                    onClick={() => setIsEditingPinned(true)}
+                  >
+                    편집
+                  </button>
+                ) : (
+                  <i className="text-xl text-neutral-600">
+                    <IoIosArrowDown />
+                  </i>
+                )}
               </div>
               <ul>
                 {navSection.itemList.map((navItem, index) => {
@@ -359,6 +397,20 @@ export const AdminSidebar = () => {
           </Fragment>
         ))}
       </nav>
+      {isEditingPinned && (
+        <PinnedMenuEditDialog
+          sections={pinnableSections}
+          pinnedUrls={pinnedNavSection.itemList.map((item) => item.url)}
+          isSaving={putPinnedMenu.isPending}
+          onClose={() => setIsEditingPinned(false)}
+          onSave={(urls) =>
+            putPinnedMenu.mutate(urls, {
+              onSuccess: () => setIsEditingPinned(false),
+              onError: () => alert('고정 메뉴를 저장하지 못했습니다.'),
+            })
+          }
+        />
+      )}
     </aside>
   );
 };
