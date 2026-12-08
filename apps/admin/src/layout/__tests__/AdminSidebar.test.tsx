@@ -177,3 +177,34 @@ describe('AdminSidebar 멘토 관리 그룹 (LC-3492)', () => {
     ).toHaveLength(1);
   });
 });
+
+/** 운영이 가장 자주 쓰는 메뉴는 검색 없이 바로 누르게 맨 위에 고정한다 */
+describe('AdminSidebar 고정 메뉴', () => {
+  const pinnedGroup = () =>
+    screen.getByRole('heading', { name: '고정 메뉴' }).closest('div')!
+      .parentElement!;
+
+  it('고정 메뉴가 첫 번째 그룹이다', () => {
+    renderSidebar();
+
+    const titles = screen
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+
+    expect(titles[0]).toBe('고정 메뉴');
+  });
+
+  it('커리어 DB, 쿠폰 관리, 마그넷 관리/등록 세 항목을 둔다', () => {
+    renderSidebar();
+
+    const links = within(pinnedGroup()).getAllByRole('link');
+
+    expect(
+      links.map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['커리어 DB', '/users'],
+      ['쿠폰 관리', '/coupons'],
+      ['마그넷 관리/등록', '/magnet/list'],
+    ]);
+  });
+});

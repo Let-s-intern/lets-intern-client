@@ -269,6 +269,19 @@ export const navData = [
 ];
 
 /**
+ * 운영이 가장 자주 쓰는 메뉴. 검색 바로 아래에 모든 어드민 공통으로 고정한다.
+ * navData 에는 넣지 않는다. 넣으면 메뉴 검색 결과에 같은 항목이 두 번 나온다.
+ */
+export const pinnedNavSection = {
+  title: '고정 메뉴',
+  itemList: [
+    { name: '커리어 DB', url: '/users' },
+    { name: '쿠폰 관리', url: '/coupons' },
+    { name: '마그넷 관리/등록', url: '/magnet/list' },
+  ],
+};
+
+/**
  * 지금 주소에 해당하는 메뉴 주소. 같은 주소거나 그 아래 경로면 맞고, 여럿이 맞으면 가장 긴 것을 고른다.
  * `/mentors/7`(멘토 상세)은 「멘토 목록」 이지만 `/mentors/pick` 은 「렛커 픽」 하나만 켜진다.
  */
@@ -291,7 +304,7 @@ export const AdminSidebar = () => {
     <aside>
       <nav className="sticky left-0 top-0 z-50 flex h-screen w-48 flex-col gap-4 overflow-y-auto bg-[#353535] py-20 pt-4 text-white shadow-xl">
         <AdminSidebarSearch navData={navData} />
-        {navData.map((navSection, index) => (
+        {[pinnedNavSection, ...navData].map((navSection, index) => (
           <Fragment key={index}>
             {/* 통계(PostHog 임베드) 드롭다운은 나가기 바로 위에 둔다. */}
             {navSection.title === '나가기' && <StatsEmbedSection />}
