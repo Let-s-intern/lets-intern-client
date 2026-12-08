@@ -2,7 +2,7 @@ import { ArrowUp, Sparkles } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 
 import { AI_CHAT_QUERY_MAX_LENGTH } from '../constants/aiChat';
-import { AiChatResponse, AiChatTurn } from '../types/aiChat';
+import { AiChatItem, AiChatResponse, AiChatTurn } from '../types/aiChat';
 import MarkdownText from './MarkdownText';
 import PanelView from './PanelView';
 
@@ -29,10 +29,12 @@ const ChatPanel = ({
   turns,
   isPending,
   onAsk,
+  onItemClick,
 }: {
   turns: AiChatTurn[];
   isPending: boolean;
   onAsk: (query: string) => void;
+  onItemClick: (turn: AiChatTurn, item: AiChatItem, position: number) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -97,7 +99,12 @@ const ChatPanel = ({
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}
             {turn.status === 'done' && turn.result?.panel && (
               <div className="min-w-0 pl-9 md:hidden">
-                <PanelView panel={turn.result.panel} />
+                <PanelView
+                  panel={turn.result.panel}
+                  onItemClick={(item, position) =>
+                    onItemClick(turn, item, position)
+                  }
+                />
               </div>
             )}
           </div>

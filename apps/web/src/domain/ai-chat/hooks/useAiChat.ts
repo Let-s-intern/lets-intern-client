@@ -1,8 +1,10 @@
 import { User, useUserQuery } from '@/api/user/user';
 import { useRef, useState } from 'react';
 
-import { AI_CHAT_API_PATH } from '../constants/aiChat';
+import { AI_CHAT_API_PATH, AI_CHAT_CLICK_API_PATH } from '../constants/aiChat';
 import {
+  AiChatClickLog,
+  AiChatItem,
   AiChatLogMeta,
   AiChatMessage,
   AiChatResponse,
@@ -23,6 +25,10 @@ function getAnonId() {
   } catch {
     return null;
   }
+}
+
+function getDevice() {
+  return window.matchMedia('(min-width: 768px)').matches ? 'desktop' : 'mobile';
 }
 
 /** 로그용 프로필. 계좌·관리자 메모는 보내지 않는다 */
@@ -65,6 +71,16 @@ async function postAiChat(params: {
   return res.json();
 }
 
+/** 클릭 로그는 이동을 막지 않도록 기다리지 않고, 페이지를 떠나도 보내지도록 keepalive 로 보낸다 */
+function postAiChatClick(click: AiChatClickLog) {
+  fetch(AI_CHAT_CLICK_API_PATH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(click),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 /** 답이 온 턴만 대화 이력으로 서버에 보낸다 */
 function toHistory(turns: AiChatTurn[]): AiChatMessage[] {
   return turns.flatMap((turn) =>
@@ -87,8 +103,9 @@ export default function useAiChat() {
 
   const ask = async (query: string, prevTurns: AiChatTurn[]) => {
     const id = nextId.current++;
+    const logId = crypto.randomUUID();
     const conversation = conversationId.current;
-    setTurns([...prevTurns, { id, query, status: 'pending' }]);
+    setTurns([...prevTurns, { id, logId, query, status: 'pending' }]);
 
     const update = (patch: Partial<AiChatTurn>) => {
       if (conversation !== conversationId.current) return;
@@ -102,12 +119,13 @@ export default function useAiChat() {
         query,
         history: toHistory(prevTurns),
         meta: {
+          turnId: logId,
           conversationId: conversationKey.current,
           turnIndex: prevTurns.length,
           anonId: getAnonId(),
-          device: window.matchMedia('(min-width: 768px)').matches
-            ? 'desktop'
-            : 'mobile',
+          device: getDevice(),
+          pagePath: window.location.pathname,
+          referrer: document.referrer || null,
         },
         user: toUserSnapshot(user),
       });
@@ -133,6 +151,26 @@ export default function useAiChat() {
     reset: () => {
       conversationId.current++;
       setTurns([]);
+    },
+    /** 패널 항목을 누르면 그 질문에 묶어 남긴다. position 은 화면에 보인 순서 */
+    trackClick: (turn: AiChatTurn, item: AiChatItem, position: number) => {
+      const panelType = turn.result?.panel?.type;
+      if (!panelType) return;
+      postAiChatClick({
+        turnId: turn.logId,
+        conversationId: conversationKey.current,
+        turnIndex: turns.indexOf(turn),
+        anonId: getAnonId(),
+        userId: user?.userId ?? null,
+        device: getDevice(),
+        pagePath: window.location.pathname,
+        panelType,
+        itemKey: item.key,
+        itemKind: item.kind,
+        itemTitle: item.title,
+        href: item.href,
+        position,
+      });
     },
   };
 }

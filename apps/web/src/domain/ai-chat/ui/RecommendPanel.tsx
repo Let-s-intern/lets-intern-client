@@ -2,11 +2,17 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 import { AI_CHAT_KIND_LABEL } from '../constants/aiChat';
-import { AiChatItem } from '../types/aiChat';
+import { AiChatItem, AiChatItemClickHandler } from '../types/aiChat';
 import ItemThumbnail from './ItemThumbnail';
 import ProgramMeta from './ProgramMeta';
 
-const RecommendPanel = ({ items }: { items: AiChatItem[] }) => {
+const RecommendPanel = ({
+  items,
+  onItemClick,
+}: {
+  items: AiChatItem[];
+  onItemClick: AiChatItemClickHandler;
+}) => {
   // 프로그램을 먼저, 블로그는 맨 뒤로. 같은 종류 안에서는 관련도 순서를 유지한다
   const sorted = [
     ...items.filter((item) => item.kind !== 'BLOG'),
@@ -19,11 +25,12 @@ const RecommendPanel = ({ items }: { items: AiChatItem[] }) => {
         추천 프로그램
       </h3>
       <ul className="mt-3 flex min-h-0 flex-col gap-2.5 md:flex-1 md:overflow-y-auto">
-        {sorted.map((item) => (
+        {sorted.map((item, index) => (
           <li key={item.key}>
             <Link
               href={item.href}
               className="ai_chat_recommend flex gap-3 rounded-sm border border-neutral-85 bg-white p-3 transition-colors hover:border-primary"
+              onClick={() => onItemClick(item, index)}
               data-url={item.href}
               data-text={item.title}
             >

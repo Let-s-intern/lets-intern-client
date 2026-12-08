@@ -1,6 +1,7 @@
 import { AiChatItemKind } from '../types/aiChat';
 
 export const AI_CHAT_API_PATH = '/api/ai-chat';
+export const AI_CHAT_CLICK_API_PATH = '/api/ai-chat/click';
 
 export const AI_CHAT_QUERY_MAX_LENGTH = 200;
 /** 서버로 보내는 이전 대화 수와 메시지당 길이 상한 (비용·남용 방지) */
