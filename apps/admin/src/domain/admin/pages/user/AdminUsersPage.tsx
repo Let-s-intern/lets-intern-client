@@ -5,6 +5,7 @@ import AdminUserFilter from '@/domain/admin/user/users/filter/AdminUserFilter';
 import UserAdminTable from '@/domain/admin/user/users/table-content/UserAdminTable';
 import { usePaginationModelWithSearchParams } from '@/hooks/usePaginationModelWithSearchParams';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 const AdminUsersPage = () => {
   const { paginationModel, handlePaginationModelChange } =
@@ -13,6 +14,10 @@ const AdminUsersPage = () => {
   // UserAdminTable은 pageNum이 1부터 시작하므로 변환 필요
   const pageNum = paginationModel.page + 1;
   const pageSize = paginationModel.pageSize;
+  // 참여자 보기에서 이름·이메일을 눌러 들어오면 그 값으로 검색된 채 연다
+  const [searchParams] = useSearchParams();
+  const initialName = searchParams.get('name') ?? '';
+  const initialEmail = searchParams.get('email') ?? '';
   const [searchValues, setSearchValues] = useState<{
     createDate: string;
     name: string;
@@ -29,8 +34,8 @@ const AdminUsersPage = () => {
     memo: string;
   }>({
     createDate: '',
-    name: '',
-    email: '',
+    name: initialName,
+    email: initialEmail,
     phoneNum: '',
     university: '',
     wishJob: '',
@@ -74,7 +79,16 @@ const AdminUsersPage = () => {
       </Header>
       <main>
         <div className="mb-4">
-          <AdminUserFilter setSearchValues={setSearchValues} />
+          <AdminUserFilter
+            setSearchValues={setSearchValues}
+            defaultSearch={
+              initialEmail
+                ? { category: 'email', text: initialEmail }
+                : initialName
+                  ? { category: 'name', text: initialName }
+                  : undefined
+            }
+          />
         </div>
         {isError ? (
           <div className="py-4 text-center">에러가 발생했습니다.</div>
