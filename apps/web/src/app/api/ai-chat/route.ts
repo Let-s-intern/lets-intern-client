@@ -56,6 +56,7 @@ function parseMeta(raw: unknown): AiChatLogMeta {
     turnIndex: typeof m.turnIndex === 'number' ? m.turnIndex : null,
     anonId: str(m.anonId),
     device: m.device === 'mobile' || m.device === 'desktop' ? m.device : null,
+    placement: str(m.placement),
     pagePath: str(m.pagePath),
     referrer: str(m.referrer),
   };

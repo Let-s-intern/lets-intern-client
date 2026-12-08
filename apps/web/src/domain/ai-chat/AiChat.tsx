@@ -11,11 +11,13 @@ import {
   AI_CHAT_QUERY_MAX_LENGTH,
 } from './constants/aiChat';
 import useAiChat from './hooks/useAiChat';
-import type { AiChatItem } from './types/aiChat';
+import type { AiChatItem, AiChatPlacement } from './types/aiChat';
 import ChatPanel from './ui/ChatPanel';
 import PanelView from './ui/PanelView';
 
 interface AiChatProps {
+  /** 이 입력창을 배치한 화면. 질문·클릭 로그에 남는다 */
+  placement: AiChatPlacement;
   /** 대화 시작·종료를 바깥(배치하는 화면)에 알린다. 제목 축소·배너 숨김 등에 쓴다 */
   onChattingChange?: (isChatting: boolean) => void;
   /** 상단 입력창으로 질문할 때마다 호출된다. 대화 영역으로 스크롤할 때 쓴다 */
@@ -55,6 +57,7 @@ function useRotatingPlaceholder(enabled: boolean) {
  * 패널(추천·비교)은 AI 가 도구를 호출한 마지막 답변에서만 연다.
  */
 const AiChat = ({
+  placement,
   onChattingChange,
   onAsk,
   mobileHeightClassName,
@@ -69,7 +72,8 @@ const AiChat = ({
     !query && !fixedPlaceholder,
   );
   const placeholder = fixedPlaceholder ?? rotatingPlaceholder;
-  const { turns, isPending, start, followUp, reset, trackClick } = useAiChat();
+  const { turns, isPending, start, followUp, reset, trackClick } =
+    useAiChat(placement);
   const isChatting = turns.length > 0;
 
   useEffect(() => {

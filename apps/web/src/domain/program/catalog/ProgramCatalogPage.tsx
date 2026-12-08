@@ -124,6 +124,7 @@ const ProgramCatalogPage = () => {
           상황을 알려주시면 관련 프로그램과 추천 이유를 함께 보여드려요.
         </p>
         <AiChat
+          placement="program_catalog"
           placeholder="자소서를 어디서부터 써야 할지 모르겠어요"
           submitLabel="추천받기"
           suggestions={AI_SUGGESTIONS}

@@ -57,6 +57,7 @@ const HomeHero = () => {
       )}
 
       <AiChat
+        placement="home"
         onChattingChange={setIsChatting}
         onAsk={() => setAskCount((n) => n + 1)}
         mobileHeightClassName={MOBILE_CHAT_HEIGHT}

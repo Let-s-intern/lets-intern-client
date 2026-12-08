@@ -7,6 +7,7 @@ import {
   AiChatItem,
   AiChatLogMeta,
   AiChatMessage,
+  AiChatPlacement,
   AiChatResponse,
   AiChatTurn,
   AiChatUserSnapshot,
@@ -93,7 +94,7 @@ function toHistory(turns: AiChatTurn[]): AiChatMessage[] {
   );
 }
 
-export default function useAiChat() {
+export default function useAiChat(placement: AiChatPlacement) {
   const [turns, setTurns] = useState<AiChatTurn[]>([]);
   const { data: user } = useUserQuery();
   const conversationKey = useRef<string | null>(null);
@@ -124,6 +125,7 @@ export default function useAiChat() {
           turnIndex: prevTurns.length,
           anonId: getAnonId(),
           device: getDevice(),
+          placement,
           pagePath: window.location.pathname,
           referrer: document.referrer || null,
         },
@@ -163,6 +165,7 @@ export default function useAiChat() {
         anonId: getAnonId(),
         userId: user?.userId ?? null,
         device: getDevice(),
+        placement,
         pagePath: window.location.pathname,
         panelType,
         itemKey: item.key,

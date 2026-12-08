@@ -28,6 +28,7 @@ function parseClick(raw: unknown): AiChatClickLog | null {
     anonId: str(c.anonId),
     userId: num(c.userId),
     device: c.device === 'mobile' || c.device === 'desktop' ? c.device : null,
+    placement: str(c.placement),
     pagePath: str(c.pagePath),
     panelType,
     itemKey,

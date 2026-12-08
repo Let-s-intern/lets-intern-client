@@ -53,6 +53,7 @@ const meta = {
   turnIndex: 0,
   anonId: 'anon-1',
   device: 'desktop' as const,
+  placement: 'home',
   pagePath: '/',
   referrer: null,
 };
@@ -84,6 +85,7 @@ describe('AI 상담 Turso 로그', () => {
       source: 'ai',
       prompt_tokens: 1200,
       user_agent: 'jest',
+      placement: 'home',
       marketing_agree: null,
     });
     expect(JSON.parse(String(turn[0].tool_calls))).toEqual(trace.toolCalls);
@@ -108,7 +110,8 @@ describe('AI 상담 Turso 로그', () => {
         anonId: 'anon-1',
         userId: 7,
         device: 'mobile',
-        pagePath: '/',
+        placement: 'program_catalog',
+        pagePath: '/program',
         panelType: 'recommend',
         itemKey: 'c2',
         itemKind: 'CHALLENGE',
@@ -121,7 +124,7 @@ describe('AI 상담 Turso 로그', () => {
 
     const joined = (
       await db.execute(`
-        SELECT t.query, i.rank, c.item_key, c.position, c.user_id
+        SELECT t.query, i.rank, c.item_key, c.position, c.user_id, c.placement
         FROM ai_chat_clicks c
         JOIN ai_chat_turns t ON t.turn_id = c.turn_id
         JOIN ai_chat_turn_items i ON i.turn_id = c.turn_id AND i.item_key = c.item_key
@@ -134,6 +137,7 @@ describe('AI 상담 Turso 로그', () => {
       item_key: 'c2',
       position: 1,
       user_id: 7,
+      placement: 'program_catalog',
     });
   });
 });

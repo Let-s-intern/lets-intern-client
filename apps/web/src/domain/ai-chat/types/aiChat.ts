@@ -103,6 +103,9 @@ export interface AiChatUserSnapshot {
   marketingAgree: boolean | null;
 }
 
+/** 로그용: AI 상담 입력창을 배치한 화면. 어디서 묻고 눌렀는지 구분한다 */
+export type AiChatPlacement = 'home' | 'program_catalog';
+
 /** 로그용: 대화·기기 정보 */
 export interface AiChatLogMeta {
   turnId: string | null;
@@ -110,7 +113,8 @@ export interface AiChatLogMeta {
   turnIndex: number | null;
   anonId: string | null;
   device: 'mobile' | 'desktop' | null;
-  /** 질문한 화면 경로 (홈, 프로그램 목록 등) */
+  placement: string | null;
+  /** 질문한 화면 경로 */
   pagePath: string | null;
   referrer: string | null;
 }
@@ -150,6 +154,7 @@ export interface AiChatClickLog {
   anonId: string | null;
   userId: number | null;
   device: 'mobile' | 'desktop' | null;
+  placement: string | null;
   pagePath: string | null;
   panelType: AiChatPanel['type'];
   itemKey: string;

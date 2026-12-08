@@ -27,6 +27,7 @@ const SCHEMA = [
     anon_id TEXT,
     user_id INTEGER,
     device TEXT,
+    placement TEXT,
     page_path TEXT,
     referrer TEXT,
     user_agent TEXT,
@@ -66,6 +67,7 @@ const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS ai_chat_turns_created_at ON ai_chat_turns (created_at)`,
   `CREATE INDEX IF NOT EXISTS ai_chat_turns_conversation ON ai_chat_turns (conversation_id)`,
+  `CREATE INDEX IF NOT EXISTS ai_chat_turns_placement ON ai_chat_turns (placement, created_at)`,
   `CREATE TABLE IF NOT EXISTS ai_chat_turn_items (
     turn_id TEXT NOT NULL,
     rank INTEGER NOT NULL,
@@ -87,6 +89,7 @@ const SCHEMA = [
     anon_id TEXT,
     user_id INTEGER,
     device TEXT,
+    placement TEXT,
     page_path TEXT,
     user_agent TEXT,
     panel_type TEXT,
@@ -157,14 +160,14 @@ export async function logAiChat({
   await write([
     {
       sql: `INSERT OR IGNORE INTO ai_chat_turns (
-        turn_id, conversation_id, turn_index, anon_id, user_id, device, page_path, referrer, user_agent,
+        turn_id, conversation_id, turn_index, anon_id, user_id, device, placement, page_path, referrer, user_agent,
         query, history_length, answer, mode, source, panel_type, item_count,
         tool_calls, follow_up, model, prompt_tokens, completion_tokens, cache_hit_tokens, catalog_size,
         latency_ms, error,
         user_name, user_email, user_contact_email, user_phone, user_nickname,
         university, major, grade, career_type, wish_field, wish_job, wish_industry,
         wish_employment_type, wish_company, inflow_path, auth_provider, marketing_agree
-      ) VALUES (${Array(42).fill('?').join(', ')})`,
+      ) VALUES (${Array(43).fill('?').join(', ')})`,
       args: [
         turnId,
         meta.conversationId,
@@ -172,6 +175,7 @@ export async function logAiChat({
         meta.anonId,
         user?.userId ?? null,
         meta.device,
+        meta.placement,
         meta.pagePath,
         meta.referrer,
         userAgent,
@@ -236,9 +240,9 @@ export async function logAiChatClick(
   await write([
     {
       sql: `INSERT INTO ai_chat_clicks (
-        turn_id, conversation_id, turn_index, anon_id, user_id, device, page_path, user_agent,
+        turn_id, conversation_id, turn_index, anon_id, user_id, device, placement, page_path, user_agent,
         panel_type, item_key, item_kind, item_title, href, position
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         click.turnId,
         click.conversationId,
@@ -246,6 +250,7 @@ export async function logAiChatClick(
         click.anonId,
         click.userId,
         click.device,
+        click.placement,
         click.pagePath,
         userAgent,
         click.panelType,
