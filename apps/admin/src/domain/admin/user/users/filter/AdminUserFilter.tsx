@@ -7,14 +7,16 @@ import ActionButton from '../../../ui/button/ActionButton';
 
 interface FilterProps {
   setSearchValues: (searchValues: any) => void;
+  /** 주소로 받은 검색 조건. 분류와 입력칸에 미리 채워 무엇으로 찾았는지 보이게 한다 */
+  defaultSearch?: { category: 'name' | 'email'; text: string };
 }
 
-const AdminUserFilter = ({ setSearchValues }: FilterProps) => {
+const AdminUserFilter = ({ setSearchValues, defaultSearch }: FilterProps) => {
   const navigate = useNavigate();
   const [values, setValues] = useState<any>({
-    category: 'name',
+    category: defaultSearch?.category ?? 'name',
   });
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(defaultSearch?.text ?? '');
   const [isShowAlert, setIsShowAlert] = useState(false);
 
   const handleCategoryChange = (e: any) => {

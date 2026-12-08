@@ -37,6 +37,30 @@ const DownloadTDs = ({
   </>
 );
 
+/**
+ * 구매자를 커리어 DB 에서 바로 찾게 한다. 그 값으로 검색된 목록을 새 탭에 연다.
+ * 새 탭이라 참여자 목록에서 보던 자리를 잃지 않는다.
+ */
+const UserSearchLink = ({
+  field,
+  value,
+}: {
+  field: 'name' | 'email';
+  value?: string | null;
+}) => {
+  if (!value) return null;
+  return (
+    <a
+      href={`/users?${new URLSearchParams({ [field]: value })}`}
+      target="_blank"
+      rel="noreferrer"
+      className="text-blue-600 underline"
+    >
+      {value}
+    </a>
+  );
+};
+
 interface Props {
   applicationItem:
     | ChallengeApplication
@@ -151,9 +175,11 @@ const TableRow = ({
     <tr id={`application-${applicationId}`}>
       <TD>{applicationInfo.orderId}</TD>
       <TD>
-        <span>{applicationInfo.name}</span>
+        <UserSearchLink field="name" value={applicationInfo.name} />
       </TD>
-      <TD>{applicationInfo.email}</TD>
+      <TD>
+        <UserSearchLink field="email" value={applicationInfo.email} />
+      </TD>
       <TD>{applicationInfo.phoneNum}</TD>
       {programType === 'LIVE' && (
         <>

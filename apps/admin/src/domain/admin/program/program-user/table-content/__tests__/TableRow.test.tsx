@@ -190,3 +190,30 @@ describe('TableRow 환불여부 라벨', () => {
     expect(screen.getByText('어드민 전체 환불')).toBeInTheDocument();
   });
 });
+
+describe('TableRow 커리어 DB 바로가기', () => {
+  it('이름을 누르면 그 이름으로 검색된 커리어 DB 를 새 탭에 연다', () => {
+    renderRow(application());
+
+    const link = screen.getByRole('link', { name: '박서현' });
+    expect(link).toHaveAttribute(
+      'href',
+      `/users?name=${encodeURIComponent('박서현')}`,
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('이메일을 누르면 그 이메일로 검색된 커리어 DB 를 새 탭에 연다', () => {
+    renderRow(application());
+
+    const link = screen.getByRole('link', { name: 'seohyun@example.com' });
+    expect(link).toHaveAttribute('href', '/users?email=seohyun%40example.com');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('이메일이 없으면 링크를 그리지 않는다', () => {
+    renderRow(application({ email: null }));
+
+    expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument();
+  });
+});
