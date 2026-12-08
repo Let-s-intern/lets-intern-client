@@ -71,7 +71,7 @@ export default function PinnedMenuEditDialog({
             {urls.map((url, index) => (
               <li
                 key={url}
-                className="flex items-center justify-between rounded border px-3 py-1"
+                className="rounded flex items-center justify-between border px-3 py-1"
               >
                 <span>{nameOf.get(url) ?? url}</span>
                 <span className="flex gap-1">
