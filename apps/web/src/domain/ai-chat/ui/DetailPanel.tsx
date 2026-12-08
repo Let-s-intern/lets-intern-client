@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CSSProperties, ReactNode } from 'react';
 
 import { AI_CHAT_KIND_LABEL } from '../constants/aiChat';
-import { AiChatProgramDetail } from '../types/aiChat';
+import { AiChatItemClickHandler, AiChatProgramDetail } from '../types/aiChat';
 import { formatPeriod, formatWon } from '../utils/format';
 import styles from './DetailPanel.module.css';
 import ItemThumbnail from './ItemThumbnail';
@@ -30,7 +30,13 @@ const SectionTitle = ({ children }: { children: ReactNode }) => (
   </h4>
 );
 
-const DetailPanel = ({ detail }: { detail: AiChatProgramDetail }) => {
+const DetailPanel = ({
+  detail,
+  onItemClick,
+}: {
+  detail: AiChatProgramDetail;
+  onItemClick: AiChatItemClickHandler;
+}) => {
   const { item, summary, highlights, steps, stepsTitle, reviews } = detail;
   const { price } = item;
   const discountRate =
@@ -243,6 +249,7 @@ const DetailPanel = ({ detail }: { detail: AiChatProgramDetail }) => {
               'ai_chat_detail_cta flex items-center justify-between gap-2 rounded-md bg-gradient-to-r from-primary to-[#7B61FF] px-4 py-3.5 text-xsmall14 font-semibold text-white shadow-[0_8px_20px_-8px_rgba(77,85,245,0.7)] transition-transform hover:-translate-y-0.5 md:text-xsmall16',
               styles.shine,
             )}
+            onClick={() => onItemClick(item, 0)}
             data-url={item.href}
             data-text={item.title}
           >

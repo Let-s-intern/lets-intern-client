@@ -74,6 +74,8 @@ export interface AiChatMessage {
 
 export interface AiChatTurn {
   id: number;
+  /** 로그용: 이 질문의 저장 id. 클릭 로그를 이 질문에 묶는다 */
+  logId: string;
   query: string;
   status: 'pending' | 'done' | 'error';
   result?: AiChatResponse;
@@ -101,10 +103,64 @@ export interface AiChatUserSnapshot {
   marketingAgree: boolean | null;
 }
 
+/** 로그용: AI 상담 입력창을 배치한 화면. 어디서 묻고 눌렀는지 구분한다 */
+export type AiChatPlacement = 'home' | 'program_catalog';
+
 /** 로그용: 대화·기기 정보 */
 export interface AiChatLogMeta {
+  turnId: string | null;
   conversationId: string | null;
   turnIndex: number | null;
   anonId: string | null;
   device: 'mobile' | 'desktop' | null;
+  placement: string | null;
+  /** 질문한 화면 경로 */
+  pagePath: string | null;
+  referrer: string | null;
+}
+
+/** 로그용: 서버가 답을 만든 과정 */
+export interface AiChatTrace {
+  /** ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체 */
+  source:
+    | 'ai'
+    | 'cache'
+    | 'keyword_no_key'
+    | 'keyword_fallback'
+    | 'empty_catalog';
+  model: string | null;
+  /** 모델이 실제로 호출한 도구와 인자. 패널에 못 띄운 호출도 남는다 */
+  toolCalls: { name: string; arguments: string }[];
+  /** 도구 결과를 돌려주고 답변을 한 번 더 받았는지 */
+  followUp: boolean;
+  promptTokens: number;
+  completionTokens: number;
+  cacheHitTokens: number;
+  catalogSize: number;
+  error: string | null;
+}
+
+/** 패널 항목을 누를 때 호출된다. position 은 화면에 보인 순서, 0부터 */
+export type AiChatItemClickHandler = (
+  item: AiChatItem,
+  position: number,
+) => void;
+
+/** 로그용: 패널의 항목 클릭 */
+export interface AiChatClickLog {
+  turnId: string;
+  conversationId: string | null;
+  turnIndex: number | null;
+  anonId: string | null;
+  userId: number | null;
+  device: 'mobile' | 'desktop' | null;
+  placement: string | null;
+  pagePath: string | null;
+  panelType: AiChatPanel['type'];
+  itemKey: string;
+  itemKind: AiChatItemKind;
+  itemTitle: string;
+  href: string;
+  /** 화면에 보인 순서, 0부터 */
+  position: number;
 }

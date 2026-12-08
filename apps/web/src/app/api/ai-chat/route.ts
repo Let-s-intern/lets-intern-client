@@ -6,19 +6,17 @@ import {
 import { answerAiChat } from '@/domain/ai-chat/server/aiChat.server';
 import { logAiChat } from '@/domain/ai-chat/server/log.server';
 import {
+  getUserAgent,
+  isSameOrigin,
+  toLogString as str,
+} from '@/domain/ai-chat/server/request.server';
+import {
   AiChatLogMeta,
   AiChatMessage,
+  AiChatTrace,
   AiChatUserSnapshot,
 } from '@/domain/ai-chat/types/aiChat';
 import { after } from 'next/server';
-
-const LOG_FIELD_MAX_LENGTH = 200;
-
-function str(value: unknown) {
-  return typeof value === 'string' && value
-    ? value.slice(0, LOG_FIELD_MAX_LENGTH)
-    : null;
-}
 
 /** 클라이언트가 보낸 로그용 값은 아는 필드만 골라 길이를 자른다 */
 function parseUser(raw: unknown): AiChatUserSnapshot | null {
@@ -53,10 +51,14 @@ function parseMeta(raw: unknown): AiChatLogMeta {
     unknown
   >;
   return {
+    turnId: str(m.turnId),
     conversationId: str(m.conversationId),
     turnIndex: typeof m.turnIndex === 'number' ? m.turnIndex : null,
     anonId: str(m.anonId),
     device: m.device === 'mobile' || m.device === 'desktop' ? m.device : null,
+    placement: str(m.placement),
+    pagePath: str(m.pagePath),
+    referrer: str(m.referrer),
   };
 }
 
@@ -72,13 +74,8 @@ function isChatMessage(value: unknown): value is AiChatMessage {
 
 /** 렛츠커리어 AI 상담 대화. 홈 상단 AI 입력창에서 쓴다. */
 export async function POST(request: Request) {
-  // 유료 AI 호출이라 다른 사이트·스크립트에서의 직접 호출을 막는다.
-  // 남용 방어의 본체는 Vercel Firewall 의 경로별 rate limit 이다.
-  // 프록시(Coolify Traefik) 뒤에서는 request.url 이 내부 주소라 Host 헤더로 비교한다
-  const origin = request.headers.get('origin');
-  const host =
-    request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  if (!origin || !host || new URL(origin).host !== host) {
+  // 유료 AI 호출이라 다른 사이트·스크립트에서의 직접 호출을 막는다
+  if (!isSameOrigin(request)) {
     return Response.json(
       { message: '허용되지 않은 요청입니다.' },
       { status: 403 },
@@ -104,17 +101,34 @@ export async function POST(request: Request) {
       content: m.content.slice(0, AI_CHAT_HISTORY_MAX_LENGTH),
     }));
 
+  const trace: AiChatTrace = {
+    source: 'ai',
+    model: null,
+    toolCalls: [],
+    followUp: false,
+    promptTokens: 0,
+    completionTokens: 0,
+    cacheHitTokens: 0,
+    catalogSize: 0,
+    error: null,
+  };
   const startedAt = Date.now();
-  const result = await answerAiChat(query, history).catch(() => null);
+  const result = await answerAiChat(query, history, trace).catch((error) => {
+    trace.error = error instanceof Error ? error.message : String(error);
+    return null;
+  });
   const latencyMs = Date.now() - startedAt;
 
   // 응답을 보낸 뒤에 저장해서 사용자 대기 시간에 영향을 주지 않는다
   after(() =>
     logAiChat({
       query,
+      historyLength: history.length,
       result,
+      trace,
       meta: parseMeta(body?.meta),
       user: parseUser(body?.user),
+      userAgent: getUserAgent(request),
       latencyMs,
     }),
   );

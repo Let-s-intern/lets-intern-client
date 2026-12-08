@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { twMerge } from '@/lib/twMerge';
 
 import { AI_CHAT_KIND_LABEL } from '../constants/aiChat';
-import { AiChatItem } from '../types/aiChat';
+import { AiChatItem, AiChatItemClickHandler } from '../types/aiChat';
 import { formatPeriod, formatWon } from '../utils/format';
 import ItemThumbnail from './ItemThumbnail';
 
@@ -41,11 +41,13 @@ const CompareCard = ({
   item,
   isLowest,
   isCarousel,
+  onClick,
 }: {
   item: AiChatItem;
   isLowest: boolean;
   /** 3개 이상이면 데스크톱도 가로 스와이프라 폭을 고정한다 */
   isCarousel: boolean;
+  onClick: () => void;
 }) => {
   const discountRate = getDiscountRate(item.price);
 
@@ -134,6 +136,7 @@ const CompareCard = ({
           <Link
             href={item.href}
             className="ai_chat_compare_cta flex items-center justify-center gap-0.5 rounded-sm bg-primary px-3 py-2.5 text-xsmall14 font-semibold text-white hover:bg-primary-hover"
+            onClick={onClick}
             data-url={item.href}
             data-text={item.title}
           >
@@ -146,7 +149,13 @@ const CompareCard = ({
   );
 };
 
-const ComparePanel = ({ items }: { items: AiChatItem[] }) => {
+const ComparePanel = ({
+  items,
+  onItemClick,
+}: {
+  items: AiChatItem[];
+  onItemClick: AiChatItemClickHandler;
+}) => {
   const lowest = getLowestPrice(items);
   const isCarousel = items.length >= 3;
 
@@ -177,12 +186,13 @@ const ComparePanel = ({ items }: { items: AiChatItem[] }) => {
             : 'md:grid md:auto-rows-max md:grid-cols-2 md:overflow-y-auto md:overflow-x-visible',
         )}
       >
-        {items.map((item) => (
+        {items.map((item, index) => (
           <CompareCard
             key={item.key}
             item={item}
             isLowest={lowest != null && item.price?.selling === lowest}
             isCarousel={isCarousel}
+            onClick={() => onItemClick(item, index)}
           />
         ))}
       </ul>

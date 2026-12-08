@@ -55,6 +55,7 @@
     "@lexical/text": "^0.16.1",
     "@lexical/utils": "^0.16.1",
     "@lexical/yjs": "^0.16.1",
+    "@libsql/client": "^0.18.0",
     "@mui/material": "^6.4.0",
     "@mui/x-data-grid": "^7.24.0",
     "@mui/x-date-pickers": "^7.24.0",

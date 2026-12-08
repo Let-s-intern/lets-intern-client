@@ -4,7 +4,12 @@ import {
   AI_CHAT_COMPARE_MAX,
   AI_CHAT_RECOMMEND_MAX,
 } from '../constants/aiChat';
-import { AiChatMessage, AiChatPanel, AiChatResponse } from '../types/aiChat';
+import {
+  AiChatMessage,
+  AiChatPanel,
+  AiChatResponse,
+  AiChatTrace,
+} from '../types/aiChat';
 import {
   CatalogItem,
   getCatalog,
@@ -205,6 +210,7 @@ function cleanAnswer(content: unknown): string {
 async function callDeepSeek(
   messages: unknown[],
   toolChoice: 'auto' | 'none',
+  trace: AiChatTrace,
 ): Promise<DeepSeekMessage | undefined> {
   const res = await fetch(DEEPSEEK_URL, {
     method: 'POST',
@@ -222,13 +228,19 @@ async function callDeepSeek(
     signal: AbortSignal.timeout(DEEPSEEK_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`DeepSeek ${res.status}`);
-  return (await res.json())?.choices?.[0]?.message;
+  const json = await res.json();
+  const usage = json?.usage;
+  trace.promptTokens += usage?.prompt_tokens ?? 0;
+  trace.completionTokens += usage?.completion_tokens ?? 0;
+  trace.cacheHitTokens += usage?.prompt_cache_hit_tokens ?? 0;
+  return json?.choices?.[0]?.message;
 }
 
 async function askDeepSeek(
   catalog: CatalogItem[],
   query: string,
   history: AiChatMessage[],
+  trace: AiChatTrace,
 ): Promise<AiChatResponse> {
   const messages: unknown[] = [
     // 시스템 프롬프트+카탈로그를 앞에 고정해 DeepSeek 컨텍스트 캐시가 맞도록 한다
@@ -240,14 +252,19 @@ async function askDeepSeek(
     { role: 'user', content: query },
   ];
 
-  const message = await callDeepSeek(messages, 'auto');
+  const message = await callDeepSeek(messages, 'auto', trace);
   const toolCalls = message?.tool_calls ?? [];
+  trace.toolCalls = toolCalls.map((call) => ({
+    name: call.function?.name ?? '',
+    arguments: call.function?.arguments ?? '',
+  }));
   let content = cleanAnswer(message?.content);
   const panel = await toPanel(catalog, toolCalls);
 
   // 도구만 부르고 본문을 비웠거나, 상세를 띄워서 그 내용을 답변에 써야 하면
   // 도구 결과를 돌려주고 한 번 더 받아 답변을 채운다
   if (toolCalls.length > 0 && (!content || panel?.type === 'detail')) {
+    trace.followUp = true;
     try {
       const followUp = await callDeepSeek(
         [
@@ -269,6 +286,7 @@ async function askDeepSeek(
           },
         ],
         'none',
+        trace,
       );
       const followUpContent = cleanAnswer(followUp?.content);
       if (followUpContent) content = followUpContent;
@@ -277,7 +295,11 @@ async function askDeepSeek(
     }
   }
 
-  if (!content && !panel) return keywordAnswer(catalog, query);
+  if (!content && !panel) {
+    trace.source = 'keyword_fallback';
+    trace.error = 'AI 가 답변도 패널도 만들지 않음';
+    return keywordAnswer(catalog, query);
+  }
   return {
     mode: 'ai',
     answer: content || (panel ? FALLBACK_ANSWER[panel.type] : null),
@@ -327,28 +349,42 @@ function setCached(key: string, result: AiChatResponse) {
   cache.set(key, { at: Date.now(), result });
 }
 
+/** trace 는 로그용으로, 답을 만드는 동안 채워진다 */
 export async function answerAiChat(
   query: string,
   history: AiChatMessage[],
+  trace: AiChatTrace,
 ): Promise<AiChatResponse> {
   const catalog = await getCatalog();
-  if (catalog.length === 0)
+  trace.catalogSize = catalog.length;
+  if (catalog.length === 0) {
+    trace.source = 'empty_catalog';
     return { mode: 'keyword', answer: null, panel: null };
+  }
 
-  if (!process.env.DEEPSEEK_API_KEY) return keywordAnswer(catalog, query);
+  if (!process.env.DEEPSEEK_API_KEY) {
+    trace.source = 'keyword_no_key';
+    return keywordAnswer(catalog, query);
+  }
 
   // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다
   const cacheKey =
     history.length === 0 ? query.toLowerCase().replace(/\s+/g, ' ') : null;
   const cached = cacheKey ? getCached(cacheKey) : null;
-  if (cached) return cached;
+  if (cached) {
+    trace.source = 'cache';
+    return cached;
+  }
 
+  trace.model = DEEPSEEK_MODEL;
   try {
-    const result = await askDeepSeek(catalog, query, history);
+    const result = await askDeepSeek(catalog, query, history, trace);
     if (cacheKey && result.mode === 'ai') setCached(cacheKey, result);
     return result;
   } catch (error) {
     console.error('[ai-chat] AI 응답 실패, 키워드 매칭으로 대체', error);
+    trace.source = 'keyword_fallback';
+    trace.error = error instanceof Error ? error.message : String(error);
     return keywordAnswer(catalog, query);
   }
 }
