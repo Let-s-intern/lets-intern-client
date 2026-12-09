@@ -5,6 +5,7 @@ import {
   useFeedbackMentorListWithAttendance,
   useFeedbackMentorSlotsQuery,
 } from '@/api/feedback/feedback';
+import { useUserQuery } from '@/api/user/user';
 import type {
   FeedbackMentorWithAttendance,
   FeedbackSlot,
@@ -19,6 +20,12 @@ import {
   selectSlotOpenWindow,
 } from '../data/feedbackScheduleRules';
 import { resolveLiveSessionStatus } from '@/pages/feedback/utils/liveFeedbackStatus';
+
+/**
+ * 슬롯 오픈 기간 게이팅을 적용하지 않는 멘토 userId.
+ * 2026-12-10~13 김소희 멘토 1:1 라이브 멘토링 소구를 위한 한시 예외다. 12/13 이후 제거한다.
+ */
+const SLOT_OPEN_GATE_EXEMPT_USER_IDS = [3434];
 
 /**
  * 라이브 피드백 일정 데이터를 반환하는 훅.
@@ -54,6 +61,7 @@ export function useLiveFeedbackData(
     useFeedbackMentorListWithAttendance({ enabled });
   const { data: slotsData, isLoading: isSlotsLoading } =
     useFeedbackMentorSlotsQuery({ enabled });
+  const { data: user } = useUserQuery({ enabled });
 
   const bars = useMemo(
     () =>
@@ -62,13 +70,17 @@ export function useLiveFeedbackData(
   );
 
   // 미션 시작일 목록 → 단일 게이팅 윈도. now가 어느 윈도에 들면 통과, 아니면 예정 윈도 안내.
+  const isGateExempt =
+    !!user && SLOT_OPEN_GATE_EXEMPT_USER_IDS.includes(user.userId);
   const slotOpenWindow = useMemo(
     () =>
-      selectSlotOpenWindow(
-        (sessions ?? []).map((s) => s.missionStartDate),
-        currentNow(),
-      ),
-    [sessions],
+      isGateExempt
+        ? null
+        : selectSlotOpenWindow(
+            (sessions ?? []).map((s) => s.missionStartDate),
+            currentNow(),
+          ),
+    [sessions, isGateExempt],
   );
 
   return {
