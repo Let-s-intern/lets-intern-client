@@ -107,6 +107,17 @@ const useDeleteDifferMentors = () => {
   return deleteDifferMentors;
 };
 
+const defaultEmptyContent: Omit<ChallengeContent, 'initialized'> = {
+  curriculum: [],
+  challengePoint: {
+    weekText: '2주',
+    list: [],
+  },
+  blogReview: { list: [] },
+  challengeReview: [],
+  faqCategory: [],
+};
+
 const ChallengeEdit: React.FC = () => {
   const navigate = useNavigate();
   const client = useQueryClient();
@@ -134,15 +145,8 @@ const ChallengeEdit: React.FC = () => {
   const [input, setInput] = useState<Omit<UpdateChallengeReq, 'desc'>>({});
   const [loading, setLoading] = useState(false);
   const [content, setContent] = useState<ChallengeContent>({
+    ...defaultEmptyContent,
     initialized: false,
-    curriculum: [],
-    challengePoint: {
-      weekText: '2주',
-      list: [],
-    },
-    blogReview: { list: [] },
-    challengeReview: [],
-    faqCategory: [],
   });
   const [isFreeTemplate, setIsFreeTemplate] = useState(false);
   // null 이면 버전을 편집하지 않은 상태. 상세의 versionList 를 보여주고 요청에는 싣지 않는다
@@ -403,14 +407,16 @@ const ChallengeEdit: React.FC = () => {
   ]);
 
   useEffect(() => {
-    // receivedConent가 초기화되면 content에 적용
-    if (!receivedContent) return;
+    // receivedContent가 없거나 파싱 실패해도 challenge만 있으면 빈 콘텐츠로 초기화
+    if (!challenge) return;
 
-    setContent((prev) => ({
-      ...(prev.initialized ? prev : { ...receivedContent, initialized: true }),
-    }));
-    setIsFreeTemplate(Boolean(receivedContent.isFreeTemplate));
-  }, [receivedContent]);
+    setContent((prev) =>
+      prev.initialized
+        ? prev
+        : { ...(receivedContent ?? defaultEmptyContent), initialized: true },
+    );
+    setIsFreeTemplate(Boolean(receivedContent?.isFreeTemplate));
+  }, [challenge, receivedContent]);
 
   useEffect(() => {
     // 구 버전 프로그램인지 판단
