@@ -37,6 +37,22 @@ describe('toMagnetItems', () => {
     expect(items.map((i) => i.key)).toEqual(['G1', 'G4']);
   });
 
+  it('시간대 없는 노출 기간은 KST 로 읽는다 (서버가 UTC 여도)', () => {
+    const rows = [
+      magnet({ magnetId: 1, startDate: '2026-12-10T00:00:00', endDate: null }),
+      magnet({ magnetId: 2, startDate: null, endDate: '2026-12-09T23:59:00' }),
+    ];
+
+    // KST 12-10 00:30 = UTC 12-09 15:30. 1 은 시작했고 2 는 끝났다
+    expect(
+      toMagnetItems(rows, new Date('2026-12-09T15:30:00Z')).map((i) => i.key),
+    ).toEqual(['G1']);
+    // KST 12-09 23:30 = UTC 12-09 14:30. 1 은 아직이고 2 는 노출 중이다
+    expect(
+      toMagnetItems(rows, new Date('2026-12-09T14:30:00Z')).map((i) => i.key),
+    ).toEqual(['G2']);
+  });
+
   it('key·href·썸네일을 무료 자료 상세 경로에 맞추고 가격·기간은 비운다', () => {
     const [item] = toMagnetItems([magnet({ magnetId: 7 })], NOW);
 

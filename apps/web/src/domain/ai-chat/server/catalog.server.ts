@@ -188,14 +188,20 @@ const MAGNET_TYPE_TEXT: Record<
   },
 };
 
+/** 서버 날짜는 시간대 없는 KST 문자열이다. 서버 시간대(Vercel 은 UTC)와 무관하게 +09:00 으로 읽는다 */
+function parseKstTime(value: string) {
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(value);
+  return new Date(hasZone ? value : `${value}+09:00`).getTime();
+}
+
 /** 노출 기간(startDate~endDate) 안의 무료 자료만 카탈로그 항목으로 바꾼다. 기간이 비어 있으면 제한 없음 */
 export function toMagnetItems(rows: MagnetRow[], now: Date): CatalogItem[] {
   const time = now.getTime();
   return rows
     .filter(
       (m) =>
-        (!m.startDate || new Date(m.startDate).getTime() <= time) &&
-        (!m.endDate || time <= new Date(m.endDate).getTime()),
+        (!m.startDate || parseKstTime(m.startDate) <= time) &&
+        (!m.endDate || time <= parseKstTime(m.endDate)),
     )
     .map((m): CatalogItem => {
       const text = MAGNET_TYPE_TEXT[m.type] ?? {
