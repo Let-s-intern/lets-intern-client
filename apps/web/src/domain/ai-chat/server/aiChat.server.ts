@@ -13,9 +13,11 @@ import {
 import {
   CatalogItem,
   getCatalog,
+  sanitizeField,
   toCatalogLine,
   toPublicItem,
 } from './catalog.server';
+import { findCategoryCards } from './categoryRoute.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
 
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
@@ -35,7 +37,7 @@ const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상�
 - '패널', '도구', '카탈로그', 'key' 같은 내부 용어는 답변에 쓰지 않는다. 추천 목록은 "오른쪽"이라고 부른다.
 
 도구 (화면 오른쪽 패널)
-- show_program_detail: 사용자가 프로그램 하나가 뭔지, 어떤 내용인지, 후기가 어떤지, 얼마인지 물을 때 그 프로그램 하나의 상세 소개를 띄운다. 이때 다른 도구는 호출하지 않는다.
+- show_program_detail: 사용자가 프로그램 하나가 뭔지, 어떤 내용인지, 후기가 어떤지, 얼마인지 물을 때 그 프로그램 하나의 상세 소개를 띄운다. 이때 다른 도구는 호출하지 않는다. 블로그 글(BLOG)과 무료 자료(MAGNET)는 상세 대신 show_programs 로 띄운다.
 - show_programs: 사용자 고민에 맞는 프로그램·글 여러 개를 추천할 때 호출한다.
 - compare_programs: 사용자가 둘 이상을 비교해 달라고 하거나, 가격·기간·차이를 묻거나, 무엇을 고를지 고민할 때 호출한다. 이때 show_programs 는 호출하지 않는다.
 - 인사, 잡담, 단순 질문처럼 패널이 필요 없으면 아무 도구도 호출하지 않는다.
@@ -47,7 +49,11 @@ const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상�
 - 사용자가 가성비·저렴한 것·할인·여러 프로그램을 들을 계획·서류부터 면접까지 전체 준비를 말하면, 판매 중인 패스를 가장 먼저 추천하고 이유를 짧게 설명한다.
   이유는 카탈로그의 값으로만 말한다 (예: 패스 가격과 포함된 챌린지·가이드북 구성, 개별 프로그램 가격 합과의 차이).
 - 사용자가 프로그램 하나만 필요하다고 분명히 말하면 그 프로그램을 우선하되, 앞으로 더 들을 계획이 있으면 패스가 유리하다고 한 줄 덧붙인다.
-- 고민이 모호하면 상황을 묻는 질문을 한다. 다만 사용자가 멘토링·챌린지·VOD·가이드북처럼 원하는 종류를 말했다면, 질문하면서도 그 종류의 대표 항목을 show_programs 로 함께 띄운다. 취업 준비와 무관한 요청에는 렛츠커리어에서 도울 수 있는 일을 안내한다.`;
+- 고민이 모호하면 상황을 묻는 질문을 하되, 질문은 한 번에 하나만 한다. 질문할 때도 고민에 가장 가까운 항목을 show_programs 로 함께 띄운다. 앞 답변에서 이미 질문했다면 또 묻지 말고 지금까지 들은 내용으로 추천한다.
+- 양식·템플릿·자료·자료집을 찾으면 종류가 MAGNET 인 무료 자료를 먼저 띄운다.
+- 찾는 챌린지가 카탈로그에 없으면(모집 마감) "없다"고 하지 않는다. 같은 이름의 출시알림 항목(MAGNET, 설명에 "출시알림 신청")을 띄우고 다음 기수가 열리면 알림을 받을 수 있다고 안내한다.
+- 같은 시리즈의 VOD·자료(제목이 거의 같고 편·부만 다른 것)는 하나만 띄운다.
+- 취업 준비와 무관한 요청에는 렛츠커리어에서 도울 수 있는 일을 안내한다.`;
 
 function keysTool(name: string, description: string, max: number) {
   return {
@@ -157,7 +163,10 @@ async function toPanel(
   );
   if (detailCall) {
     const key = parseToolKey(detailCall.function?.arguments);
-    const item = catalog.find((c) => c.key === key && c.kind !== 'BLOG');
+    // 블로그·무료 자료는 상세 패널 없이 링크로만 보낸다
+    const item = catalog.find(
+      (c) => c.key === key && c.kind !== 'BLOG' && c.kind !== 'MAGNET',
+    );
     if (item) return { type: 'detail', detail: await fetchProgramDetail(item) };
   }
   const compare = toolCalls.find(
@@ -236,6 +245,14 @@ async function callDeepSeek(
   return json?.choices?.[0]?.message;
 }
 
+/** 시스템 프롬프트+카탈로그를 앞에 고정해 DeepSeek 컨텍스트 캐시가 맞도록 한다 */
+function catalogSystemMessage(catalog: CatalogItem[]) {
+  return {
+    role: 'system',
+    content: `${SYSTEM_PROMPT}\n\n<catalog>\n형식: key | 종류 | 제목 | 설명 | 가격 | 모집 | 진행\n${catalog.map(toCatalogLine).join('\n')}\n</catalog>`,
+  };
+}
+
 async function askDeepSeek(
   catalog: CatalogItem[],
   query: string,
@@ -243,11 +260,7 @@ async function askDeepSeek(
   trace: AiChatTrace,
 ): Promise<AiChatResponse> {
   const messages: unknown[] = [
-    // 시스템 프롬프트+카탈로그를 앞에 고정해 DeepSeek 컨텍스트 캐시가 맞도록 한다
-    {
-      role: 'system',
-      content: `${SYSTEM_PROMPT}\n\n<catalog>\n형식: key | 종류 | 제목 | 설명 | 가격 | 모집 | 진행\n${catalog.map(toCatalogLine).join('\n')}\n</catalog>`,
-    },
+    catalogSystemMessage(catalog),
     ...history,
     { role: 'user', content: query },
   ];
@@ -300,15 +313,68 @@ async function askDeepSeek(
     trace.error = 'AI 가 답변도 패널도 만들지 않음';
     return keywordAnswer(catalog, query);
   }
+  if (!panel) {
+    // 답변만 있고 카드가 없으면 키워드 매칭으로 카드를 채운다. 인사·잡담처럼 하나도 안 맞으면 비워 둔다
+    const keywordPanel = keywordAnswer(catalog, query).panel;
+    if (keywordPanel) trace.source = 'ai_keyword_cards';
+    return { mode: 'ai', answer: content, panel: keywordPanel };
+  }
   return {
     mode: 'ai',
-    answer: content || (panel ? FALLBACK_ANSWER[panel.type] : null),
+    answer: content || FALLBACK_ANSWER[panel.type],
     panel,
   };
 }
 
-/** 키가 없거나 AI 호출이 실패했을 때 쓰는 단순 키워드 매칭 */
-function keywordAnswer(catalog: CatalogItem[], query: string): AiChatResponse {
+/**
+ * 서버가 분류 랜딩으로 카드를 정한 경우. AI 는 도구 없이 답변만 쓴다.
+ * 키가 없거나 AI 호출이 실패하면 답변 없이 같은 카드만 돌려준다
+ */
+async function answerWithCards(
+  catalog: CatalogItem[],
+  query: string,
+  cards: CatalogItem[],
+  trace: AiChatTrace,
+): Promise<AiChatResponse> {
+  const panel: AiChatPanel = {
+    type: 'recommend',
+    items: cards.map(toPublicItem),
+  };
+  if (!process.env.DEEPSEEK_API_KEY) {
+    return { mode: 'keyword', answer: null, panel };
+  }
+
+  trace.model = DEEPSEEK_MODEL;
+  try {
+    const message = await callDeepSeek(
+      [
+        catalogSystemMessage(catalog),
+        { role: 'user', content: query },
+        {
+          role: 'system',
+          content: `오른쪽에 이미 띄운 항목: ${cards.map((c) => sanitizeField(c.title, 100)).join(', ')}. 이 항목을 바탕으로 2~4문장 답변과, 필요하면 질문 하나만 써라. 도구는 호출하지 않는다.`,
+        },
+      ],
+      'none',
+      trace,
+    );
+    return {
+      mode: 'ai',
+      answer: cleanAnswer(message?.content) || FALLBACK_ANSWER.recommend,
+      panel,
+    };
+  } catch (error) {
+    console.error('[ai-chat] 분류 카드 답변 실패, 카드만 보낸다', error);
+    trace.error = error instanceof Error ? error.message : String(error);
+    return { mode: 'keyword', answer: null, panel };
+  }
+}
+
+/** 키가 없거나 AI 호출이 실패했을 때, AI 답변에 카드가 없을 때 쓰는 단순 키워드 매칭 */
+export function keywordAnswer(
+  catalog: CatalogItem[],
+  query: string,
+): AiChatResponse {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const items = catalog
     .map((item) => {
@@ -362,18 +428,27 @@ export async function answerAiChat(
     return { mode: 'keyword', answer: null, panel: null };
   }
 
-  if (!process.env.DEEPSEEK_API_KEY) {
-    trace.source = 'keyword_no_key';
-    return keywordAnswer(catalog, query);
-  }
-
-  // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다
+  // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다. 캐시는 AI 답변만 담는다
   const cacheKey =
     history.length === 0 ? query.toLowerCase().replace(/\s+/g, ' ') : null;
   const cached = cacheKey ? getCached(cacheKey) : null;
   if (cached) {
     trace.source = 'cache';
     return cached;
+  }
+
+  // 짧은 첫 질문이 분류 하나와 맞으면 AI 대신 서버가 그 랜딩 상품으로 카드를 정한다
+  const category = cacheKey ? await findCategoryCards(catalog, query) : null;
+  if (cacheKey && category) {
+    trace.source = `category:${category.slug}`;
+    const result = await answerWithCards(catalog, query, category.items, trace);
+    if (result.mode === 'ai') setCached(cacheKey, result);
+    return result;
+  }
+
+  if (!process.env.DEEPSEEK_API_KEY) {
+    trace.source = 'keyword_no_key';
+    return keywordAnswer(catalog, query);
   }
 
   trace.model = DEEPSEEK_MODEL;

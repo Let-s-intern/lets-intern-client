@@ -46,7 +46,7 @@ const RecommendPanel = ({
                 <span className="line-clamp-2 text-xsmall14 font-semibold text-neutral-0">
                   {item.title}
                 </span>
-                {item.kind === 'BLOG' ? (
+                {item.kind === 'BLOG' || item.kind === 'MAGNET' ? (
                   <span className="line-clamp-1 text-xxsmall12 text-neutral-40">
                     {item.description}
                   </span>

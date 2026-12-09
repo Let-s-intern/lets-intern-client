@@ -20,6 +20,7 @@ export const AI_CHAT_KIND_LABEL: Record<AiChatItemKind, string> = {
   GUIDEBOOK: '가이드북',
   MEMBERSHIP: '올인원 패스',
   BLOG: '블로그',
+  MAGNET: '무료 자료',
 };
 
 /** 입력창 placeholder 로 돌아가며 보여주는 질문 예시. 어떻게 물어보면 되는지 알려준다 */
