@@ -6,6 +6,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * 예외 멘토만 `slotOpenWindow` 가 null 이 되고, 다른 멘토는 기존대로 게이팅된다.
  */
 let mockUserId: number | undefined;
+let mockNow = new Date('2026-12-11T12:00:00+09:00');
+
+vi.mock('../constants/mockNow', () => ({
+  currentNow: () => mockNow,
+}));
 
 vi.mock('@/api/user/user', () => ({
   useUserQuery: () => ({
@@ -44,12 +49,20 @@ import { useLiveFeedbackData } from '../hooks/useLiveFeedbackData';
 describe('슬롯 오픈 게이팅 한시 예외', () => {
   beforeEach(() => {
     mockUserId = undefined;
+    mockNow = new Date('2026-12-11T12:00:00+09:00');
   });
 
   it('예외 멘토(3434)는 슬롯 오픈 윈도가 null 이라 게이팅되지 않는다', () => {
     mockUserId = 3434;
     const { result } = renderHook(() => useLiveFeedbackData());
     expect(result.current.slotOpenWindow).toBeNull();
+  });
+
+  it('예외 멘토도 만료 시각(12/15 00:00 KST) 이후에는 게이팅된다', () => {
+    mockUserId = 3434;
+    mockNow = new Date('2026-12-15T00:00:00+09:00');
+    const { result } = renderHook(() => useLiveFeedbackData());
+    expect(result.current.slotOpenWindow).not.toBeNull();
   });
 
   it('다른 멘토는 기존대로 슬롯 오픈 윈도로 게이팅된다', () => {
