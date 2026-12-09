@@ -122,9 +122,13 @@ export interface AiChatLogMeta {
 
 /** 로그용: 서버가 답을 만든 과정 */
 export interface AiChatTrace {
-  /** ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체 */
+  /**
+   * ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체,
+   * ai_keyword_cards: AI 답변에 카드가 없어 키워드 매칭으로 카드를 채움
+   */
   source:
     | 'ai'
+    | 'ai_keyword_cards'
     | 'cache'
     | 'keyword_no_key'
     | 'keyword_fallback'

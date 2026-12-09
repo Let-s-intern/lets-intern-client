@@ -303,15 +303,24 @@ async function askDeepSeek(
     trace.error = 'AI 가 답변도 패널도 만들지 않음';
     return keywordAnswer(catalog, query);
   }
+  if (!panel) {
+    // 답변만 있고 카드가 없으면 키워드 매칭으로 카드를 채운다. 인사·잡담처럼 하나도 안 맞으면 비워 둔다
+    const keywordPanel = keywordAnswer(catalog, query).panel;
+    if (keywordPanel) trace.source = 'ai_keyword_cards';
+    return { mode: 'ai', answer: content, panel: keywordPanel };
+  }
   return {
     mode: 'ai',
-    answer: content || (panel ? FALLBACK_ANSWER[panel.type] : null),
+    answer: content || FALLBACK_ANSWER[panel.type],
     panel,
   };
 }
 
-/** 키가 없거나 AI 호출이 실패했을 때 쓰는 단순 키워드 매칭 */
-function keywordAnswer(catalog: CatalogItem[], query: string): AiChatResponse {
+/** 키가 없거나 AI 호출이 실패했을 때, AI 답변에 카드가 없을 때 쓰는 단순 키워드 매칭 */
+export function keywordAnswer(
+  catalog: CatalogItem[],
+  query: string,
+): AiChatResponse {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const items = catalog
     .map((item) => {
