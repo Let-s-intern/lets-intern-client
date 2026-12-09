@@ -1,7 +1,11 @@
 import 'server-only';
 
 import getChallengeOptionPriceInfo from '@/utils/getChallengeOptionPriceInfo';
-import { getBlogPathname, getProgramPathname } from '@/utils/url';
+import {
+  getBlogPathname,
+  getLibraryPathname,
+  getProgramPathname,
+} from '@/utils/url';
 
 import {
   AiChatItem,
@@ -14,6 +18,7 @@ import { formatPeriod, formatPriceText } from '../utils/format';
 const SERVER_API = process.env.NEXT_PUBLIC_SERVER_API;
 const CATALOG_REVALIDATE_SECONDS = 600;
 const BLOG_CATALOG_SIZE = 60;
+const MAGNET_CATALOG_SIZE = 100;
 
 /**
  * AI 프롬프트·키워드 매칭·상세 조회에만 쓰는 필드를 덧붙인 카탈로그 항목.
@@ -160,6 +165,59 @@ interface BlogRow {
   };
 }
 
+export interface MagnetRow {
+  magnetId: number;
+  type: string;
+  title?: string | null;
+  desktopThumbnail?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+}
+
+/** 무료 자료 유형별 설명과 검색어. 출시알림은 마감 챌린지의 다음 기수 안내에 쓰인다 */
+const MAGNET_TYPE_TEXT: Record<
+  string,
+  { description: string; search: string }
+> = {
+  FREE_TEMPLATE: { description: '무료 템플릿', search: '무료 양식 템플릿' },
+  MATERIAL: { description: '무료 자료집', search: '무료 자료 자료집' },
+  VOD: { description: '무료 VOD', search: '무료 VOD 강의 영상' },
+  LAUNCH_ALERT: {
+    description: '출시알림 신청 — 다음 기수가 열리면 알림',
+    search: '출시알림 다음 기수 모집 알림 챌린지',
+  },
+};
+
+/** 노출 기간(startDate~endDate) 안의 무료 자료만 카탈로그 항목으로 바꾼다. 기간이 비어 있으면 제한 없음 */
+export function toMagnetItems(rows: MagnetRow[], now: Date): CatalogItem[] {
+  const time = now.getTime();
+  return rows
+    .filter(
+      (m) =>
+        (!m.startDate || new Date(m.startDate).getTime() <= time) &&
+        (!m.endDate || time <= new Date(m.endDate).getTime()),
+    )
+    .map((m): CatalogItem => {
+      const text = MAGNET_TYPE_TEXT[m.type] ?? {
+        description: '무료 자료',
+        search: '무료 자료',
+      };
+      return {
+        key: `G${m.magnetId}`,
+        kind: 'MAGNET',
+        title: m.title ?? '',
+        description: text.description,
+        thumbnail: m.desktopThumbnail ?? null,
+        href: getLibraryPathname({ id: m.magnetId, title: m.title }),
+        price: null,
+        recruit: null,
+        schedule: null,
+        searchText: `${m.title ?? ''} ${text.description} ${text.search}`,
+        ref: { kind: 'MAGNET', id: m.magnetId },
+      };
+    });
+}
+
 export async function fetchServerData<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${SERVER_API}${path}`, {
@@ -231,9 +289,9 @@ function toPeriod(start?: string | null, end?: string | null) {
   return start || end ? { start: start ?? null, end: end ?? null } : null;
 }
 
-/** 모집 중·모집 예정 프로그램(가격·기간 포함)과 최신 블로그를 모은다 */
+/** 모집 중·모집 예정 프로그램(가격·기간 포함), 최신 블로그, 노출 중인 무료 자료를 모은다 */
 export async function getCatalog(): Promise<CatalogItem[]> {
-  const [programData, membershipData, mentoringData, blogData] =
+  const [programData, membershipData, mentoringData, blogData, magnetData] =
     await Promise.all([
       fetchServerData<{ programList: ProgramRow[] }>(
         '/program?page=1&size=200&status=PREV,PROCEEDING',
@@ -248,6 +306,9 @@ export async function getCatalog(): Promise<CatalogItem[]> {
       ),
       fetchServerData<{ blogInfos: BlogRow[] }>(
         `/blog?page=1&size=${BLOG_CATALOG_SIZE}`,
+      ),
+      fetchServerData<{ magnetList: MagnetRow[] }>(
+        `/magnet?page=1&size=${MAGNET_CATALOG_SIZE}`,
       ),
     ]);
   // 같은 챌린지의 버전 행(대학생·무경력자 Ver., 인턴·실무 경험자 Ver.)은 하나로 합친다.
@@ -396,7 +457,9 @@ export async function getCatalog(): Promise<CatalogItem[]> {
     }),
   );
 
-  return [...memberships, ...programs, ...mentorings, ...blogs];
+  const magnets = toMagnetItems(magnetData?.magnetList ?? [], new Date());
+
+  return [...memberships, ...programs, ...mentorings, ...magnets, ...blogs];
 }
 
 function describePeriod(label: string, period: AiChatPeriod | null) {

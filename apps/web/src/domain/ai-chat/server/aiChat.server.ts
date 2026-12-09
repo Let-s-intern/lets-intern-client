@@ -157,7 +157,10 @@ async function toPanel(
   );
   if (detailCall) {
     const key = parseToolKey(detailCall.function?.arguments);
-    const item = catalog.find((c) => c.key === key && c.kind !== 'BLOG');
+    // 블로그·무료 자료는 상세 패널 없이 링크로만 보낸다
+    const item = catalog.find(
+      (c) => c.key === key && c.kind !== 'BLOG' && c.kind !== 'MAGNET',
+    );
     if (item) return { type: 'detail', detail: await fetchProgramDetail(item) };
   }
   const compare = toolCalls.find(

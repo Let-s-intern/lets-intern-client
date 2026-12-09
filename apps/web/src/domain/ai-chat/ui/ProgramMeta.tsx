@@ -20,7 +20,7 @@ export const PriceText = ({ price }: { price: AiChatItem['price'] }) => {
 
 /** 카드용 한 줄 요약: 가격 · 모집 마감 · 진행 기간 */
 const ProgramMeta = ({ item }: { item: AiChatItem }) => {
-  if (item.kind === 'BLOG') return null;
+  if (item.kind === 'BLOG' || item.kind === 'MAGNET') return null;
   const schedule = formatPeriod(item.schedule);
   const deadline = item.recruit?.end
     ? formatPeriod({ start: null, end: item.recruit.end })

@@ -6,7 +6,8 @@ export type AiChatItemKind =
   | 'REPORT'
   | 'GUIDEBOOK'
   | 'MEMBERSHIP'
-  | 'BLOG';
+  | 'BLOG'
+  | 'MAGNET';
 
 export interface AiChatPrice {
   /** 실제 결제 금액 */
