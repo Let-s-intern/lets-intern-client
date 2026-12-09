@@ -7,7 +7,7 @@ import type { CategoryLanding } from './categoryRoute.server';
 
 jest.mock('server-only', () => ({}));
 
-const { matchCategorySlug, pickLandingCards } =
+const { findLaunchAlert, matchCategorySlug, pickLandingCards } =
   require('./categoryRoute.server') as typeof import('./categoryRoute.server');
 
 describe('matchCategorySlug', () => {
@@ -148,5 +148,32 @@ describe('pickLandingCards', () => {
       'M15',
       'G15',
     ]);
+  });
+});
+
+describe('findLaunchAlert', () => {
+  function alert(key: string, title: string): CatalogItem {
+    return {
+      ...catalogItem(key, 'MAGNET', Number(key.slice(1))),
+      title,
+      description: '출시알림 신청 — 다음 기수가 열리면 알림',
+    };
+  }
+  // 운영 /magnet 순서(id 내림차순)처럼 대기업 자기소개서가 먼저 온다
+  const catalog = [
+    catalogItem('G32', 'MAGNET', 32),
+    alert('G25', '대기업 자기소개서 완성 챌린지'),
+    alert('G23', '자기소개서 2주 완성 챌린지'),
+    alert('G29', '기획/PM/PO 서류 완성 올인원 챌린지'),
+  ];
+
+  it('제목의 가장 긴 별칭으로 분류를 정한다', () => {
+    expect(findLaunchAlert(catalog, 'personal-statement')?.key).toBe('G23');
+    expect(findLaunchAlert(catalog, 'large-corp')?.key).toBe('G25');
+    expect(findLaunchAlert(catalog, 'pm')?.key).toBe('G29');
+  });
+
+  it('출시알림이 아닌 무료 자료나 없는 분류는 고르지 않는다', () => {
+    expect(findLaunchAlert(catalog, 'resume')).toBeUndefined();
   });
 });

@@ -54,10 +54,14 @@ const FREE_WORDS = ['양식', '템플릿', '자료'];
  * 짧은 검색어가 분류 랜딩 하나와 맞는지 본다. 별칭과 보조어를 지우고 남는 말이 있으면
  * 상황 설명형 질문으로 보고 null 을 돌려준다. 분류가 둘이면 먼저 나온 것을 쓴다
  */
+function normalize(text: string) {
+  return text.toLowerCase().replace(/[\s/·,.?!~]+/g, '');
+}
+
 export function matchCategorySlug(
   query: string,
 ): { slug: string; wantsFree: boolean } | null {
-  const normalized = query.toLowerCase().replace(/[\s/·,.?!~]+/g, '');
+  const normalized = normalize(query);
   let rest = normalized;
   let first: { slug: string; index: number } | null = null;
 
@@ -142,6 +146,21 @@ export function pickLandingCards(
   return ordered.slice(0, LANDING_CARD_COUNT);
 }
 
+/**
+ * 마감된 챌린지를 찾을 때 띄울 그 분류의 출시알림. 제목에서 가장 긴 별칭으로 분류를 정해
+ * "대기업 자기소개서" 출시알림이 자기소개서 분류에 섞이지 않게 한다
+ */
+export function findLaunchAlert(catalog: CatalogItem[], slug: string) {
+  return catalog.find((item) => {
+    if (item.kind !== 'MAGNET' || !item.description.startsWith('출시알림')) {
+      return false;
+    }
+    const title = normalize(item.title);
+    const alias = ALIASES_LONGEST_FIRST.find(([a]) => title.includes(a));
+    return alias?.[1] === slug;
+  });
+}
+
 /** 첫 질문이 분류 하나와 맞으면 그 랜딩에서 카드를 고른다. 안 맞거나 랜딩 조회가 실패하면 null */
 export async function findCategoryCards(
   catalog: CatalogItem[],
@@ -151,6 +170,14 @@ export async function findCategoryCards(
   if (!match) return null;
   const landing = await fetchCategoryLanding(match.slug);
   if (!landing) return null;
-  const items = pickLandingCards(landing, catalog, match.wantsFree);
+  let items = pickLandingCards(landing, catalog, match.wantsFree);
+  // 챌린지를 찾는데 모집 중인 챌린지가 없으면 출시알림을 맨 앞에 둔다
+  if (
+    normalize(query).includes('챌린지') &&
+    !items.some((item) => item.kind === 'CHALLENGE')
+  ) {
+    const alert = findLaunchAlert(catalog, match.slug);
+    if (alert) items = [alert, ...items].slice(0, LANDING_CARD_COUNT);
+  }
   return items.length > 0 ? { slug: match.slug, items } : null;
 }
