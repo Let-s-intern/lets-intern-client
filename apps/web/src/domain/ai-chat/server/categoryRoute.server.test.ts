@@ -1,9 +1,13 @@
 /**
  * @jest-environment node
  */
+import type { AiChatItemKind } from '../types/aiChat';
+import type { CatalogItem } from './catalog.server';
+import type { CategoryLanding } from './categoryRoute.server';
+
 jest.mock('server-only', () => ({}));
 
-const { matchCategorySlug } =
+const { matchCategorySlug, pickLandingCards } =
   require('./categoryRoute.server') as typeof import('./categoryRoute.server');
 
 describe('matchCategorySlug', () => {
@@ -47,5 +51,102 @@ describe('matchCategorySlug', () => {
     '이력서 어떻게 써요?',
   ])('%s → null', (query) => {
     expect(matchCategorySlug(query)).toBeNull();
+  });
+});
+
+function catalogItem(
+  key: string,
+  kind: AiChatItemKind,
+  id: number,
+): CatalogItem {
+  return {
+    key,
+    kind,
+    title: key,
+    description: '',
+    thumbnail: null,
+    href: `/${key}`,
+    price: null,
+    recruit: null,
+    schedule: null,
+    searchText: key,
+    ref: { kind, id },
+  };
+}
+
+/** 운영 이력서 랜딩(2026-12-09)을 줄인 모양. FEATURED 가 맨 앞이 아니게 섞어 둔다 */
+const RESUME_LANDING: CategoryLanding = {
+  sectionList: [
+    {
+      displayType: 'CARDS',
+      targetList: [
+        { targetType: 'LIVE', targetId: 87 },
+        { targetType: 'CHALLENGE', targetId: 449 },
+        { targetType: 'VOD', targetId: 30 },
+      ],
+    },
+    {
+      displayType: 'FEATURED',
+      targetList: [{ targetType: 'CHALLENGE', targetId: 449 }],
+    },
+    {
+      displayType: 'CARDS',
+      targetList: [
+        { targetType: 'MAGNET', targetId: 15 },
+        { targetType: 'MAGNET', targetId: 31 },
+        { targetType: 'GUIDEBOOK', targetId: 6 },
+      ],
+    },
+    {
+      displayType: 'CARDS',
+      targetList: [
+        { targetType: 'LIVE_MENTORING', targetId: 11, mentorId: 1618 },
+        { targetType: 'VOD', targetId: 30 },
+        { targetType: 'BLOG', targetId: 68 },
+      ],
+    },
+  ],
+};
+
+const CATALOG = [
+  catalogItem('P449-0', 'CHALLENGE', 449),
+  catalogItem('P30-0', 'VOD', 30),
+  catalogItem('P6-0', 'GUIDEBOOK', 6),
+  catalogItem('M15', 'LIVE_MENTORING', 1618),
+  catalogItem('G15', 'MAGNET', 15),
+  catalogItem('G31', 'MAGNET', 31),
+  catalogItem('B68', 'BLOG', 68),
+];
+
+describe('pickLandingCards', () => {
+  const keys = (items: CatalogItem[]) => items.map((i) => i.key);
+
+  it('FEATURED 상품을 먼저 두고 섹션 순서대로 유료 상품 3장을 고른다', () => {
+    // LIVE 87 은 카탈로그에 없어(마감) 건너뛰고, 두 번 나온 챌린지 449 는 한 번만 넣는다
+    expect(keys(pickLandingCards(RESUME_LANDING, CATALOG, false))).toEqual([
+      'P449-0',
+      'P30-0',
+      'P6-0',
+    ]);
+  });
+
+  it('wantsFree 면 첫 장은 무료 자료, 나머지는 유료', () => {
+    expect(keys(pickLandingCards(RESUME_LANDING, CATALOG, true))).toEqual([
+      'G15',
+      'P449-0',
+      'P30-0',
+    ]);
+  });
+
+  it('블로그는 빼고, 멘토링은 mentorId 로 잇고, 유료가 모자라면 무료 자료로 채운다', () => {
+    const catalog = CATALOG.filter(
+      (i) => i.key !== 'P6-0' && i.key !== 'P30-0',
+    );
+
+    expect(keys(pickLandingCards(RESUME_LANDING, catalog, false))).toEqual([
+      'P449-0',
+      'M15',
+      'G15',
+    ]);
   });
 });

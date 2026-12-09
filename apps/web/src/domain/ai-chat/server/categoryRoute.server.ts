@@ -1,5 +1,7 @@
 import 'server-only';
 
+import { CatalogItem, fetchServerData } from './catalog.server';
+
 /**
  * 검색어 별칭 → 분류 랜딩 slug. 메뉴 이름과 분석 로그 검색어로 만든다.
  * 공백·문장부호를 지운 소문자 기준이라 별칭에도 공백을 넣지 않는다
@@ -77,4 +79,65 @@ export function matchCategorySlug(
     slug: first.slug,
     wantsFree: FREE_WORDS.some((word) => normalized.includes(word)),
   };
+}
+
+interface LandingTarget {
+  targetType: string;
+  targetId: number;
+  mentorId?: number | null;
+}
+
+/** GET /program-category/landing/{slug} 응답 중 카드 고르기에 쓰는 부분 */
+export interface CategoryLanding {
+  sectionList: {
+    displayType?: string | null;
+    targetList: LandingTarget[];
+  }[];
+}
+
+const LANDING_CARD_COUNT = 3;
+
+/** 카탈로그처럼 10분 캐시한다. 실패하면 null */
+export function fetchCategoryLanding(slug: string) {
+  return fetchServerData<CategoryLanding>(`/program-category/landing/${slug}`);
+}
+
+/**
+ * 랜딩 섹션의 상품을 카탈로그 항목에 이어 카드 3장을 고른다. FEATURED 섹션을 먼저 펼치고
+ * 카탈로그에 없는 상품(마감 등)과 블로그는 뺀다. wantsFree 면 무료 자료 하나를 맨 앞에 둔다
+ */
+export function pickLandingCards(
+  landing: CategoryLanding,
+  catalog: CatalogItem[],
+  wantsFree: boolean,
+): CatalogItem[] {
+  const byRef = new Map<string, CatalogItem>();
+  for (const item of catalog) {
+    const ref = `${item.ref.kind}:${item.ref.id}`;
+    if (!byRef.has(ref)) byRef.set(ref, item);
+  }
+
+  const sections = [
+    ...landing.sectionList.filter((s) => s.displayType === 'FEATURED'),
+    ...landing.sectionList.filter((s) => s.displayType !== 'FEATURED'),
+  ];
+  const items = new Map<string, CatalogItem>();
+  for (const target of sections.flatMap((s) => s.targetList)) {
+    if (target.targetType === 'BLOG') continue;
+    // 멘토링 target 의 targetId 는 개설 id 와 다르다. 카탈로그 ref.id 와 같은 mentorId 로 잇는다
+    const id =
+      target.targetType === 'LIVE_MENTORING'
+        ? target.mentorId
+        : target.targetId;
+    const item = byRef.get(`${target.targetType}:${id}`);
+    if (item) items.set(item.key, item);
+  }
+
+  const picked = [...items.values()];
+  const paid = picked.filter((item) => item.kind !== 'MAGNET');
+  const magnets = picked.filter((item) => item.kind === 'MAGNET');
+  const ordered = wantsFree
+    ? [...magnets.slice(0, 1), ...paid, ...magnets.slice(1)]
+    : [...paid, ...magnets];
+  return ordered.slice(0, LANDING_CARD_COUNT);
 }
