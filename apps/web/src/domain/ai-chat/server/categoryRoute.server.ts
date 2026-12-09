@@ -1,0 +1,80 @@
+import 'server-only';
+
+/**
+ * 검색어 별칭 → 분류 랜딩 slug. 메뉴 이름과 분석 로그 검색어로 만든다.
+ * 공백·문장부호를 지운 소문자 기준이라 별칭에도 공백을 넣지 않는다
+ */
+const CATEGORY_ALIASES: [alias: string, slug: string][] = [
+  ['이력서', 'resume'],
+  ['레쥬메', 'resume'],
+  ['자소서', 'personal-statement'],
+  ['자기소개서', 'personal-statement'],
+  ['포폴', 'portfolio'],
+  ['포트폴리오', 'portfolio'],
+  ['경험정리', 'experience'],
+  ['대기업자소서', 'large-corp'],
+  ['대기업자기소개서', 'large-corp'],
+  ['인적성', 'aptitude'],
+  ['gsat', 'aptitude'],
+  ['적성검사', 'aptitude'],
+  ['면접', 'interview'],
+  ['hr', 'hr'],
+  ['인사', 'hr'],
+  ['마케팅', 'marketing'],
+  ['마케터', 'marketing'],
+  ['pm', 'pm'],
+  ['po', 'pm'],
+  ['기획', 'pm'],
+  ['서비스기획', 'pm'],
+];
+
+/** 별칭이 겹치면 긴 것을 먼저 지운다 (대기업자소서 > 자소서) */
+const ALIASES_LONGEST_FIRST = [...CATEGORY_ALIASES].sort(
+  (a, b) => b[0].length - a[0].length,
+);
+
+/** 별칭 말고 이것만 남아 있으면 분류 검색어로 본다 */
+const HELPER_WORDS = [
+  '자료집',
+  '자료',
+  '양식',
+  '템플릿',
+  '챌린지',
+  '준비',
+  '쓰는법',
+  '작성법',
+];
+
+/** 무료 자료(MAGNET)를 먼저 찾는 검색어 */
+const FREE_WORDS = ['양식', '템플릿', '자료'];
+
+/**
+ * 짧은 검색어가 분류 랜딩 하나와 맞는지 본다. 별칭과 보조어를 지우고 남는 말이 있으면
+ * 상황 설명형 질문으로 보고 null 을 돌려준다. 분류가 둘이면 먼저 나온 것을 쓴다
+ */
+export function matchCategorySlug(
+  query: string,
+): { slug: string; wantsFree: boolean } | null {
+  const normalized = query.toLowerCase().replace(/[\s/·,.?!~]+/g, '');
+  let rest = normalized;
+  let first: { slug: string; index: number } | null = null;
+
+  for (const [alias, slug] of ALIASES_LONGEST_FIRST) {
+    let index = rest.indexOf(alias);
+    while (index >= 0) {
+      if (!first || index < first.index) first = { slug, index };
+      // 자리를 공백으로 남겨 뒤 별칭의 위치가 밀리지 않게 한다
+      rest = `${rest.slice(0, index)}${' '.repeat(alias.length)}${rest.slice(index + alias.length)}`;
+      index = rest.indexOf(alias);
+    }
+  }
+  if (!first) return null;
+
+  for (const word of HELPER_WORDS) rest = rest.split(word).join('');
+  if (rest.trim() !== '') return null;
+
+  return {
+    slug: first.slug,
+    wantsFree: FREE_WORDS.some((word) => normalized.includes(word)),
+  };
+}
