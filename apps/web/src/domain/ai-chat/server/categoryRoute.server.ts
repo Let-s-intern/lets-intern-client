@@ -141,3 +141,16 @@ export function pickLandingCards(
     : [...paid, ...magnets];
   return ordered.slice(0, LANDING_CARD_COUNT);
 }
+
+/** 첫 질문이 분류 하나와 맞으면 그 랜딩에서 카드를 고른다. 안 맞거나 랜딩 조회가 실패하면 null */
+export async function findCategoryCards(
+  catalog: CatalogItem[],
+  query: string,
+): Promise<{ slug: string; items: CatalogItem[] } | null> {
+  const match = matchCategorySlug(query);
+  if (!match) return null;
+  const landing = await fetchCategoryLanding(match.slug);
+  if (!landing) return null;
+  const items = pickLandingCards(landing, catalog, match.wantsFree);
+  return items.length > 0 ? { slug: match.slug, items } : null;
+}

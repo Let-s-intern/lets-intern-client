@@ -13,9 +13,11 @@ import {
 import {
   CatalogItem,
   getCatalog,
+  sanitizeField,
   toCatalogLine,
   toPublicItem,
 } from './catalog.server';
+import { findCategoryCards } from './categoryRoute.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
 
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
@@ -243,6 +245,14 @@ async function callDeepSeek(
   return json?.choices?.[0]?.message;
 }
 
+/** 시스템 프롬프트+카탈로그를 앞에 고정해 DeepSeek 컨텍스트 캐시가 맞도록 한다 */
+function catalogSystemMessage(catalog: CatalogItem[]) {
+  return {
+    role: 'system',
+    content: `${SYSTEM_PROMPT}\n\n<catalog>\n형식: key | 종류 | 제목 | 설명 | 가격 | 모집 | 진행\n${catalog.map(toCatalogLine).join('\n')}\n</catalog>`,
+  };
+}
+
 async function askDeepSeek(
   catalog: CatalogItem[],
   query: string,
@@ -250,11 +260,7 @@ async function askDeepSeek(
   trace: AiChatTrace,
 ): Promise<AiChatResponse> {
   const messages: unknown[] = [
-    // 시스템 프롬프트+카탈로그를 앞에 고정해 DeepSeek 컨텍스트 캐시가 맞도록 한다
-    {
-      role: 'system',
-      content: `${SYSTEM_PROMPT}\n\n<catalog>\n형식: key | 종류 | 제목 | 설명 | 가격 | 모집 | 진행\n${catalog.map(toCatalogLine).join('\n')}\n</catalog>`,
-    },
+    catalogSystemMessage(catalog),
     ...history,
     { role: 'user', content: query },
   ];
@@ -320,6 +326,50 @@ async function askDeepSeek(
   };
 }
 
+/**
+ * 서버가 분류 랜딩으로 카드를 정한 경우. AI 는 도구 없이 답변만 쓴다.
+ * 키가 없거나 AI 호출이 실패하면 답변 없이 같은 카드만 돌려준다
+ */
+async function answerWithCards(
+  catalog: CatalogItem[],
+  query: string,
+  cards: CatalogItem[],
+  trace: AiChatTrace,
+): Promise<AiChatResponse> {
+  const panel: AiChatPanel = {
+    type: 'recommend',
+    items: cards.map(toPublicItem),
+  };
+  if (!process.env.DEEPSEEK_API_KEY) {
+    return { mode: 'keyword', answer: null, panel };
+  }
+
+  trace.model = DEEPSEEK_MODEL;
+  try {
+    const message = await callDeepSeek(
+      [
+        catalogSystemMessage(catalog),
+        { role: 'user', content: query },
+        {
+          role: 'system',
+          content: `오른쪽에 이미 띄운 항목: ${cards.map((c) => sanitizeField(c.title, 100)).join(', ')}. 이 항목을 바탕으로 2~4문장 답변과, 필요하면 질문 하나만 써라. 도구는 호출하지 않는다.`,
+        },
+      ],
+      'none',
+      trace,
+    );
+    return {
+      mode: 'ai',
+      answer: cleanAnswer(message?.content) || FALLBACK_ANSWER.recommend,
+      panel,
+    };
+  } catch (error) {
+    console.error('[ai-chat] 분류 카드 답변 실패, 카드만 보낸다', error);
+    trace.error = error instanceof Error ? error.message : String(error);
+    return { mode: 'keyword', answer: null, panel };
+  }
+}
+
 /** 키가 없거나 AI 호출이 실패했을 때, AI 답변에 카드가 없을 때 쓰는 단순 키워드 매칭 */
 export function keywordAnswer(
   catalog: CatalogItem[],
@@ -378,18 +428,27 @@ export async function answerAiChat(
     return { mode: 'keyword', answer: null, panel: null };
   }
 
-  if (!process.env.DEEPSEEK_API_KEY) {
-    trace.source = 'keyword_no_key';
-    return keywordAnswer(catalog, query);
-  }
-
-  // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다
+  // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다. 캐시는 AI 답변만 담는다
   const cacheKey =
     history.length === 0 ? query.toLowerCase().replace(/\s+/g, ' ') : null;
   const cached = cacheKey ? getCached(cacheKey) : null;
   if (cached) {
     trace.source = 'cache';
     return cached;
+  }
+
+  // 짧은 첫 질문이 분류 하나와 맞으면 AI 대신 서버가 그 랜딩 상품으로 카드를 정한다
+  const category = cacheKey ? await findCategoryCards(catalog, query) : null;
+  if (cacheKey && category) {
+    trace.source = `category:${category.slug}`;
+    const result = await answerWithCards(catalog, query, category.items, trace);
+    if (result.mode === 'ai') setCached(cacheKey, result);
+    return result;
+  }
+
+  if (!process.env.DEEPSEEK_API_KEY) {
+    trace.source = 'keyword_no_key';
+    return keywordAnswer(catalog, query);
   }
 
   trace.model = DEEPSEEK_MODEL;

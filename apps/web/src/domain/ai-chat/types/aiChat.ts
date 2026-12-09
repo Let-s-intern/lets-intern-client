@@ -124,10 +124,12 @@ export interface AiChatLogMeta {
 export interface AiChatTrace {
   /**
    * ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체,
-   * ai_keyword_cards: AI 답변에 카드가 없어 키워드 매칭으로 카드를 채움
+   * ai_keyword_cards: AI 답변에 카드가 없어 키워드 매칭으로 카드를 채움,
+   * category:{slug}: 짧은 첫 질문을 분류 랜딩으로 보내 서버가 카드를 정함
    */
   source:
     | 'ai'
+    | `category:${string}`
     | 'ai_keyword_cards'
     | 'cache'
     | 'keyword_no_key'
