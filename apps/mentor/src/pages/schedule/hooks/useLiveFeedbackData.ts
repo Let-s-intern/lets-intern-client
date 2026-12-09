@@ -23,9 +23,11 @@ import { resolveLiveSessionStatus } from '@/pages/feedback/utils/liveFeedbackSta
 
 /**
  * 슬롯 오픈 기간 게이팅을 적용하지 않는 멘토 userId.
- * 2026-12-10~13 김소희 멘토 1:1 라이브 멘토링 소구를 위한 한시 예외다. 12/13 이후 제거한다.
+ * 2026-12-10~14 김소희 멘토 1:1 라이브 멘토링 소구를 위한 한시 예외다.
+ * 만료 시각(KST) 이후에는 자동으로 적용되지 않으며, 이후 코드에서 제거한다.
  */
 const SLOT_OPEN_GATE_EXEMPT_USER_IDS = [3434];
+const SLOT_OPEN_GATE_EXEMPT_UNTIL = new Date('2026-12-15T00:00:00+09:00');
 
 /**
  * 라이브 피드백 일정 데이터를 반환하는 훅.
@@ -71,7 +73,9 @@ export function useLiveFeedbackData(
 
   // 미션 시작일 목록 → 단일 게이팅 윈도. now가 어느 윈도에 들면 통과, 아니면 예정 윈도 안내.
   const isGateExempt =
-    !!user && SLOT_OPEN_GATE_EXEMPT_USER_IDS.includes(user.userId);
+    !!user &&
+    SLOT_OPEN_GATE_EXEMPT_USER_IDS.includes(user.userId) &&
+    currentNow() < SLOT_OPEN_GATE_EXEMPT_UNTIL;
   const slotOpenWindow = useMemo(
     () =>
       isGateExempt
