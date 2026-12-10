@@ -12,7 +12,8 @@ interface Props {
   ctaText: string;
   ctaDisabled: boolean;
   onStart: () => void;
-  onScrollToBenefit: () => void;
+  /** 없으면 「혜택 먼저 보기」를 숨긴다(혜택 섹션이 없는 자유 템플릿) */
+  onScrollToBenefit?: () => void;
 }
 
 /** 시안 1 — 히어로. 좌: 카피+CTA / 우: 선착순 모집 카드(카운트다운). */
@@ -64,14 +65,16 @@ export default function HeroSection({
             >
               {ctaText}
             </button>
-            <button
-              type="button"
-              onClick={onScrollToBenefit}
-              className="flex w-full items-center justify-center gap-1 px-4 py-3 text-center text-xsmall16 font-semibold text-[#4A76FF] md:w-[280px] md:px-9 md:py-5 md:text-small20"
-            >
-              혜택 먼저 보기
-              <ArrowRight size={18} />
-            </button>
+            {onScrollToBenefit && (
+              <button
+                type="button"
+                onClick={onScrollToBenefit}
+                className="flex w-full items-center justify-center gap-1 px-4 py-3 text-center text-xsmall16 font-semibold text-[#4A76FF] md:w-[280px] md:px-9 md:py-5 md:text-small20"
+              >
+                혜택 먼저 보기
+                <ArrowRight size={18} />
+              </button>
+            )}
           </div>
         </div>
 

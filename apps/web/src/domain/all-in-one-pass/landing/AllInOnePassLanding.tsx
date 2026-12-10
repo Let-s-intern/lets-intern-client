@@ -78,26 +78,27 @@ export default function AllInOnePassLanding({ showLegacySections }: Props) {
   // 노출용 종료일이 있으면 카운트다운·마감도 그 값 기준(없으면 실제 판매 deadline).
   const effectiveDeadline = landing.displayDeadline ?? pass.deadline;
 
-  // 자유 템플릿 패스는 하드코딩 섹션을 플래그가 켜졌을 때만 보여 준다
+  // 자유 템플릿 패스는 히어로 외 하드코딩 섹션을 플래그가 켜졌을 때만 보여 준다
   const showHardcodedSections = !landing.isFreeTemplate || showLegacySections;
 
   return (
     <main>
+      {/* 히어로는 패스 정보(패스명·기간·마감)로 채워지므로 자유 템플릿에서도 맨 위에 둔다 */}
+      <HeroSection
+        passTitle={pass.title}
+        hero={landing.hero}
+        periodDays={pass.periodDays}
+        deadline={effectiveDeadline}
+        ctaText={ctaText}
+        ctaDisabled={ctaDisabled}
+        onStart={handleBuyClick}
+        onScrollToBenefit={showHardcodedSections ? scrollToBenefit : undefined}
+      />
       {landing.isFreeTemplate && (
         <FreeTemplateSection content={landing.freeContent} />
       )}
       {showHardcodedSections && (
         <>
-          <HeroSection
-            passTitle={pass.title}
-            hero={landing.hero}
-            periodDays={pass.periodDays}
-            deadline={effectiveDeadline}
-            ctaText={ctaText}
-            ctaDisabled={ctaDisabled}
-            onStart={handleBuyClick}
-            onScrollToBenefit={scrollToBenefit}
-          />
           <LandingNav isReady={!isLoading} />
 
           <IntroSection introLexical={landing.lexical.introSection} />

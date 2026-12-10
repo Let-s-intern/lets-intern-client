@@ -57,7 +57,7 @@ describe('올인원패스 랜딩 구성 자유 템플릿 스위치', () => {
     expect(deadlineHelp()).toBeInTheDocument();
   });
 
-  it('켜면 본문 에디터와 노출용 모집 종료일만 보인다', async () => {
+  it('켜면 히어로, 본문 에디터, 노출용 모집 종료일만 보인다', async () => {
     const user = userEvent.setup();
     renderSection();
 
@@ -67,7 +67,7 @@ describe('올인원패스 랜딩 구성 자유 템플릿 스위치', () => {
     expect(screen.getByText('본문')).toBeInTheDocument();
     expect(await screen.findAllByTestId('editor')).toHaveLength(1);
     expect(deadlineHelp()).toBeInTheDocument();
-    expect(heroTitleField()).not.toBeInTheDocument();
+    expect(heroTitleField()).toBeInTheDocument();
     expect(screen.queryByText('최하단 CTA')).not.toBeInTheDocument();
     expect(screen.queryByText('혜택 요약')).not.toBeInTheDocument();
     expect(screen.queryByText('노출 VOD')).not.toBeInTheDocument();
