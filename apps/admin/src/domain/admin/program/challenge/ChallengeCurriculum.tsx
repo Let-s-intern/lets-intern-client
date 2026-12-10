@@ -1,4 +1,4 @@
-import { fileType, uploadFile } from '@/api/file';
+import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import Input from '@/common/input/v1/Input';
 import ImageUpload from '@/domain/admin/program/ui/form/ImageUpload';
 import Heading2 from '@/domain/admin/ui/heading/Heading2';
@@ -108,8 +108,8 @@ function ChallengeCurriculumEditor({
         file,
         type: fileType.enum.CHALLENGE,
       });
-    } catch {
-      snackbar('이미지 업로드에 실패했습니다.');
+    } catch (error) {
+      snackbar(getUploadErrorMessage(error));
       throw new Error('Image upload failed');
     }
   };

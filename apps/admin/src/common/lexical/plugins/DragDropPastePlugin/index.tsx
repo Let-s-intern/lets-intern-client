@@ -12,7 +12,7 @@ import { DRAG_DROP_PASTE } from '@lexical/rich-text';
 import { isMimeType, mediaFileReader } from '@lexical/utils';
 import { COMMAND_PRIORITY_LOW } from 'lexical';
 import { useEffect } from 'react';
-import { uploadFile } from '@/api/file';
+import { getUploadErrorMessage, uploadFile } from '@/api/file';
 import { INSERT_IMAGE_COMMAND } from '../ImagesPlugin';
 import { INSERT_PDF_COMMAND } from '../PDFPlugin';
 
@@ -39,21 +39,25 @@ export default function DragDropPaste() {
           const filesResult = await mediaFileReader(files, allTypes);
           for (const { file } of filesResult) {
             if (isMimeType(file, ACCEPTABLE_IMAGE_TYPES)) {
-              uploadFile({ file, type: 'BLOG' }).then((src) => {
-                setSnackbar(`${file.name} 이미지가 업로드되었습니다.`);
-                editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
-                  altText: file.name,
-                  src,
-                });
-              });
+              uploadFile({ file, type: 'BLOG' })
+                .then((src) => {
+                  setSnackbar(`${file.name} 이미지가 업로드되었습니다.`);
+                  editor.dispatchCommand(INSERT_IMAGE_COMMAND, {
+                    altText: file.name,
+                    src,
+                  });
+                })
+                .catch((error) => setSnackbar(getUploadErrorMessage(error)));
             } else if (isMimeType(file, ACCEPTABLE_PDF_TYPES)) {
-              uploadFile({ file, type: 'BLOG' }).then((url) => {
-                setSnackbar(`${file.name} PDF가 업로드되었습니다.`);
-                editor.dispatchCommand(INSERT_PDF_COMMAND, {
-                  url,
-                  fileName: file.name,
-                });
-              });
+              uploadFile({ file, type: 'BLOG' })
+                .then((url) => {
+                  setSnackbar(`${file.name} PDF가 업로드되었습니다.`);
+                  editor.dispatchCommand(INSERT_PDF_COMMAND, {
+                    url,
+                    fileName: file.name,
+                  });
+                })
+                .catch((error) => setSnackbar(getUploadErrorMessage(error)));
             }
           }
         })();
