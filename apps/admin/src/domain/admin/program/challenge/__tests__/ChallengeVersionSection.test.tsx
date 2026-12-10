@@ -2,23 +2,31 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { FileTooLargeError } from '@/api/file';
 import { ChallengeType } from '@/schema';
 
 import ChallengeVersionSection, {
   ChallengeVersionDraft,
 } from '../ChallengeVersionSection';
 
-const { uploadFile, generateVersionThumbnail } = vi.hoisted(() => ({
+const { uploadFile, generateVersionThumbnail, snackbar } = vi.hoisted(() => ({
   uploadFile: vi.fn(),
   generateVersionThumbnail: vi.fn(),
+  snackbar: vi.fn(),
+}));
+
+vi.mock('@/hooks/useAdminSnackbar', () => ({
+  useAdminSnackbar: () => ({ snackbar }),
 }));
 
 vi.mock('../utils/generateThumbnail', () => ({
   generateAndUploadThumbnail: generateVersionThumbnail,
 }));
 
-vi.mock('@/api/file', () => ({
-  fileType: { enum: { CHALLENGE: 'CHALLENGE' } },
+vi.mock('@/utils/axios', () => ({ default: { post: vi.fn() } }));
+
+vi.mock('@/api/file', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/file')>()),
   uploadFile,
 }));
 
@@ -280,6 +288,26 @@ describe('ChallengeVersionSection', () => {
         expect(uploadFile).toHaveBeenCalledWith({ file, type: 'CHALLENGE' });
       },
     );
+
+    it('업로드가 용량 초과로 실패하면 원인을 snackbar 로 알리고 값을 바꾸지 않는다', async () => {
+      const file = new File(['img'], 'thumb.png', { type: 'image/png' });
+      Object.defineProperty(file, 'size', { value: 12_345_678 });
+      uploadFile.mockRejectedValueOnce(new FileTooLargeError(file));
+      const onChange = renderSection();
+      fireEvent.click(expandButton(2));
+
+      const input = document.getElementById(
+        'version-1-thumbnail',
+      ) as HTMLInputElement;
+      fireEvent.change(input, { target: { files: [file] } });
+
+      await waitFor(() =>
+        expect(snackbar).toHaveBeenCalledWith(
+          '이미지 용량이 너무 큽니다. 현재 12.3MB, 최대 10MB 까지 올릴 수 있습니다.',
+        ),
+      );
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   it('펼친 카드는 상세 설명을 프로그램 소개의 버전 탭에서 쓴다고 안내하고 편집기는 없다', () => {

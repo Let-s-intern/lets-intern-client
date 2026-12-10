@@ -20,7 +20,7 @@ import {
 } from 'lexical';
 import { useEffect, useState } from 'react';
 
-import { uploadFile } from '@/api/file';
+import { getUploadErrorMessage, uploadFile } from '@/api/file';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import { createImageSet } from '@/lib/image';
 import {
@@ -174,8 +174,8 @@ function AddSlideForm({ onAdd }: { onAdd: (images: CarouselImage[]) => void }) {
       );
       onAdd(uploaded);
       setSnackbar(`${uploaded.length}장이 추가되었습니다.`);
-    } catch {
-      setSnackbar('업로드에 실패했습니다.');
+    } catch (error) {
+      setSnackbar(getUploadErrorMessage(error));
     } finally {
       setLoading(false);
     }

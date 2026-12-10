@@ -28,7 +28,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
-import { uploadFile } from '@/api/file';
+import { getUploadErrorMessage, uploadFile } from '@/api/file';
 import { createImageSet } from '@/lib/image';
 import landscapeImage from '../../images/landscape.jpg';
 import yellowFlowerImage from '../../images/yellow-flower.jpg';
@@ -122,11 +122,17 @@ export function InsertImageUploadedDialogBody({
     }
     const { webpMobile: webpMobileFile, jpegMobile: jpegMobileFile } =
       await createImageSet(file);
-    const [url, webpMobileUrl, jpegMobileUrl] = await Promise.all([
-      uploadFile({ file, type: 'BLOG' }),
-      uploadFile({ file: webpMobileFile!, type: 'BLOG' }),
-      uploadFile({ file: jpegMobileFile!, type: 'BLOG' }),
-    ]);
+    let url: string, webpMobileUrl: string, jpegMobileUrl: string;
+    try {
+      [url, webpMobileUrl, jpegMobileUrl] = await Promise.all([
+        uploadFile({ file, type: 'BLOG' }),
+        uploadFile({ file: webpMobileFile!, type: 'BLOG' }),
+        uploadFile({ file: jpegMobileFile!, type: 'BLOG' }),
+      ]);
+    } catch (error) {
+      setSnackbar(getUploadErrorMessage(error));
+      return;
+    }
 
     setUrls((prev) => ({
       ...prev,
@@ -146,11 +152,17 @@ export function InsertImageUploadedDialogBody({
     }
     const { webpDesktop: webpDesktopFile, jpegDesktop: jpegDesktopFile } =
       await createImageSet(file, true);
-    const [url, webpDesktopUrl, jpegDesktopUrl] = await Promise.all([
-      uploadFile({ file, type: 'BLOG' }),
-      uploadFile({ file: webpDesktopFile!, type: 'BLOG' }),
-      uploadFile({ file: jpegDesktopFile!, type: 'BLOG' }),
-    ]);
+    let url: string, webpDesktopUrl: string, jpegDesktopUrl: string;
+    try {
+      [url, webpDesktopUrl, jpegDesktopUrl] = await Promise.all([
+        uploadFile({ file, type: 'BLOG' }),
+        uploadFile({ file: webpDesktopFile!, type: 'BLOG' }),
+        uploadFile({ file: jpegDesktopFile!, type: 'BLOG' }),
+      ]);
+    } catch (error) {
+      setSnackbar(getUploadErrorMessage(error));
+      return;
+    }
 
     setUrls((prev) => ({
       ...prev,
