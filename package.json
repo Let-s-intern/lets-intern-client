@@ -66,7 +66,8 @@
       "protobufjs@<7.5.5": "^7.5.5",
       "path-to-regexp@<6.3.0": "6.3.0",
       "undici@6": "^6.24.0",
-      "websocket-driver@<0.7.5": "^0.7.5",
+      "cross-spawn@7": "^7.1.0",
+      "websocket-driver@<0.8.0": "^0.8.0",
       "dompurify@<3.4.17": "^3.4.17"
     }
   }
