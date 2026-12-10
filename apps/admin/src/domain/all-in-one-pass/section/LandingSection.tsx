@@ -71,7 +71,8 @@ const LexicalField = ({
  * 하드코딩/데이터 자동 노출분(소제목·신뢰지표·혜택 개수·탭 등)은 여기서 받지 않음.
  * 여기엔 운영자가 직접 바꾸는 값만 둠: 히어로 텍스트 · 렉시컬 4개 · 추가혜택 · 후기 ·
  * 최종 CTA. 추가혜택 이름은 외부링크에서 실시간으로 가져옴(저장 시 url 은 제거).
- * 자유 템플릿을 켜면 본문 렉시컬 하나와 노출용 모집 종료일만 편집한다(나머지 값은 보관).
+ * 자유 템플릿을 켜면 히어로(노출용 모집 종료일 포함)와 본문 렉시컬 하나만 편집한다
+ * (나머지 값은 보관).
  */
 export default function LandingSection({
   value,
@@ -107,6 +108,51 @@ export default function LandingSection({
     </div>
   );
 
+  // 웹이 자유 템플릿에서도 히어로를 그리므로 두 모드 모두 편집한다
+  const heroBlock = (
+    <Block title="히어로">
+      <div className="flex flex-col gap-3">
+        <TextField
+          label="헤드라인 (최대 30자)"
+          placeholder="예) {패스명} {기간}일 간의 혜택"
+          value={value.hero.title}
+          onChange={(e) => patchHero({ title: e.target.value })}
+          size="small"
+          fullWidth
+          multiline
+          slotProps={{
+            htmlInput: { maxLength: 30 },
+          }}
+        />
+        <TextField
+          label="설명 (최대 60자)"
+          placeholder="예) 자소서·포트폴리오부터 인적성·면접까지, 취준에 필요한 모든 준비를 하나의 패스로 끝내세요."
+          value={value.hero.description}
+          onChange={(e) => patchHero({ description: e.target.value })}
+          size="small"
+          fullWidth
+          multiline
+          slotProps={{
+            htmlInput: { maxLength: 60 },
+          }}
+        />
+        <TextField
+          label="모집 카드 하단 문구 (최대 50자)"
+          placeholder="예) 마감 후 다음 기회는 2027 상반기 예정이에요 "
+          value={value.hero.recruitFootnote}
+          onChange={(e) => patchHero({ recruitFootnote: e.target.value })}
+          size="small"
+          fullWidth
+          multiline
+          slotProps={{
+            htmlInput: { maxLength: 50 },
+          }}
+        />
+        {deadlineField}
+      </div>
+    </Block>
+  );
+
   return (
     <div className="flex flex-col gap-10">
       <FormControlLabel
@@ -121,66 +167,25 @@ export default function LandingSection({
         label="자유 템플릿"
       />
       {value.isFreeTemplate ? (
-        <Block
-          title="자유 템플릿"
-          description="랜딩페이지를 아래 본문과 FAQ로 구성합니다. 끄면 기존 구성으로 돌아가며, 기존 입력값은 지워지지 않습니다."
-        >
-          <LexicalField
-            label="본문"
-            initialContent={value.freeContent}
-            onChange={(freeContent) => patch({ freeContent })}
-          />
-          {deadlineField}
-        </Block>
+        <>
+          {heroBlock}
+          <Block
+            title="자유 템플릿"
+            description="랜딩페이지를 히어로, 아래 본문, FAQ로 구성합니다. 끄면 기존 구성으로 돌아가며, 기존 입력값은 지워지지 않습니다."
+          >
+            <LexicalField
+              label="본문"
+              initialContent={value.freeContent}
+              onChange={(freeContent) => patch({ freeContent })}
+            />
+          </Block>
+        </>
       ) : (
         <>
           {/* 왼쪽: 히어로·추가혜택·최하단 CTA 세로 스택 / 오른쪽: 후기 */}
           <div className="flex items-start gap-4">
             <div className="flex flex-1 flex-col gap-10">
-              {/* 히어로 */}
-              <Block title="히어로">
-                <div className="flex flex-col gap-3">
-                  <TextField
-                    label="헤드라인 (최대 30자)"
-                    placeholder="예) {패스명} {기간}일 간의 혜택"
-                    value={value.hero.title}
-                    onChange={(e) => patchHero({ title: e.target.value })}
-                    size="small"
-                    fullWidth
-                    multiline
-                    slotProps={{
-                      htmlInput: { maxLength: 30 },
-                    }}
-                  />
-                  <TextField
-                    label="설명 (최대 60자)"
-                    placeholder="예) 자소서·포트폴리오부터 인적성·면접까지, 취준에 필요한 모든 준비를 하나의 패스로 끝내세요."
-                    value={value.hero.description}
-                    onChange={(e) => patchHero({ description: e.target.value })}
-                    size="small"
-                    fullWidth
-                    multiline
-                    slotProps={{
-                      htmlInput: { maxLength: 60 },
-                    }}
-                  />
-                  <TextField
-                    label="모집 카드 하단 문구 (최대 50자)"
-                    placeholder="예) 마감 후 다음 기회는 2027 상반기 예정이에요 "
-                    value={value.hero.recruitFootnote}
-                    onChange={(e) =>
-                      patchHero({ recruitFootnote: e.target.value })
-                    }
-                    size="small"
-                    fullWidth
-                    multiline
-                    slotProps={{
-                      htmlInput: { maxLength: 50 },
-                    }}
-                  />
-                  {deadlineField}
-                </div>
-              </Block>
+              {heroBlock}
 
               {/* 최종 CTA */}
               <Block title="최하단 CTA">
