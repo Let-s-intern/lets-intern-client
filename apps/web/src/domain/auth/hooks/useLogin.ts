@@ -139,11 +139,15 @@ const useLogin = () => {
       const reason = searchParams.get('error') ?? 'unknown';
       emitSocialSigninSpan({ result: 'fail', provider, reason });
       log.socialCallbackError(provider, reason);
-      captureAuthError(new Error(`소셜 로그인 콜백 에러: ${reason}`), {
-        section: 'social-callback',
-        tags: { provider },
-        extra: { reason },
-      });
+      // 이미 가입된 사용자는 안내 문구로 처리되는 정상 흐름이라 로그만 남긴다.
+      // (서버가 따옴표를 포함해 내려준다: "already_signed_up_user")
+      if (!reason.includes('already_signed_up_user')) {
+        captureAuthError(new Error(`소셜 로그인 콜백 에러: ${reason}`), {
+          section: 'social-callback',
+          tags: { provider },
+          extra: { reason },
+        });
+      }
       return;
     }
 

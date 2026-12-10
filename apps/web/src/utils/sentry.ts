@@ -36,6 +36,30 @@ export function extractHttpStatus(err: unknown): number | undefined {
   return undefined;
 }
 
+/** 업무상 정상 응답이라 Sentry 이슈로 올리지 않는 HTTP status. 404 없음, 409 중복. */
+const EXPECTED_HTTP_STATUSES = [404, 409];
+
+/**
+ * 버그가 아니라 업무상 정상 응답인 API 에러인지 판정합니다.
+ * (삭제된 프로그램 조회, 가입 안 된 이메일 로그인, 이미 신청한 자료집 등)
+ */
+export function isExpectedHttpError(err: unknown): boolean {
+  const status = extractHttpStatus(err);
+  return status !== undefined && EXPECTED_HTTP_STATUSES.includes(status);
+}
+
+/**
+ * 스택에 우리 번들(`/_next/`) 프레임이 하나도 없는 이벤트인지 판정합니다.
+ * 브라우저 확장·인앱 브라우저·자동화 도구가 페이지에 주입한 스크립트의 에러로,
+ * 우리가 고칠 수 없다. 스택이 없는 이벤트는 판단하지 않는다(false).
+ */
+export function isForeignScriptEvent(event: Sentry.Event): boolean {
+  const frames =
+    event.exception?.values?.flatMap((v) => v.stacktrace?.frames ?? []) ?? [];
+  if (frames.length === 0) return false;
+  return !frames.some((frame) => frame.filename?.includes('/_next/'));
+}
+
 /**
  * 에러를 노이즈 카테고리로 분류합니다.
  * - 'translator': Google 번역기/브라우저 번역 확장이 유발하는 DOM 충돌 에러

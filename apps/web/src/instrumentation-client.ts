@@ -2,7 +2,11 @@
 // The added config here will be used whenever a users loads a page in their browser.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
-import { normalizeSentryTags, classifyNoise } from '@/utils/sentry';
+import {
+  normalizeSentryTags,
+  classifyNoise,
+  isForeignScriptEvent,
+} from '@/utils/sentry';
 import { isCrashEvent } from '@/utils/replayCrashFilter';
 import { shouldSendLog } from '@/utils/sentryLogSampler';
 import { apiSlow, apiClientError, apiServerError } from '@/utils/log';
@@ -52,19 +56,25 @@ Sentry.init({
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
   sendDefaultPii: false,
 
-  // 에러를 Sentry로는 모두 전송하되, Slack webhook 은 사용자 영향 큰 crash 만.
+  // 고칠 수 없는 외부 에러는 Sentry 로 보내지 않는다(월 에러 쿼터 보호).
+  // 나머지는 Sentry 로 전송하되, Slack webhook 은 사용자 영향 큰 crash 만.
   // 정책:
+  //  - 우리 번들 프레임이 없는 에러 (확장·인앱 주입 스크립트) → drop
+  //  - noise 중 번역기/지갑/웹뷰 브리지      → drop
   //  - production 외 (preview/dev)         → Slack 차단
-  //  - noise 분류 (번역기/지갑/stale-chunk) → Slack 차단 (Sentry 태그만 부착)
+  //  - noise 중 stale-chunk                → Slack 차단 (Sentry 태그만 부착)
   //  - non-crash (일반 catch 가능 에러)     → Slack 차단 (Sentry 대시보드만)
   //  - production + crash + non-noise       → Slack 발송
   // crash 기준은 isCrashEvent (replayCrashFilter.ts):
   //   level=fatal / unhandled / server-component / ChunkLoadError / *_PARSE
   beforeSend(event, hint) {
-    // noise 분류 태그 부착 (Sentry 대시보드 필터링용 — drop X)
+    if (isForeignScriptEvent(event)) return null;
+
+    // stale-chunk 는 우리 배포가 원인이라 태그만 붙여 남기고, 나머지 noise 는 drop
     let isNoise = false;
     if (hint.originalException instanceof Error) {
       const noise = classifyNoise(hint.originalException);
+      if (noise && noise !== 'stale-deploy') return null;
       if (noise) {
         event.tags = { ...event.tags, noise };
         isNoise = true;
@@ -102,7 +112,7 @@ Sentry.init({
       });
     }
 
-    // Sentry 로는 모든 이벤트 그대로 전송 (대시보드 가시성 유지)
+    // drop 대상이 아닌 이벤트는 Sentry 로 그대로 전송 (대시보드 가시성 유지)
     return event;
   },
 });
