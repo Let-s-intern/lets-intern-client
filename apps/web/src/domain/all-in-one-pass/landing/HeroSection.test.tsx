@@ -27,7 +27,9 @@ describe('HeroSection', () => {
     expect(
       screen.getByText('대학생 인턴 패스 30일 간의 혜택'),
     ).toBeInTheDocument();
-    expect(screen.getByText('구매 시점부터 30일 이용 가능')).toBeInTheDocument();
+    expect(
+      screen.getByText('구매 시점부터 30일 이용 가능'),
+    ).toBeInTheDocument();
   });
 
   it('혜택 스크롤 핸들러가 있으면 혜택 먼저 보기 버튼을 그린다', () => {
