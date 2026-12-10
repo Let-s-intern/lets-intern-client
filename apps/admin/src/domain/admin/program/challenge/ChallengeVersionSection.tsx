@@ -1,7 +1,8 @@
-import { fileType, uploadFile } from '@/api/file';
+import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { generateAndUploadThumbnail } from '@/domain/admin/program/challenge/utils/generateThumbnail';
 import ImageUpload from '@/domain/admin/program/ui/form/ImageUpload';
 import Heading2 from '@/domain/admin/ui/heading/Heading2';
+import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import { ChallengeType, ChallengeVersionReq } from '@/schema';
 import { Button, TextField, Typography } from '@mui/material';
 import { useEffect, useRef, useState } from 'react';
@@ -60,6 +61,7 @@ function ChallengeVersionSection({
   challengeShortDesc = null,
   challengeType,
 }: Props) {
+  const { snackbar } = useAdminSnackbar();
   // 펼친 카드 하나만 노출 정보 입력란을 렌더한다
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   // 업로드처럼 await 뒤에 바꾸는 경우에도 최신 목록을 기준으로 바꾼다
@@ -203,7 +205,13 @@ function ChallengeVersionSection({
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const url = await uploadFile({ file, type: fileType.enum.CHALLENGE });
+      let url: string;
+      try {
+        url = await uploadFile({ file, type: fileType.enum.CHALLENGE });
+      } catch (error) {
+        snackbar(getUploadErrorMessage(error));
+        return;
+      }
       updateVersion(index, { [field]: url });
     };
 

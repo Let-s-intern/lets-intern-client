@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-import { fileType, uploadFile } from '@/api/file';
+import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { usePostChallengeMutation } from '@/api/program';
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
@@ -149,10 +149,16 @@ const ChallengeCreate: React.FC = () => {
   /** 챌린지 관련 함수 */
   const onChangeImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
-    const url = await uploadFile({
-      file: e.target.files[0],
-      type: fileType.enum.CHALLENGE,
-    });
+    let url: string;
+    try {
+      url = await uploadFile({
+        file: e.target.files[0],
+        type: fileType.enum.CHALLENGE,
+      });
+    } catch (error) {
+      snackbar(getUploadErrorMessage(error));
+      return;
+    }
     setInput((prev) => ({
       ...prev,
       [e.target.name]: url,

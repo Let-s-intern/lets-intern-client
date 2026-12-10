@@ -1,5 +1,6 @@
-import { uploadFile, type FileType } from '@/api/file';
+import { getUploadErrorMessage, uploadFile, type FileType } from '@/api/file';
 import ImageUpload from '@/domain/admin/program/ui/form/ImageUpload';
+import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import type React from 'react';
 
 import type { ContentProgramFormInput } from './programContentTypes';
@@ -13,13 +14,21 @@ interface ProgramContentThumbnailSectionProps {
 const ProgramContentThumbnailSection: React.FC<
   ProgramContentThumbnailSectionProps
 > = ({ input, setInput, uploadType }) => {
+  const { snackbar } = useAdminSnackbar();
+
   const onChangeImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
 
-    const url = await uploadFile({
-      file: e.target.files[0],
-      type: uploadType,
-    });
+    let url: string;
+    try {
+      url = await uploadFile({
+        file: e.target.files[0],
+        type: uploadType,
+      });
+    } catch (error) {
+      snackbar(getUploadErrorMessage(error));
+      return;
+    }
 
     setInput((prev) => ({ ...prev, [e.target.name]: url }));
   };

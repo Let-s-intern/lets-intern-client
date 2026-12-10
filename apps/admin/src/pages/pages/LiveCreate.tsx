@@ -1,4 +1,4 @@
-import { fileType, uploadFile } from '@/api/file';
+import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { usePostLiveMutation } from '@/api/program';
 import LivePreviewButton from '@/domain/admin/LivePreviewButton';
 import LiveCurriculum from '@/domain/admin/program/live/LiveCurriculum';
@@ -86,10 +86,16 @@ const LiveCreate: React.FC = () => {
   const onChangeImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files) return;
 
-    const url = await uploadFile({
-      file: e.target.files[0],
-      type: fileType.enum.LIVE,
-    });
+    let url: string;
+    try {
+      url = await uploadFile({
+        file: e.target.files[0],
+        type: fileType.enum.LIVE,
+      });
+    } catch (error) {
+      snackbar(getUploadErrorMessage(error));
+      return;
+    }
     setInput((prev) => ({ ...prev, [e.target.name]: url }));
   };
 
