@@ -24,7 +24,12 @@ import useAuthStore from '@/store/useAuthStore';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
-export default function AllInOnePassLanding() {
+interface Props {
+  /** 자유 템플릿 패스에서 하드코딩 섹션 노출 (Vercel 플래그, 서버에서 평가) */
+  showLegacySections: boolean;
+}
+
+export default function AllInOnePassLanding({ showLegacySections }: Props) {
   const params = useParams<{ id: string }>();
   const membershipId = Number(params.id);
   const [sheetOpen, setSheetOpen] = useState(false);
