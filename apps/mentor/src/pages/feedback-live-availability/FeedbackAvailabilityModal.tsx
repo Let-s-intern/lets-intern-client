@@ -9,7 +9,6 @@ import {
 import LiveAvailabilityContent, {
   type LiveFeedbackPeriodInfo,
 } from '@/pages/schedule/live-availability/LiveAvailabilityContent';
-import { useChallengePeriods } from '@/pages/schedule/hooks/useChallengePeriods';
 import { useLiveFeedbackData } from '@/pages/schedule/hooks/useLiveFeedbackData';
 import ReservationListModal from '@/pages/feedback-live-reservation/ui/ReservationListModal';
 import type { MentorOpenSlot } from '@/pages/schedule/challenge-content/mentorOpenScheduleMock';
@@ -47,7 +46,6 @@ const FeedbackAvailabilityModal = ({
   });
   const createSlots = useCreateFeedbackMentorSlotsMutation();
   const deleteSlots = useDeleteFeedbackMentorSlotsMutation();
-  const challengePeriods = useChallengePeriods({ enabled: isOpen });
 
   const beSlots = slotsQuery.data?.feedbackSlotList ?? [];
   const beCells = useMemo(() => toBeSlotCells(beSlots), [beSlots]);
@@ -70,8 +68,7 @@ const FeedbackAvailabilityModal = ({
 
   // 챌린지별 라이브 피드백 기간 바 — 날짜 헤더 아래 요일 컬럼에 걸쳐 표시.
   // 모달이 닫혀 있을 때는 쿼리를 실행하지 않는다 (슬롯 쿼리 enabled 가드와 동일).
-  // slotOpenWindow: 모든 미션 오픈 윈도를 합성한 단일 게이팅 윈도(미션 일자 없으면 null).
-  const { bars, slotOpenWindow } = useLiveFeedbackData({ enabled: isOpen });
+  const { bars } = useLiveFeedbackData({ enabled: isOpen });
   const livePeriods = useMemo<LiveFeedbackPeriodInfo[]>(() => {
     const periods: LiveFeedbackPeriodInfo[] = bars
       .filter((b) => b.barType === 'live-feedback-period')
@@ -183,8 +180,6 @@ const FeedbackAvailabilityModal = ({
               focusDate={focusDate}
               onOpenReservation={() => setReservationOpen(true)}
               livePeriods={livePeriods}
-              slotOpenWindow={slotOpenWindow}
-              challengePeriods={challengePeriods}
             />
           </>
         )}

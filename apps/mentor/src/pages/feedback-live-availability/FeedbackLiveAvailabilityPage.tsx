@@ -8,7 +8,6 @@ import {
 } from '@/api/feedback/feedback';
 import OutlinedButton from '@/common/button/OutlinedButton';
 import LiveAvailabilityContent from '@/pages/schedule/live-availability/LiveAvailabilityContent';
-import { useChallengePeriods } from '@/pages/schedule/hooks/useChallengePeriods';
 import { useLiveFeedbackData } from '@/pages/schedule/hooks/useLiveFeedbackData';
 import type { MentorOpenSlot } from '@/pages/schedule/challenge-content/mentorOpenScheduleMock';
 
@@ -37,7 +36,6 @@ const FeedbackLiveAvailabilityPage = () => {
   });
   const createSlots = useCreateFeedbackMentorSlotsMutation();
   const deleteSlots = useDeleteFeedbackMentorSlotsMutation();
-  const challengePeriods = useChallengePeriods();
 
   const beSlots = slotsQuery.data?.feedbackSlotList ?? [];
 
@@ -62,8 +60,7 @@ const FeedbackLiveAvailabilityPage = () => {
   );
 
   // 챌린지별 라이브 피드백 기간 바 — 날짜 헤더 아래 요일 컬럼에 걸쳐 표시.
-  // slotOpenWindow: 모든 미션 오픈 윈도를 합성한 단일 게이팅 윈도(미션 일자 없으면 null).
-  const { bars, slotOpenWindow } = useLiveFeedbackData();
+  const { bars } = useLiveFeedbackData();
   const livePeriods = useMemo(
     () =>
       bars
@@ -185,8 +182,6 @@ const FeedbackLiveAvailabilityPage = () => {
               resetKey={resetCounter}
               showHeader={false}
               livePeriods={livePeriods}
-              slotOpenWindow={slotOpenWindow}
-              challengePeriods={challengePeriods}
             />
           </>
         )}

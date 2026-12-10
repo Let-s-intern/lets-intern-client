@@ -13,7 +13,7 @@ import type { PeriodBarData } from '../types';
 
 // ─── 화면 밖 의존 모듈 ────────────────────────────────────────────────────────
 vi.mock('../hooks/useLiveFeedbackData', () => ({
-  useLiveFeedbackData: () => ({ bars: [], slotOpenWindow: null }),
+  useLiveFeedbackData: () => ({ bars: [] }),
 }));
 
 vi.mock('../hooks/useLiveMentoringData', () => ({
