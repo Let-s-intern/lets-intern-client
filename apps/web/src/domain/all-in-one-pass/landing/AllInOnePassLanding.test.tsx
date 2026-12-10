@@ -85,8 +85,8 @@ const FREE_CONTENT = JSON.stringify({
   root: { type: 'root', children: [], version: 1 },
 });
 
+// 히어로를 뺀 하드코딩 섹션 (히어로는 자유 템플릿에서도 항상 보인다)
 const HARDCODED = [
-  'HERO',
   'NAV',
   'INTRO',
   'BENEFIT_SUMMARY',
@@ -119,27 +119,31 @@ describe('AllInOnePassLanding 자유 템플릿', () => {
       );
 
       const text = textOf(container);
+      expect(text).toContain('HERO');
       HARDCODED.forEach((name) => expect(text).toContain(name));
       expect(screen.getByText('환불되나요?')).toBeInTheDocument();
       expect(text).not.toContain('자유 템플릿 본문');
     },
   );
 
-  it('자유 템플릿이 켜지고 플래그가 꺼지면 본문, FAQ, 신청 바만 그린다', () => {
+  it('자유 템플릿이 켜지고 플래그가 꺼지면 히어로, 본문, FAQ, 신청 바만 그린다', () => {
     const { container } = renderLanding(
       { isFreeTemplate: true, freeContent: FREE_CONTENT },
       false,
     );
 
     const text = textOf(container);
-    expect(text).toContain('자유 템플릿 본문');
-    expect(screen.getByText('환불되나요?')).toBeInTheDocument();
+    const order = ['HERO', '자유 템플릿 본문', '환불되나요?', 'APPLY_BAR'].map(
+      (name) => text.indexOf(name),
+    );
+    order.forEach((index) => expect(index).toBeGreaterThanOrEqual(0));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(text).toContain('APPLY_BAR');
     expect(text).toContain('PLAN_SHEET');
     HARDCODED.forEach((name) => expect(text).not.toContain(name));
   });
 
-  it('자유 템플릿이 켜지고 플래그도 켜지면 본문, 하드코딩 섹션, FAQ, 최종 CTA 순서로 그린다', () => {
+  it('자유 템플릿이 켜지고 플래그도 켜지면 히어로, 본문, 하드코딩 섹션, FAQ, 최종 CTA 순서로 그린다', () => {
     const { container } = renderLanding(
       { isFreeTemplate: true, freeContent: FREE_CONTENT },
       true,
@@ -147,6 +151,7 @@ describe('AllInOnePassLanding 자유 템플릿', () => {
 
     const text = textOf(container);
     const order = [
+      'HERO',
       '자유 템플릿 본문',
       ...HARDCODED.slice(0, -1),
       '환불되나요?',
