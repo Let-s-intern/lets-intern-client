@@ -1,3 +1,4 @@
+import { ApiError } from '@letscareer/api';
 import { z } from 'zod';
 import axios from '../utils/axios';
 import invariant from '../utils/invariant';
@@ -27,6 +28,27 @@ export const fileType = z.enum([
 
 export type FileType = z.infer<typeof fileType>;
 
+// API Gateway 한도(10,485,760 바이트)보다 작게 십진수 10MB 로 잡아 multipart 오버헤드 여유를 둔다
+export const MAX_UPLOAD_FILE_BYTES = 10 * 1000 * 1000;
+
+const toMegabytes = (bytes: number) => (bytes / 1000 / 1000).toFixed(1);
+
+export class FileTooLargeError extends Error {
+  constructor(file: File) {
+    super(
+      `이미지 용량이 너무 큽니다. 현재 ${toMegabytes(file.size)}MB, 최대 ${MAX_UPLOAD_FILE_BYTES / 1000 / 1000}MB 까지 올릴 수 있습니다.`,
+    );
+    this.name = 'FileTooLargeError';
+  }
+}
+
+export function getUploadErrorMessage(error: unknown): string {
+  if (error instanceof FileTooLargeError || error instanceof ApiError) {
+    return error.message;
+  }
+  return '이미지 업로드에 실패했습니다. 파일 크기와 네트워크 상태를 확인해 주세요.';
+}
+
 export async function uploadFile({
   file,
   type,
@@ -36,6 +58,8 @@ export async function uploadFile({
   type: FileType;
   name?: string;
 }) {
+  if (file.size > MAX_UPLOAD_FILE_BYTES) throw new FileTooLargeError(file);
+
   const formData = new FormData();
   formData.append(
     'file',
