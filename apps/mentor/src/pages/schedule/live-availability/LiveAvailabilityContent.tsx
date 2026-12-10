@@ -13,10 +13,6 @@ import type {
 } from '../challenge-content/mentorOpenScheduleMock';
 import { currentNow } from '../constants/mockNow';
 import {
-  type ScheduleWindow,
-  isWithinWindow,
-} from '../data/feedbackScheduleRules';
-import {
   type ChallengePeriod,
   toChallengePeriodCellKeys,
 } from './utils/challengePeriod';
@@ -230,13 +226,6 @@ export interface LiveAvailabilityContentProps {
    */
   livePeriods?: LiveFeedbackPeriodInfo[];
   /**
-   * 슬롯 오픈 허용 기간 — 미션 시작일 -3d 00:00:00 ~ -2d 23:59:59
-   * (`feedbackScheduleRules.computeSlotOpenWindow`로 파생).
-   * 지정 시 기간 밖에서는 슬롯 선택/저장이 비활성화되고 안내가 노출된다.
-   * 미지정/`null`(BE 미션 일자 미반영)이면 게이팅하지 않는다(현행 유지 — forward-compatible).
-   */
-  slotOpenWindow?: ScheduleWindow | null;
-  /**
    * 멘토가 배정된 챌린지의 진행 기간 — 겹치는 셀에 음영과 안내를 붙인다.
    *
    * 이 기간의 슬롯은 서버가 1대1 예약 가능 목록에서 제외한다. 슬롯을 **막지는
@@ -266,17 +255,9 @@ const LiveAvailabilityContent = ({
   showHeader = true,
   onOpenReservation,
   livePeriods = [],
-  slotOpenWindow,
   challengePeriods = [],
 }: LiveAvailabilityContentProps) => {
   const { alertProps, showConfirm } = useMentorAlert();
-
-  // 슬롯 오픈 기간 게이팅 — window가 있고 현재 시각이 기간 밖이면 편집·저장을 잠근다.
-  // window 미지정(BE 미션 일자 미반영)이면 게이팅하지 않는다(폴백 = 현행 유지).
-  const isSlotOpenClosed = useMemo(
-    () => !!slotOpenWindow && !isWithinWindow(currentNow(), slotOpenWindow),
-    [slotOpenWindow],
-  );
 
   /** 이미 신청 완료된 슬롯 클릭 시 — 챌린지·일시·멘티 정보를 명시 + 운영진 문의 옵션 */
   const handleAppliedSlotClick = (info: {
@@ -446,8 +427,6 @@ const LiveAvailabilityContent = ({
   const changedCount = changedKeys.size;
 
   const handleCellMouseDown = (date: string, time: string) => {
-    // 슬롯 오픈 기간 밖이면 편집 불가
-    if (isSlotOpenClosed) return;
     const key = toKey(date, time);
     // 다른 챌린지 점유 또는 현재 챌린지에서 이미 신청 완료된 슬롯은 토글 불가
     if (blockedMap.has(key) || appliedMap.has(key) || reservedSet.has(key))
@@ -477,7 +456,6 @@ const LiveAvailabilityContent = ({
   };
 
   const handleCellMouseEnter = (date: string, time: string) => {
-    if (isSlotOpenClosed) return;
     if (!isDragging || !dragMode) return;
 
     const key = toKey(date, time);
@@ -520,8 +498,6 @@ const LiveAvailabilityContent = ({
 
   const [isSavingLocal, setIsSavingLocal] = useState(false);
   const handleSave = async () => {
-    // 슬롯 오픈 기간 밖에서는 저장 불가 (버튼도 비활성이나 방어적으로 차단)
-    if (isSlotOpenClosed) return;
     const nextSlots: MentorOpenSlot[] = [];
 
     for (const key of selectedKeys) {
@@ -635,27 +611,6 @@ const LiveAvailabilityContent = ({
             이므로 최소 {requiredSlotCount}개 이상의 시간대를 열어야 저장할 수
             있습니다.
           </p>
-        )}
-        {isSlotOpenClosed && slotOpenWindow && (
-          <div
-            role="alert"
-            className="mb-3 flex items-center gap-1.5 break-keep rounded-md bg-amber-50 px-3 py-2 text-xsmall14 text-amber-700"
-          >
-            <InfoIcon />
-            <span>
-              지금은 슬롯 오픈 기간이 아닙니다. 오픈 가능 기간은{' '}
-              <span className="font-semibold">
-                {format(slotOpenWindow.start, 'M월 d일 (EEE) HH:mm', {
-                  locale: ko,
-                })}{' '}
-                ~{' '}
-                {format(slotOpenWindow.end, 'M월 d일 (EEE) HH:mm', {
-                  locale: ko,
-                })}
-              </span>
-              입니다.
-            </span>
-          </div>
         )}
 
         {/* 주 네비(좌) + 레전드(우) — 한 줄 */}
@@ -1091,7 +1046,6 @@ const LiveAvailabilityContent = ({
             onClick={handleSave}
             disabled={
               isSavingLocal ||
-              isSlotOpenClosed ||
               (requiredSlotCount !== undefined &&
                 selectedCount < requiredSlotCount)
             }

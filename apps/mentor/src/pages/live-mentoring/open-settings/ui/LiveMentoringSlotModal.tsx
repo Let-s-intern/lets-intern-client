@@ -41,9 +41,8 @@ const SAVE_ERROR_MESSAGES: Record<string, string> = {
  * 저장도 챌린지 쪽과 같은 증분 방식이다 — 추가분만 `POST`, 해제분만 `DELETE`.
  *
  * 그리드는 챌린지 라이브 피드백과 같은 `LiveAvailabilityContent` 를 쓴다. 다만 챌린지
- * 전용 prop(`livePeriods`·`slotOpenWindow`·`challengeTitles`·`appliedBookings`·
- * `requiredSlotCount`·`onSwapFromOtherChallenge`·`focusDate`)은 넘기지 않는다 —
- * 특히 `slotOpenWindow` 를 넘기면 미션 기준 오픈 창 게이팅이 켜져 슬롯을 아예 고를 수 없다.
+ * 전용 prop(`livePeriods`·`challengeTitles`·`appliedBookings`·
+ * `requiredSlotCount`·`onSwapFromOtherChallenge`·`focusDate`)은 넘기지 않는다.
  *
  * `MentorOpenScheduleModal` 대신 직접 조립하는 이유는 로딩·에러 처리 때문이다. 그 래퍼는
  * `resetKey` 를 `isOpen` 으로 고정하므로, 슬롯 응답이 모달을 연 뒤에 도착하면 그리드가

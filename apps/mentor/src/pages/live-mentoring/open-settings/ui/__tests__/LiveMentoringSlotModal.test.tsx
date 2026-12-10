@@ -129,15 +129,6 @@ describe('LiveMentoringSlotModal — 챌린지 전용 UI 를 끌고 오지 않�
     expect(screen.queryByText(/LIVE 피드백 기간/)).not.toBeInTheDocument();
   });
 
-  it('슬롯 오픈 창 게이팅 안내를 띄우지 않는다', () => {
-    // slotOpenWindow 를 넘기면 isSlotOpenClosed 가 켜져 슬롯 선택 자체가 막힌다.
-    renderModal();
-    expect(
-      screen.queryByText(/슬롯 오픈 기간이 아닙니다/),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '저장하기' })).toBeEnabled();
-  });
-
   it('챌린지 이름 목록과 최소 오픈 수 안내를 띄우지 않는다', () => {
     renderModal();
     expect(screen.queryByText(/신청 예정인 멘티가/)).not.toBeInTheDocument();

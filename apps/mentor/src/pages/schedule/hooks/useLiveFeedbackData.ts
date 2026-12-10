@@ -5,7 +5,6 @@ import {
   useFeedbackMentorListWithAttendance,
   useFeedbackMentorSlotsQuery,
 } from '@/api/feedback/feedback';
-import { useUserQuery } from '@/api/user/user';
 import type {
   FeedbackMentorWithAttendance,
   FeedbackSlot,
@@ -14,20 +13,10 @@ import type {
 import type { LiveFeedbackInfo, PeriodBarData } from '../types';
 import { currentNow } from '../constants/mockNow';
 import {
-  type ScheduleWindow,
   computeReservationWindow,
   computeSlotOpenWindow,
-  selectSlotOpenWindow,
 } from '../data/feedbackScheduleRules';
 import { resolveLiveSessionStatus } from '@/pages/feedback/utils/liveFeedbackStatus';
-
-/**
- * 슬롯 오픈 기간 게이팅을 적용하지 않는 멘토 userId.
- * 2026-12-10~14 김소희 멘토 1:1 라이브 멘토링 소구를 위한 한시 예외다.
- * 만료 시각(KST) 이후에는 자동으로 적용되지 않으며, 이후 코드에서 제거한다.
- */
-const SLOT_OPEN_GATE_EXEMPT_USER_IDS = [3434];
-const SLOT_OPEN_GATE_EXEMPT_UNTIL = new Date('2026-12-15T00:00:00+09:00');
 
 /**
  * 라이브 피드백 일정 데이터를 반환하는 훅.
@@ -49,21 +38,14 @@ export function useLiveFeedbackData(
   { enabled = true }: { enabled?: boolean } = {},
 ): {
   bars: PeriodBarData[];
-  /**
-   * 슬롯 오픈 게이팅 윈도 — 모든 미션의 오픈 윈도(-3d~-2d)를 `selectSlotOpenWindow`로
-   * 단일 윈도로 합성한 값. 미션 일자(BE forward-compat)가 없으면 `null`(게이팅 미적용).
-   * `LiveAvailabilityContent.slotOpenWindow`로 그대로 주입한다.
-   */
-  slotOpenWindow: ScheduleWindow | null;
   isLoading: boolean;
 } {
   // 목록 + 상세 attendanceStatus 병합(N+1) — 미제출(LATE|ABSENT)을 '미진행'으로 반영하기 위함.
-  // 병합 상세엔 missionStartDate도 포함되어 슬롯 오픈 윈도 앵커로 재사용한다.
+  // 병합 상세엔 missionStartDate도 포함되어 슬롯 오픈 기간 바 앵커로 쓴다.
   const { data: sessions, isLoading: isSessionsLoading } =
     useFeedbackMentorListWithAttendance({ enabled });
   const { data: slotsData, isLoading: isSlotsLoading } =
     useFeedbackMentorSlotsQuery({ enabled });
-  const { data: user } = useUserQuery({ enabled });
 
   const bars = useMemo(
     () =>
@@ -71,25 +53,8 @@ export function useLiveFeedbackData(
     [sessions, slotsData],
   );
 
-  // 미션 시작일 목록 → 단일 게이팅 윈도. now가 어느 윈도에 들면 통과, 아니면 예정 윈도 안내.
-  const isGateExempt =
-    !!user &&
-    SLOT_OPEN_GATE_EXEMPT_USER_IDS.includes(user.userId) &&
-    currentNow() < SLOT_OPEN_GATE_EXEMPT_UNTIL;
-  const slotOpenWindow = useMemo(
-    () =>
-      isGateExempt
-        ? null
-        : selectSlotOpenWindow(
-            (sessions ?? []).map((s) => s.missionStartDate),
-            currentNow(),
-          ),
-    [sessions, isGateExempt],
-  );
-
   return {
     bars,
-    slotOpenWindow,
     isLoading: isSessionsLoading || isSlotsLoading,
   };
 }
