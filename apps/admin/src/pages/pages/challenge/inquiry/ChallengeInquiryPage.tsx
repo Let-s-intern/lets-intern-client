@@ -9,6 +9,7 @@ import WarningModal from '@/common/alert/WarningModal';
 import EmptyContainer from '@/common/container/EmptyContainer';
 import LoadingContainer from '@/common/loading/LoadingContainer';
 import AiAnswerBadge from '@/domain/admin/challenge/inquiry/ui/AiAnswerBadge';
+import AiSettingsButton from '@/domain/admin/challenge/inquiry/ui/AiSettingsButton';
 import TableLayout from '@/domain/admin/ui/table/TableLayout';
 import MuiPagination from '@/domain/program/pagination/MuiPagination';
 import { usePageableWithSearchParams } from '@/hooks/usePageableWithSearchParams';
@@ -207,20 +208,23 @@ const ChallengeInquiryPage = () => {
       <TableLayout
         title="챌린지 1:1 문의"
         tabs={
-          <div className="flex items-center gap-3 text-sm">
-            {tabs.map((tab, i) => (
-              <React.Fragment key={tab.id}>
-                {i > 0 && <span className="text-gray-300">|</span>}
-                <button
-                  className={
-                    activeTab === tab.id ? 'text-primary' : 'text-neutral-40'
-                  }
-                  onClick={() => handleTabChange(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              </React.Fragment>
-            ))}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 text-sm">
+              {tabs.map((tab, i) => (
+                <React.Fragment key={tab.id}>
+                  {i > 0 && <span className="text-gray-300">|</span>}
+                  <button
+                    className={
+                      activeTab === tab.id ? 'text-primary' : 'text-neutral-40'
+                    }
+                    onClick={() => handleTabChange(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                </React.Fragment>
+              ))}
+            </div>
+            <AiSettingsButton />
           </div>
         }
       >

@@ -103,4 +103,31 @@ describe('ChallengeInquiryPage 답변 상태 표시', () => {
     expect(within(rowOf(3)).queryByText('AI 답변')).not.toBeInTheDocument();
     expect(within(rowOf(4)).queryByText('AI 답변')).not.toBeInTheDocument();
   });
+
+  it('상단에 AI 답변 설정 화면으로 가는 링크가 새 탭으로 열린다', async () => {
+    get.mockResolvedValue({
+      data: {
+        data: {
+          questionList: [],
+          pageInfo: {
+            totalElements: 0,
+            totalPages: 0,
+            pageNum: 0,
+            pageSize: 20,
+          },
+        },
+      },
+    });
+
+    renderPage();
+
+    const link = await screen.findByRole('link', { name: 'AI 답변 설정' });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://lets-cs-mcp.vercel.app/settings',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.getAttribute('rel')).toContain('noopener');
+    expect(link.getAttribute('rel')).toContain('noreferrer');
+  });
 });
