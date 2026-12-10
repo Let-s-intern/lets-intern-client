@@ -8,6 +8,7 @@
  * (`apps/web/eslint.config.mjs`의 `no-console: 'error'`로 강제)
  */
 import * as Sentry from '@sentry/nextjs';
+import { isExpectedHttpError } from './sentry';
 
 /**
  * §8.1 — API 호출이 1초 이상 걸린 성공 케이스.
@@ -263,6 +264,8 @@ export function libraryApplyUnexpectedError(
     ...(context.status !== undefined && { status: context.status }),
     message: error instanceof Error ? error.message : String(error),
   });
+  // 404·409(이미 신청한 출시알림 등)는 로그만 남기고 이슈로 올리지 않는다.
+  if (isExpectedHttpError(error)) return;
   Sentry.captureException(error, {
     tags: {
       'library.apply.stage': context.stage,

@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/nextjs';
 import { AppError, ApiError } from '@letscareer/api';
-import { extractHttpStatus } from './sentry';
+import { extractHttpStatus, isExpectedHttpError } from './sentry';
 import { replayFlushed } from './log';
 
 export type Domain =
@@ -47,6 +47,9 @@ export function captureDomainError(
     tags?: Record<string, string>;
   },
 ) {
+  // 404·409 는 업무상 정상 응답이라 이슈로 올리지 않는다(월 에러 쿼터 보호).
+  if (isExpectedHttpError(err)) return;
+
   const { domain, section, extra, tags } = opts;
   const status = extractHttpStatus(err);
   const isServerFault = typeof status === 'number' && status >= 500;
