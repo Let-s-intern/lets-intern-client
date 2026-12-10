@@ -74,6 +74,10 @@ export interface PassLandingReview {
 
 /** 랜딩페이지 구성 입력값. 혜택요약은 `benefitsSummary` 카드 목록(아이콘·이름·설명, 최대 6, VOD 제외)으로 통째 보관·직렬화. 가격섹션 '특별 혜택' 칩은 저장 시 외부링크명으로 파생. */
 export interface PassLandingConfig {
+  /** 켜면 웹 랜딩은 freeContent 본문 + FAQ 로 그린다. 하드코딩 섹션 값은 지우지 않고 보관. */
+  isFreeTemplate: boolean;
+  /** 자유 템플릿 본문 (렉시컬 직렬화 문자열) */
+  freeContent: string;
   displayDeadline: string | null;
   hero: {
     title: string;

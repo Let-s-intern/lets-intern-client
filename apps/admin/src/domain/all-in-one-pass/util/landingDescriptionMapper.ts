@@ -18,6 +18,8 @@ import dayjs from '@/lib/dayjs';
  * 혜택요약은 benefitsSummary(카드 6칸, VOD 제외) 통째로, 가격섹션 '특별 혜택' 칩은 specialBenefitTitles(외부링크명)로 저장.
  */
 interface LandingDescriptionBlob {
+  isFreeTemplate: boolean;
+  freeContent: string;
   displayDeadline: string | null;
   hero: PassLandingConfig['hero'];
   lexical: PassLandingConfig['lexical'];
@@ -35,6 +37,8 @@ interface LandingDescriptionBlob {
 }
 
 export const createEmptyLandingConfig = (): PassLandingConfig => ({
+  isFreeTemplate: false,
+  freeContent: '',
   displayDeadline: null,
   hero: { title: '', description: '', recruitFootnote: '' },
   lexical: {
@@ -64,6 +68,8 @@ export const toLandingConfig = (
   }
 
   return {
+    isFreeTemplate: parsed.isFreeTemplate ?? false,
+    freeContent: parsed.freeContent ?? '',
     displayDeadline: parsed.displayDeadline ?? null,
     hero: {
       title: parsed.hero?.title ?? '',
@@ -124,6 +130,8 @@ export const serializeLandingDescription = (input: PassFormInput): string => {
     .map((l) => l.name.trim())
     .filter(Boolean);
   return JSON.stringify({
+    isFreeTemplate: landing.isFreeTemplate,
+    freeContent: landing.freeContent,
     // 운영자가 선택한 시각 그대로 저장(초 단위는 00으로 정규화)
     displayDeadline: landing.displayDeadline
       ? dayjs(landing.displayDeadline).second(0).format('YYYY-MM-DDTHH:mm:ss')

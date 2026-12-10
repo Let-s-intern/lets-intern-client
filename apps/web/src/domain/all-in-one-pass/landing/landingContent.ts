@@ -21,6 +21,10 @@ export interface LandingVod {
 }
 
 export interface LandingDescription {
+  /** 켜면 랜딩은 freeContent 본문 + FAQ 로 그리고, 하드코딩 섹션은 플래그로만 노출. */
+  isFreeTemplate: boolean;
+  /** 자유 템플릿 본문 (렉시컬 직렬화 문자열) */
+  freeContent: string;
   /** 노출용 모집 종료일(ISO). 카운트다운·CTA 마감 기준. null이면 실제 deadline 사용. */
   displayDeadline: string | null;
   hero: { title: string; description: string; recruitFootnote: string };
@@ -41,6 +45,8 @@ export interface LandingDescription {
 }
 
 export const emptyLandingDescription = (): LandingDescription => ({
+  isFreeTemplate: false,
+  freeContent: '',
   displayDeadline: null,
   hero: { title: '', description: '', recruitFootnote: '' },
   lexical: {
@@ -70,6 +76,8 @@ export const parseLandingDescription = (
     return empty;
   }
   return {
+    isFreeTemplate: parsed.isFreeTemplate ?? false,
+    freeContent: parsed.freeContent ?? '',
     displayDeadline: parsed.displayDeadline ?? null,
     hero: {
       title: parsed.hero?.title ?? '',

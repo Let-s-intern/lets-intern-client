@@ -30,8 +30,12 @@ export default function ImportExportBar({ input, mode, onImport }: Props) {
     if (!importText.trim() || !onImport) return;
     try {
       const parsed = JSON.parse(importText) as Partial<PassFormInput>;
-      // 누락 필드는 현재 값으로 보존
-      onImport({ ...input, ...parsed });
+      // 누락 필드는 현재 값으로 보존 (landing 은 한 단계 더: 예전 Export 에 없던 자유 템플릿 필드)
+      onImport({
+        ...input,
+        ...parsed,
+        landing: { ...input.landing, ...parsed.landing },
+      });
       setImportText('');
       snackbar('Import 되었습니다.');
     } catch {
