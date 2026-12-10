@@ -9,6 +9,7 @@ import RowActions from './RowActions';
 import VisibilityToggle from './VisibilityToggle';
 
 // 유저 랜딩(비구매자용)으로 이동하는 외부 링크 호스트.
+// ?preview=1: 웹은 지난 패스를 최신 패스로 보내는데, 어드민 미리보기는 그 패스를 그대로 보여준다.
 const WEB_URL = import.meta.env.VITE_WEB_URL ?? '/';
 
 /** 개설 목록 컬럼 */
@@ -39,7 +40,7 @@ export const getListColumns = (): GridColDef<AllInOnePassListItem>[] => [
     renderCell: ({ row }) => (
       <a
         className="text-blue-500 underline transition hover:text-blue-300"
-        href={`${WEB_URL}/all-in-one-pass/${row.id}`}
+        href={`${WEB_URL}/all-in-one-pass/${row.id}?preview=1`}
         target="_blank"
         rel="noopener noreferrer"
       >
