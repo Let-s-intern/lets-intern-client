@@ -10,6 +10,7 @@ import BenefitDetailSection from '@/domain/all-in-one-pass/landing/BenefitDetail
 import BenefitSummarySection from '@/domain/all-in-one-pass/landing/BenefitSummarySection';
 import FaqSection from '@/domain/all-in-one-pass/landing/FaqSection';
 import FinalCtaSection from '@/domain/all-in-one-pass/landing/FinalCtaSection';
+import FreeTemplateSection from '@/domain/all-in-one-pass/landing/FreeTemplateSection';
 import HeroSection from '@/domain/all-in-one-pass/landing/HeroSection';
 import IntroSection from '@/domain/all-in-one-pass/landing/IntroSection';
 import LandingApplyBar from '@/domain/all-in-one-pass/landing/LandingApplyBar';
@@ -77,58 +78,70 @@ export default function AllInOnePassLanding({ showLegacySections }: Props) {
   // 노출용 종료일이 있으면 카운트다운·마감도 그 값 기준(없으면 실제 판매 deadline).
   const effectiveDeadline = landing.displayDeadline ?? pass.deadline;
 
+  // 자유 템플릿 패스는 하드코딩 섹션을 플래그가 켜졌을 때만 보여 준다
+  const showHardcodedSections = !landing.isFreeTemplate || showLegacySections;
+
   return (
     <main>
-      <HeroSection
-        passTitle={pass.title}
-        hero={landing.hero}
-        periodDays={pass.periodDays}
-        deadline={effectiveDeadline}
-        ctaText={ctaText}
-        ctaDisabled={ctaDisabled}
-        onStart={handleBuyClick}
-        onScrollToBenefit={scrollToBenefit}
-      />
-      <LandingNav isReady={!isLoading} />
+      {landing.isFreeTemplate && (
+        <FreeTemplateSection content={landing.freeContent} />
+      )}
+      {showHardcodedSections && (
+        <>
+          <HeroSection
+            passTitle={pass.title}
+            hero={landing.hero}
+            periodDays={pass.periodDays}
+            deadline={effectiveDeadline}
+            ctaText={ctaText}
+            ctaDisabled={ctaDisabled}
+            onStart={handleBuyClick}
+            onScrollToBenefit={scrollToBenefit}
+          />
+          <LandingNav isReady={!isLoading} />
 
-      <IntroSection introLexical={landing.lexical.introSection} />
-      <BenefitSummarySection
-        passTitle={pass.title}
-        periodDays={pass.periodDays}
-        benefitsSummary={landing.benefitsSummary}
-        vodCount={landing.vodCount}
-        vodOptionOnSale={vodOptionOnSale}
-        onBenefitClick={scrollToBenefit}
-      />
-      <BenefitDetailSection
-        passTitle={pass.title}
-        plans={pass.plans}
-        vods={landing.vods}
-        vodCount={landing.vodCount}
-        playbookLexical={landing.lexical.playbookSection}
-        benefitLexical={landing.lexical.benefitSection}
-        vodOptionOnSale={vodOptionOnSale}
-      />
-      <ReviewsSection reviews={landing.reviews} />
-      <LandingLexicalSection lexical={landing.lexical.reviewSection} />
-      <PriceSection
-        passTitle={pass.title}
-        plans={pass.plans}
-        periodDays={pass.periodDays}
-        specialBenefitTitles={landing.specialBenefitTitles}
-        ctaText={ctaText}
-        ctaDisabled={ctaDisabled}
-        onStart={handleBuyClick}
-      />
+          <IntroSection introLexical={landing.lexical.introSection} />
+          <BenefitSummarySection
+            passTitle={pass.title}
+            periodDays={pass.periodDays}
+            benefitsSummary={landing.benefitsSummary}
+            vodCount={landing.vodCount}
+            vodOptionOnSale={vodOptionOnSale}
+            onBenefitClick={scrollToBenefit}
+          />
+          <BenefitDetailSection
+            passTitle={pass.title}
+            plans={pass.plans}
+            vods={landing.vods}
+            vodCount={landing.vodCount}
+            playbookLexical={landing.lexical.playbookSection}
+            benefitLexical={landing.lexical.benefitSection}
+            vodOptionOnSale={vodOptionOnSale}
+          />
+          <ReviewsSection reviews={landing.reviews} />
+          <LandingLexicalSection lexical={landing.lexical.reviewSection} />
+          <PriceSection
+            passTitle={pass.title}
+            plans={pass.plans}
+            periodDays={pass.periodDays}
+            specialBenefitTitles={landing.specialBenefitTitles}
+            ctaText={ctaText}
+            ctaDisabled={ctaDisabled}
+            onStart={handleBuyClick}
+          />
+        </>
+      )}
       <FaqSection faqs={pass.faqs} />
-      <FinalCtaSection
-        passTitle={pass.title}
-        finalCta={landing.finalCta}
-        deadline={effectiveDeadline}
-        ctaText={ctaText}
-        ctaDisabled={ctaDisabled}
-        onStart={handleBuyClick}
-      />
+      {showHardcodedSections && (
+        <FinalCtaSection
+          passTitle={pass.title}
+          finalCta={landing.finalCta}
+          deadline={effectiveDeadline}
+          ctaText={ctaText}
+          ctaDisabled={ctaDisabled}
+          onStart={handleBuyClick}
+        />
+      )}
 
       {!sheetOpen && (
         <LandingApplyBar
