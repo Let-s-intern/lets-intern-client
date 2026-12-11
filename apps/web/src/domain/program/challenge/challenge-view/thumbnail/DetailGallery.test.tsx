@@ -13,9 +13,8 @@ jest.mock('@/api/program-category/programCategory', () => ({
 
 jest.mock('next/image', () => ({
   __esModule: true,
-  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
   default: ({ fill: _fill, ...props }: Record<string, unknown>) => (
-    <img {...(props as React.ImgHTMLAttributes<HTMLImageElement>)} />
+    <img alt="" {...(props as React.ImgHTMLAttributes<HTMLImageElement>)} />
   ),
 }));
 

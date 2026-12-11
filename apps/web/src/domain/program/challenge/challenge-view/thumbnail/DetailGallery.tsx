@@ -190,9 +190,7 @@ const DetailGallery = ({
   const reviews = (data?.reviewList ?? [])
     .filter((r) => pickReviewExcerpt(r.itemList))
     .slice(0, REVIEW_ROW_COUNT);
-  const extras = (extraImages ?? [])
-    .filter(Boolean)
-    .slice(0, MAX_EXTRA_IMAGES);
+  const extras = (extraImages ?? []).filter(Boolean).slice(0, MAX_EXTRA_IMAGES);
   const total = 1 + extras.length + (reviews.length > 0 ? 1 : 0);
   const [index, setIndex] = useState(0);
   const current = Math.min(index, total - 1);
