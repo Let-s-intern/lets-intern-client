@@ -5,7 +5,7 @@ import type { MagnetRow } from './catalog.server';
 
 jest.mock('server-only', () => ({}));
 
-const { toMagnetItems } =
+const { toMagnetItems, toPublicItem } =
   require('./catalog.server') as typeof import('./catalog.server');
 
 const NOW = new Date('2026-12-09T12:00:00');
@@ -94,5 +94,28 @@ describe('toMagnetItems', () => {
     expect(items[1].searchText).toContain('자료');
     expect(items[3].searchText).toContain('자기소개서 2주 완성 챌린지');
     expect(items[3].searchText).toContain('출시알림');
+  });
+});
+
+describe('toPublicItem', () => {
+  it('멘토 회사명 같은 서버 전용 필드는 응답에 싣지 않는다', () => {
+    const item = toPublicItem({
+      key: 'M1',
+      kind: 'LIVE_MENTORING',
+      title: '멘토링',
+      description: '',
+      thumbnail: null,
+      href: '/live-mentoring/1',
+      price: null,
+      recruit: null,
+      schedule: null,
+      searchText: '멘토링',
+      ref: { kind: 'LIVE_MENTORING', id: 1 },
+      company: '와디즈',
+    });
+
+    expect(item).not.toHaveProperty('company');
+    expect(item).not.toHaveProperty('searchText');
+    expect(item).not.toHaveProperty('ref');
   });
 });
