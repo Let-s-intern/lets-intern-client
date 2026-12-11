@@ -1,6 +1,7 @@
 import ChatPreview from './ChatPreview';
 import JobCategoryCard from './JobCategoryCard';
-import { OGONGGO_SITE_LINK, ogonggoJobs } from '../data/ogonggo';
+import { ogonggoRooms } from '../data/kakaoRooms';
+import { OGONGGO_SITE_LINK } from '../data/ogonggo';
 
 export default function OgonggoBlock() {
   return (
@@ -52,9 +53,9 @@ export default function OgonggoBlock() {
       </div>
 
       {/* Job category cards grid */}
-      <div className="mb-5 grid grid-cols-2 gap-3 md:mb-6 md:grid-cols-4">
-        {ogonggoJobs.map((job) => (
-          <JobCategoryCard key={job.id} job={job} />
+      <div className="mb-5 grid grid-cols-2 gap-3 md:mb-6 md:grid-cols-5">
+        {ogonggoRooms.map((room) => (
+          <JobCategoryCard key={room.id} room={room} />
         ))}
       </div>
 

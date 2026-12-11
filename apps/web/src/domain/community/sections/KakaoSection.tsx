@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { FADE_IN } from '../animations';
 import OgonggoBlock from '../ui/OgonggoBlock';
 import QnaChatCard from '../ui/QnaChatCard';
-import { kakaoRooms } from '../data/kakao';
+import { qnaRooms } from '../data/kakaoRooms';
 
 export default function KakaoSection() {
   return (
@@ -30,12 +30,12 @@ export default function KakaoSection() {
           </p>
         </motion.div>
 
-        {/* QNA cards - 2col desktop, 1col mobile */}
+        {/* QNA cards - 3col desktop, 1col mobile */}
         <motion.div
-          className="mb-6 grid grid-cols-1 gap-4 px-4 md:grid-cols-2 md:gap-5"
+          className="mb-6 grid grid-cols-1 gap-4 px-4 md:grid-cols-3 md:gap-5"
           {...FADE_IN(0.05)}
         >
-          {kakaoRooms.map((room) => (
+          {qnaRooms.map((room) => (
             <QnaChatCard key={room.id} room={room} />
           ))}
         </motion.div>
