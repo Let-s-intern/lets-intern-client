@@ -59,7 +59,7 @@ describe('pickKakaoRoom', () => {
     ).toEqual({
       id: 'judy-qna',
       name: '렛츠커리어 대표 쥬디 멘토의 취준 QNA방',
-      subtitle: '매니저 쥬디 운영 · 겨울 취뽀 응원방',
+      subtitle: '렛츠커리어 대표 쥬디 멘토 운영 · 겨울 취뽀 응원방',
       link: 'https://open.kakao.com/o/gMl9i82g',
     });
   });

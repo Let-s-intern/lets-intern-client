@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { FADE_IN } from '../animations';
 import OgonggoBlock from '../ui/OgonggoBlock';
 import QnaChatCard from '../ui/QnaChatCard';
-import { qnaRooms } from '../data/kakaoRooms';
+import { qnaRooms } from '@/data/kakaoRooms';
 
 export default function KakaoSection() {
   return (

@@ -1,4 +1,4 @@
-import { type QnaRoom } from '../data/kakaoRooms';
+import { type QnaRoom } from '@/data/kakaoRooms';
 
 type Props = {
   room: QnaRoom;

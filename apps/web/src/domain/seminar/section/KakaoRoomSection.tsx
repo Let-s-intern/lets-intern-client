@@ -1,7 +1,4 @@
-import {
-  getKakaoRoom,
-  SEMINAR_ROOM_ID,
-} from '@/domain/community/data/kakaoRooms';
+import { getKakaoRoom, SEMINAR_ROOM_ID } from '@/data/kakaoRooms';
 
 const room = getKakaoRoom(SEMINAR_ROOM_ID);
 

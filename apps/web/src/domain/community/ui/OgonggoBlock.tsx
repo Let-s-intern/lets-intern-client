@@ -1,6 +1,6 @@
 import ChatPreview from './ChatPreview';
 import JobCategoryCard from './JobCategoryCard';
-import { ogonggoRooms } from '../data/kakaoRooms';
+import { ogonggoRooms } from '@/data/kakaoRooms';
 import { OGONGGO_SITE_LINK } from '../data/ogonggo';
 
 export default function OgonggoBlock() {

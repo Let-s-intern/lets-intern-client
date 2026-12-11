@@ -1,4 +1,4 @@
-import { type OgonggoRoom } from '../data/kakaoRooms';
+import { type OgonggoRoom } from '@/data/kakaoRooms';
 
 type Props = {
   room: OgonggoRoom;

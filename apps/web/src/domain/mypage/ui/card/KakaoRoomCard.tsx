@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { getKakaoRoom, JUDY_ROOM_ID } from '@/domain/community/data/kakaoRooms';
+import { getKakaoRoom, JUDY_ROOM_ID } from '@/data/kakaoRooms';
 
 interface KakaoRoomCardProps {
   className?: string;

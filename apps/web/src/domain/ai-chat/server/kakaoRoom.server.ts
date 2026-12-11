@@ -6,7 +6,7 @@ import {
   type KakaoRoom,
   kakaoRooms,
   LARGE_CORP_ROOM_ID,
-} from '@/domain/community/data/kakaoRooms';
+} from '@/data/kakaoRooms';
 
 import { AiChatRoom } from '../types/aiChat';
 
