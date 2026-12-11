@@ -5,10 +5,12 @@ import { AI_CHAT_API_PATH, AI_CHAT_CLICK_API_PATH } from '../constants/aiChat';
 import {
   AiChatClickLog,
   AiChatItem,
+  AiChatJobLink,
   AiChatLogMeta,
   AiChatMessage,
   AiChatPlacement,
   AiChatResponse,
+  AiChatRoom,
   AiChatTurn,
   AiChatUserSnapshot,
 } from '../types/aiChat';
@@ -139,6 +141,26 @@ export default function useAiChat(placement: AiChatPlacement) {
 
   const isPending = turns.at(-1)?.status === 'pending';
 
+  /** 누른 항목을 그 질문에 묶어 남긴다 */
+  const postClick = (
+    turn: AiChatTurn,
+    target: Pick<
+      AiChatClickLog,
+      'panelType' | 'itemKey' | 'itemKind' | 'itemTitle' | 'href' | 'position'
+    >,
+  ) =>
+    postAiChatClick({
+      turnId: turn.logId,
+      conversationId: conversationKey.current,
+      turnIndex: turns.indexOf(turn),
+      anonId: getAnonId(),
+      userId: user?.userId ?? null,
+      device: getDevice(),
+      placement,
+      pagePath: window.location.pathname,
+      ...target,
+    });
+
   return {
     turns,
     isPending,
@@ -158,15 +180,7 @@ export default function useAiChat(placement: AiChatPlacement) {
     trackClick: (turn: AiChatTurn, item: AiChatItem, position: number) => {
       const panelType = turn.result?.panel?.type;
       if (!panelType) return;
-      postAiChatClick({
-        turnId: turn.logId,
-        conversationId: conversationKey.current,
-        turnIndex: turns.indexOf(turn),
-        anonId: getAnonId(),
-        userId: user?.userId ?? null,
-        device: getDevice(),
-        placement,
-        pagePath: window.location.pathname,
+      postClick(turn, {
         panelType,
         itemKey: item.key,
         itemKind: item.kind,
@@ -175,5 +189,25 @@ export default function useAiChat(placement: AiChatPlacement) {
         position,
       });
     },
+    /** 답변 아래 톡방을 누르면 같은 클릭 로그에 room:{id} 로 남긴다 */
+    trackRoomClick: (turn: AiChatTurn, room: AiChatRoom) =>
+      postClick(turn, {
+        panelType: 'room',
+        itemKey: `room:${room.id}`,
+        itemKind: 'KAKAO_ROOM',
+        itemTitle: room.name,
+        href: room.link,
+        position: 0,
+      }),
+    /** 오공고 채용공고 링크를 누르면 같은 클릭 로그에 ogonggo:{기업명} 으로 남긴다 */
+    trackJobLinkClick: (turn: AiChatTurn, jobLink: AiChatJobLink) =>
+      postClick(turn, {
+        panelType: 'job_link',
+        itemKey: `ogonggo:${jobLink.company}`,
+        itemKind: 'OGONGGO',
+        itemTitle: `오공고에서 ${jobLink.company} 채용공고 보기`,
+        href: jobLink.href,
+        position: 0,
+      }),
   };
 }

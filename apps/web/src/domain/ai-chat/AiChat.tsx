@@ -72,8 +72,16 @@ const AiChat = ({
     !query && !fixedPlaceholder,
   );
   const placeholder = fixedPlaceholder ?? rotatingPlaceholder;
-  const { turns, isPending, start, followUp, reset, trackClick } =
-    useAiChat(placement);
+  const {
+    turns,
+    isPending,
+    start,
+    followUp,
+    reset,
+    trackClick,
+    trackRoomClick,
+    trackJobLinkClick,
+  } = useAiChat(placement);
   const isChatting = turns.length > 0;
 
   useEffect(() => {
@@ -187,6 +195,8 @@ const AiChat = ({
             isPending={isPending}
             onAsk={followUp}
             onItemClick={trackClick}
+            onRoomClick={trackRoomClick}
+            onJobLinkClick={trackJobLinkClick}
           />
         </div>
       )}
@@ -206,6 +216,8 @@ const AiChat = ({
               isPending={isPending}
               onAsk={followUp}
               onItemClick={trackClick}
+              onRoomClick={trackRoomClick}
+              onJobLinkClick={trackJobLinkClick}
             />
           </div>
           {/* 모바일은 대화창 안 답변 아래에 같은 패널을 보여주므로 오른쪽 패널은 데스크톱만 */}

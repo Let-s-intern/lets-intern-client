@@ -2,7 +2,14 @@ import { ArrowUp, Sparkles } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 
 import { AI_CHAT_QUERY_MAX_LENGTH } from '../constants/aiChat';
-import { AiChatItem, AiChatResponse, AiChatTurn } from '../types/aiChat';
+import {
+  AiChatItem,
+  AiChatJobLink,
+  AiChatResponse,
+  AiChatRoom,
+  AiChatTurn,
+} from '../types/aiChat';
+import AnswerLinks from './AnswerLinks';
 import MarkdownText from './MarkdownText';
 import PanelView from './PanelView';
 
@@ -12,6 +19,16 @@ function getAnswerText(result: AiChatResponse) {
   return result.panel
     ? '관련된 프로그램을 찾아봤어요. 오른쪽 목록을 확인해 보세요.'
     : '딱 맞는 답을 찾지 못했어요. 지금 고민을 조금 더 자세히 말해 주세요.';
+}
+
+/** 바로 앞 답변과 같은 톡방이면 다시 띄우지 않는다 */
+function getVisibleRoom(turns: AiChatTurn[], index: number) {
+  const room = turns[index].result?.room ?? null;
+  const previous = turns
+    .slice(0, index)
+    .filter((turn) => turn.status === 'done')
+    .at(-1);
+  return room && previous?.result?.room?.id === room.id ? null : room;
 }
 
 const AssistantBubble = ({ children }: { children: ReactNode }) => (
@@ -30,11 +47,15 @@ const ChatPanel = ({
   isPending,
   onAsk,
   onItemClick,
+  onRoomClick,
+  onJobLinkClick,
 }: {
   turns: AiChatTurn[];
   isPending: boolean;
   onAsk: (query: string) => void;
   onItemClick: (turn: AiChatTurn, item: AiChatItem, position: number) => void;
+  onRoomClick: (turn: AiChatTurn, room: AiChatRoom) => void;
+  onJobLinkClick: (turn: AiChatTurn, jobLink: AiChatJobLink) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -95,6 +116,14 @@ const ChatPanel = ({
               <AssistantBubble>
                 <MarkdownText text={getAnswerText(turn.result)} />
               </AssistantBubble>
+            )}
+            {turn.status === 'done' && turn.result && (
+              <AnswerLinks
+                room={getVisibleRoom(turns, index)}
+                jobLink={turn.result.jobLink ?? null}
+                onRoomClick={(room) => onRoomClick(turn, room)}
+                onJobLinkClick={(jobLink) => onJobLinkClick(turn, jobLink)}
+              />
             )}
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}
             {turn.status === 'done' && turn.result?.panel && (

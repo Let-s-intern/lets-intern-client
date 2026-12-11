@@ -7,7 +7,13 @@ import {
 import { AiChatClickLog } from '@/domain/ai-chat/types/aiChat';
 import { after } from 'next/server';
 
-const PANEL_TYPES = ['recommend', 'compare', 'detail'] as const;
+const PANEL_TYPES = [
+  'recommend',
+  'compare',
+  'detail',
+  'room',
+  'job_link',
+] as const;
 
 function num(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;

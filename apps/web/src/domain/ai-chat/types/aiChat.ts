@@ -184,9 +184,11 @@ export interface AiChatClickLog {
   device: 'mobile' | 'desktop' | null;
   placement: string | null;
   pagePath: string | null;
-  panelType: AiChatPanel['type'];
+  /** 패널 종류. 답변 아래 톡방은 room, 오공고 채용공고 링크는 job_link */
+  panelType: AiChatPanel['type'] | 'room' | 'job_link';
+  /** 톡방은 room:{id}, 오공고 링크는 ogonggo:{기업명} */
   itemKey: string;
-  itemKind: AiChatItemKind;
+  itemKind: AiChatItemKind | 'KAKAO_ROOM' | 'OGONGGO';
   itemTitle: string;
   href: string;
   /** 화면에 보인 순서, 0부터 */
