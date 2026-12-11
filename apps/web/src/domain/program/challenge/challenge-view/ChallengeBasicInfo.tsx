@@ -9,6 +9,7 @@ import {
 import Image from 'next/image';
 import { useMemo } from 'react';
 import { useChallengeApplyPanel } from '../hooks/useChallengeApplyPanel';
+import { parseChallengeContent } from '../utils/parseChallengeContent';
 import TemplateApplyButton from '../template-guidebook/TemplateApplyButton';
 import ApplyOptionCard from './apply-header/ApplyOptionCard';
 import ApplyPriceCard from './apply-header/ApplyPriceCard';
@@ -129,6 +130,10 @@ const ChallengeBasicInfo = ({
     getChallengeDisplayTitle(challenge.title ?? ''),
     challenge.challengeType,
   );
+  const galleryImages = useMemo(
+    () => parseChallengeContent(challenge.desc)?.galleryImages ?? [],
+    [challenge.desc],
+  );
 
   return (
     <div
@@ -162,6 +167,7 @@ const ChallengeBasicInfo = ({
           <DetailGallery
             challengeType={challenge.challengeType}
             style={styles.thumbnailStyle}
+            extraImages={galleryImages}
             imageSrc={
               defaultThumbnail?.src ??
               (challenge.thumbnail || challenge.desktopThumbnail)

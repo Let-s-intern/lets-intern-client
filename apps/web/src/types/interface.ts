@@ -91,6 +91,8 @@ export type ChallengeContent = {
   curriculum?: ChallengeCurriculum[];
   /** 커리큘럼 상세 일정 이미지 */
   curriculumImage?: string;
+  /** 상세 상단 갤러리 추가 이미지. 1:1 권장, 최대 8장 (LC-3731) */
+  galleryImages?: string[];
   /** 챌린지 POINT */
   challengePoint: ChallengePoint;
   /** 주차 설정 사용 여부 */

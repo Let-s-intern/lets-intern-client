@@ -6,6 +6,7 @@ import {
 } from '@/api/program-category/programCategory';
 import { twMerge } from '@/lib/twMerge';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Image from 'next/image';
 import { ReactNode, useState } from 'react';
 import { maskName, pickReviewExcerpt } from './reviewExcerpt';
 
@@ -15,6 +16,8 @@ const REVIEW_ROW_COUNT = 5;
 const REVIEW_FETCH_SIZE = 10;
 /** 후기 섹션 id. 기본·포트폴리오 화면은 challenge-review, 마케팅·HR·PM 화면은 reviews */
 const REVIEW_SECTION_IDS = ['challenge-review', 'reviews'];
+/** 대표 이미지와 후기 카드 사이에 넣는 추가 이미지 최대 장수 (LC-3731) */
+export const MAX_EXTRA_IMAGES = 8;
 
 const scrollToReviews = () => {
   const target = REVIEW_SECTION_IDS.map((id) =>
@@ -120,6 +123,25 @@ const ReviewCardSlide = ({
   </div>
 );
 
+/** 어드민에서 올린 1:1 추가 이미지 한 장. 정사각형 칸을 꽉 채운다 */
+const ExtraImageSlide = ({
+  src,
+  order,
+  compact,
+}: {
+  src: string;
+  order: number;
+  compact: boolean;
+}) => (
+  <Image
+    className="object-cover"
+    src={src}
+    alt={`상세 이미지 ${order}`}
+    fill={true}
+    sizes={compact ? '88px' : '(min-width: 1024px) 550px, 100vw'}
+  />
+);
+
 /** 미리보기 줄의 후기 카드 칸. 후기 건수까지 보인다 */
 const ReviewCardThumb = ({
   imageSrc,
@@ -141,17 +163,20 @@ const ReviewCardThumb = ({
 );
 
 /**
- * 상세 상단 이미지. 정사각형 두 장 — 대표 이미지와 후기 카드.
- * 후기가 없으면 대표 이미지만 두고 화살표·미리보기 줄을 숨긴다
+ * 상세 상단 이미지. 정사각형 슬라이드 — 대표 이미지, 추가 이미지(최대 8장), 후기 카드 순.
+ * 한 장뿐이면 화살표·미리보기 줄을 숨긴다
  */
 const DetailGallery = ({
   main,
   imageSrc,
+  extraImages,
   challengeType,
   className,
   style,
 }: {
   main: ReactNode;
+  /** 대표 이미지 뒤에 넣는 1:1 이미지 주소. 앞 8장만 쓴다 */
+  extraImages?: string[];
   /** 흐린 채움·후기 카드 배경·후기 사진 칸에 쓰는 대표 이미지 주소 */
   imageSrc?: string | null;
   challengeType?: string | null;
@@ -165,7 +190,10 @@ const DetailGallery = ({
   const reviews = (data?.reviewList ?? [])
     .filter((r) => pickReviewExcerpt(r.itemList))
     .slice(0, REVIEW_ROW_COUNT);
-  const total = reviews.length > 0 ? 2 : 1;
+  const extras = (extraImages ?? [])
+    .filter(Boolean)
+    .slice(0, MAX_EXTRA_IMAGES);
+  const total = 1 + extras.length + (reviews.length > 0 ? 1 : 0);
   const [index, setIndex] = useState(0);
   const current = Math.min(index, total - 1);
   const go = (next: number) => setIndex((next + total) % total);
@@ -173,6 +201,10 @@ const DetailGallery = ({
   const slide = (i: number, compact = false) => {
     if (i === 0)
       return <MainSlide main={main} imageSrc={imageSrc} compact={compact} />;
+    if (i <= extras.length)
+      return (
+        <ExtraImageSlide src={extras[i - 1]} order={i} compact={compact} />
+      );
     const totalCount = data?.totalCount ?? reviews.length;
     return compact ? (
       <ReviewCardThumb imageSrc={imageSrc} totalCount={totalCount} />
@@ -221,9 +253,9 @@ const DetailGallery = ({
       </div>
 
       {total > 1 && (
-        <ul className="flex gap-2">
+        <ul className="flex gap-2 overflow-x-auto scrollbar-hide">
           {Array.from({ length: total }, (_, i) => (
-            <li key={i} className="w-[72px] md:w-[88px]">
+            <li key={i} className="w-[72px] shrink-0 md:w-[88px]">
               <button
                 type="button"
                 aria-label={`${i + 1}번째 이미지 보기`}
