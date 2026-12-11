@@ -1,6 +1,6 @@
 import { AiChatJobLink, AiChatRoom } from '../types/aiChat';
 
-/** 답변 말풍선 아래 작은 톡방 카드와 오공고 채용공고 링크. 상품 카드 패널과 따로 둔다 */
+/** 답변 말풍선 아래 오공고 채용공고 링크와, 추천 패널이 없는 답변의 톡방 카드 */
 const AnswerLinks = ({
   room,
   jobLink,

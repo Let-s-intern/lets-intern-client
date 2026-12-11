@@ -21,8 +21,12 @@ function getAnswerText(result: AiChatResponse) {
     : '딱 맞는 답을 찾지 못했어요. 지금 고민을 조금 더 자세히 말해 주세요.';
 }
 
-/** 바로 앞 답변과 같은 톡방이면 다시 띄우지 않는다 */
+/**
+ * 답변 아래에 띄울 톡방. 추천 패널이 있으면 톡방은 추천 목록 안에 들어가므로 여기서는 띄우지 않는다.
+ * 바로 앞 답변과 같은 톡방이면 다시 띄우지 않는다
+ */
 function getVisibleRoom(turns: AiChatTurn[], index: number) {
+  if (turns[index].result?.panel?.type === 'recommend') return null;
   const room = turns[index].result?.room ?? null;
   const previous = turns
     .slice(0, index)
@@ -133,6 +137,8 @@ const ChatPanel = ({
                   onItemClick={(item, position) =>
                     onItemClick(turn, item, position)
                   }
+                  room={turn.result.room}
+                  onRoomClick={(room) => onRoomClick(turn, room)}
                 />
               </div>
             )}

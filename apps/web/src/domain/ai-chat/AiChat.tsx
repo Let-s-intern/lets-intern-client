@@ -227,6 +227,8 @@ const AiChat = ({
               onItemClick={(item, position) =>
                 lastDone && trackClick(lastDone, item, position)
               }
+              room={lastDone?.result?.room ?? null}
+              onRoomClick={(room) => lastDone && trackRoomClick(lastDone, room)}
             />
           </div>
         </div>
