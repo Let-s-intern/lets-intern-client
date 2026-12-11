@@ -61,11 +61,22 @@ export type AiChatPanel =
   | { type: 'compare'; items: AiChatItem[] }
   | { type: 'detail'; detail: AiChatProgramDetail };
 
+/** 답변 아래에 함께 띄우는 카카오톡 오픈채팅방 하나 */
+export interface AiChatRoom {
+  id: string;
+  name: string;
+  /** 한 줄 소개 */
+  subtitle: string;
+  link: string;
+}
+
 export interface AiChatResponse {
   /** ai: DeepSeek 답변, keyword: 키 미설정·실패 시 키워드 매칭 결과 */
   mode: 'ai' | 'keyword';
   answer: string | null;
   panel: AiChatPanel | null;
+  /** 함께 띄우는 톡방. 카탈로그가 비어 답을 못 만들면 null */
+  room: AiChatRoom | null;
 }
 
 export interface AiChatMessage {

@@ -238,3 +238,59 @@ describe('answerAiChat 분류 라우팅', () => {
     ).toBe(false);
   });
 });
+
+describe('answerAiChat 톡방', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.DEEPSEEK_API_KEY = 'test';
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+    delete process.env.DEEPSEEK_API_KEY;
+  });
+
+  it('분류 라우팅이면 그 분류의 방을 붙인다', async () => {
+    mockLandingAndDeepSeek('기획 직무는 이렇게 준비해요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('기획', [], trace);
+
+    expect(trace.source).toBe('category:pm');
+    expect(result.room?.id).toBe('ogonggo-planning');
+  });
+
+  it('캐시된 첫 질문도 같은 방을 돌려준다', async () => {
+    mockDeepSeekAnswerOnly('SQL 은 이렇게 시작해요.');
+    await answerAiChat('SQL 독학', [], newTrace());
+    const trace = newTrace();
+
+    const result = await answerAiChat('SQL 독학', [], trace);
+
+    expect(trace.source).toBe('cache');
+    expect(result.room?.id).toBe('leo-hardskill');
+  });
+
+  it('키가 없어 키워드 매칭으로 답해도 방을 붙인다', async () => {
+    delete process.env.DEEPSEEK_API_KEY;
+    const trace = newTrace();
+
+    const result = await answerAiChat('영업 신입', [], trace);
+
+    expect(trace.source).toBe('keyword_no_key');
+    expect(result.room?.id).toBe('ogonggo-sales');
+  });
+
+  it('AI 호출이 실패해도 방을 붙인다', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new Error('down');
+    }) as unknown as typeof fetch;
+    const trace = newTrace();
+
+    const result = await answerAiChat('안녕하세요 반가워요', [], trace);
+
+    expect(trace.source).toBe('keyword_fallback');
+    expect(result.room?.id).toBe('judy-qna');
+  });
+});

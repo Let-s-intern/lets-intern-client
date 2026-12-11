@@ -19,10 +19,14 @@ import {
 } from './catalog.server';
 import { findCategoryCards } from './categoryRoute.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
+import { pickKakaoRoom } from './kakaoRoom.server';
 
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 const DEEPSEEK_TIMEOUT_MS = 20_000;
+
+/** 답변과 카드. 톡방은 answerAiChat 이 마지막에 붙인다 */
+type AiChatAnswer = Omit<AiChatResponse, 'room'>;
 
 const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상담사다.
 사용자와 대화하며 취업 준비 고민을 듣고 답한다. 이전 대화가 있으면 그 맥락을 이어서 답한다.
@@ -258,7 +262,7 @@ async function askDeepSeek(
   query: string,
   history: AiChatMessage[],
   trace: AiChatTrace,
-): Promise<AiChatResponse> {
+): Promise<AiChatAnswer> {
   const messages: unknown[] = [
     catalogSystemMessage(catalog),
     ...history,
@@ -335,7 +339,7 @@ async function answerWithCards(
   query: string,
   cards: CatalogItem[],
   trace: AiChatTrace,
-): Promise<AiChatResponse> {
+): Promise<AiChatAnswer> {
   const panel: AiChatPanel = {
     type: 'recommend',
     items: cards.map(toPublicItem),
@@ -374,7 +378,7 @@ async function answerWithCards(
 export function keywordAnswer(
   catalog: CatalogItem[],
   query: string,
-): AiChatResponse {
+): AiChatAnswer {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const items = catalog
     .map((item) => {
@@ -425,7 +429,7 @@ export async function answerAiChat(
   trace.catalogSize = catalog.length;
   if (catalog.length === 0) {
     trace.source = 'empty_catalog';
-    return { mode: 'keyword', answer: null, panel: null };
+    return { mode: 'keyword', answer: null, panel: null, room: null };
   }
 
   // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다. 캐시는 AI 답변만 담는다
@@ -441,25 +445,37 @@ export async function answerAiChat(
   const category = cacheKey ? await findCategoryCards(catalog, query) : null;
   if (cacheKey && category) {
     trace.source = `category:${category.slug}`;
-    const result = await answerWithCards(catalog, query, category.items, trace);
+    const result: AiChatResponse = {
+      ...(await answerWithCards(catalog, query, category.items, trace)),
+      room: pickKakaoRoom({
+        query,
+        categorySlug: category.slug,
+        isCompany: false,
+      }),
+    };
     if (result.mode === 'ai') setCached(cacheKey, result);
     return result;
   }
 
+  const room = pickKakaoRoom({ query, categorySlug: null, isCompany: false });
+
   if (!process.env.DEEPSEEK_API_KEY) {
     trace.source = 'keyword_no_key';
-    return keywordAnswer(catalog, query);
+    return { ...keywordAnswer(catalog, query), room };
   }
 
   trace.model = DEEPSEEK_MODEL;
   try {
-    const result = await askDeepSeek(catalog, query, history, trace);
+    const result: AiChatResponse = {
+      ...(await askDeepSeek(catalog, query, history, trace)),
+      room,
+    };
     if (cacheKey && result.mode === 'ai') setCached(cacheKey, result);
     return result;
   } catch (error) {
     console.error('[ai-chat] AI 응답 실패, 키워드 매칭으로 대체', error);
     trace.source = 'keyword_fallback';
     trace.error = error instanceof Error ? error.message : String(error);
-    return keywordAnswer(catalog, query);
+    return { ...keywordAnswer(catalog, query), room };
   }
 }
