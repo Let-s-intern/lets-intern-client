@@ -1,5 +1,6 @@
 import ChallengeLecture from '@/pages/program/challenge/ChallengeLecture';
 import ChallengeCurriculumEditor from '@/domain/admin/program/challenge/ChallengeCurriculum';
+import ChallengeGalleryImagesEditor from '@/domain/admin/program/challenge/ChallengeGalleryImagesEditor';
 import ChallengePointEditor from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeBlogReviewSection from '@/domain/admin/program/ChallengeBlogReviewSection';
 import ProgramBestReview from '@/domain/admin/program/ProgramBestReview';
@@ -40,25 +41,36 @@ function ChallengeVersionContentEditor({
     onChange(next);
   }, [content, onChange]);
 
+  const galleryEditor = (
+    <ChallengeGalleryImagesEditor
+      images={content.galleryImages}
+      setContent={setContent}
+    />
+  );
+
   if (content.isFreeTemplate) {
     return (
-      <Suspense fallback={null}>
-        <EditorApp
-          initialEditorStateJsonString={
-            content.freeContent
-              ? JSON.stringify(content.freeContent)
-              : undefined
-          }
-          onChangeSerializedEditorState={(json) =>
-            setContent((prev) => ({ ...prev, freeContent: json }))
-          }
-        />
-      </Suspense>
+      <>
+        {galleryEditor}
+        <Suspense fallback={null}>
+          <EditorApp
+            initialEditorStateJsonString={
+              content.freeContent
+                ? JSON.stringify(content.freeContent)
+                : undefined
+            }
+            onChangeSerializedEditorState={(json) =>
+              setContent((prev) => ({ ...prev, freeContent: json }))
+            }
+          />
+        </Suspense>
+      </>
     );
   }
 
   return (
     <>
+      {galleryEditor}
       <Heading3>인트로</Heading3>
       <Suspense fallback={null}>
         <EditorApp
