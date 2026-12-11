@@ -23,6 +23,7 @@ const mockCatalog: CatalogItem[] = [
     2,
   ),
   catalogItem('P3-0', 'PM 실무 LIVE 클래스', 'PM 기획 LIVE', 'LIVE', 3),
+  catalogItem('B4', '넥슨 합격 자소서 후기', '넥슨 자소서', 'BLOG', 4),
 ];
 
 jest.mock('./catalog.server', () => ({
@@ -291,6 +292,61 @@ describe('answerAiChat 톡방', () => {
     const result = await answerAiChat('안녕하세요 반가워요', [], trace);
 
     expect(trace.source).toBe('keyword_fallback');
+    expect(result.room?.id).toBe('judy-qna');
+  });
+});
+
+describe('answerAiChat 기업명 검색', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.DEEPSEEK_API_KEY = 'test';
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+    delete process.env.DEEPSEEK_API_KEY;
+  });
+
+  it('기업명 검색은 서버가 정한 카드로 답하고 오공고 링크와 대기업 공채방을 붙인다', async () => {
+    const fetchMock = mockLandingAndDeepSeek('넥슨 준비는 이렇게 해 보세요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('넥슨 채용', [], trace);
+
+    expect(trace.source).toBe('company:넥슨');
+    expect(result.answer).toBe('넥슨 준비는 이렇게 해 보세요.');
+    expect(
+      result.panel?.type === 'recommend' &&
+        result.panel.items.map((i) => i.key),
+    ).toEqual(['B4', 'P1-0', 'P3-0', 'G2']);
+    expect(result.room?.id).toBe('ogonggo-large-corp');
+    expect(result.jobLink).toEqual({
+      company: '넥슨',
+      href: 'https://ogonggo.co.kr/?q=%EB%84%A5%EC%8A%A8',
+    });
+    const deepSeekCall = fetchMock.mock.calls.find(
+      ([url]) => !url.includes('/program-category/'),
+    ) as unknown as [string, { body: string }];
+    expect(JSON.parse(deepSeekCall[1].body).tool_choice).toBe('none');
+  });
+
+  it('분류 라우팅에 걸린 질문은 기업명 단계로 가지 않는다', async () => {
+    mockLandingAndDeepSeek('자소서는 이렇게 써요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('자소서 양식', [], trace);
+
+    expect(trace.source).toBe('category:personal-statement');
+    expect(result.jobLink).toBeNull();
+  });
+
+  it('기업명이 아니면 오공고 링크가 없다', async () => {
+    mockDeepSeekAnswerOnly('어떤 고민이 있으세요?');
+
+    const result = await answerAiChat('취업이 너무 어려워요', [], newTrace());
+
+    expect(result.jobLink).toBeNull();
     expect(result.room?.id).toBe('judy-qna');
   });
 });

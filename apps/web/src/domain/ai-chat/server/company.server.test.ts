@@ -1,12 +1,36 @@
 /**
  * @jest-environment node
  */
+import type { AiChatItemKind } from '../types/aiChat';
 import type { CatalogItem } from './catalog.server';
+import type { CategoryLanding } from './categoryRoute.server';
 
 jest.mock('server-only', () => ({}));
 
-const { matchCompany } =
+const { findCompanyCards, matchCompany, toOgonggoJobLink } =
   require('./company.server') as typeof import('./company.server');
+
+function item(
+  key: string,
+  kind: AiChatItemKind,
+  id: number,
+  title: string,
+  description = '',
+): CatalogItem {
+  return {
+    key,
+    kind,
+    title,
+    description,
+    thumbnail: null,
+    href: `/program/${key}`,
+    price: null,
+    recruit: null,
+    schedule: null,
+    searchText: title,
+    ref: { kind, id },
+  };
+}
 
 function mentoring(id: number, company?: string): CatalogItem {
   return {
@@ -52,5 +76,114 @@ describe('matchCompany', () => {
     '네이버랑 카카오 중에 어디가 나아요',
   ])('%s 는 기업명 검색이 아니다', (query) => {
     expect(matchCompany(query, catalog)).toBeNull();
+  });
+});
+
+/** 대기업 랜딩. 챌린지 2개와 LIVE 하나 */
+const LARGE_CORP_LANDING: CategoryLanding = {
+  sectionList: [
+    {
+      displayType: 'FEATURED',
+      targetList: [
+        { targetType: 'CHALLENGE', targetId: 21 },
+        { targetType: 'CHALLENGE', targetId: 22 },
+        { targetType: 'LIVE', targetId: 23 },
+      ],
+    },
+  ],
+};
+
+function mockLanding(landing: CategoryLanding | null) {
+  const fetchMock = jest.fn(async (_url: string) => ({
+    ok: landing !== null,
+    json: async () => ({ data: landing }),
+  }));
+  global.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
+
+const fillers = [
+  item('P21-0', 'CHALLENGE', 21, '대기업 자소서 챌린지'),
+  item('P22-0', 'CHALLENGE', 22, '인적성 챌린지'),
+  item('P23-0', 'LIVE', 23, '공채 LIVE'),
+];
+
+describe('findCompanyCards', () => {
+  const originalFetch = global.fetch;
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('같은 회사 멘토링을 먼저, 회사명이 든 프로그램·블로그를 그다음에 둔다', async () => {
+    mockLanding(LARGE_CORP_LANDING);
+    const catalog = [
+      item('P1-0', 'LIVE', 1, '넥슨 게임 기획 LIVE'),
+      mentoring(2, '넥슨코리아'),
+      item('B3', 'BLOG', 3, '합격 후기', 'NEXON 신입 공채 합격 후기'),
+      mentoring(4, '넥슨'),
+      mentoring(5, '카카오'),
+      ...fillers,
+    ];
+
+    const cards = await findCompanyCards(catalog, '넥슨');
+
+    expect(cards.map((card) => card.key)).toEqual(['M2', 'M4', 'P1-0', 'B3']);
+  });
+
+  it('3장이 안 되면 대기업 분류 랜딩 카드로 채우고 같은 key 는 한 번만 둔다', async () => {
+    const fetchMock = mockLanding(LARGE_CORP_LANDING);
+    const catalog = [
+      mentoring(2, 'CJ제일제당'),
+      // 랜딩에도 있는 챌린지라 채울 때 다시 넣지 않는다
+      item('P21-0', 'CHALLENGE', 21, 'CJ 대기업 자소서 챌린지'),
+      fillers[1],
+      fillers[2],
+    ];
+
+    const cards = await findCompanyCards(catalog, 'CJ');
+
+    expect(cards.map((card) => card.key)).toEqual([
+      'M2',
+      'P21-0',
+      'P22-0',
+      'P23-0',
+    ]);
+    expect(String(fetchMock.mock.calls[0][0])).toContain(
+      '/program-category/landing/large-corp',
+    );
+  });
+
+  it('영문 기업명은 다른 영단어 안에서는 안 걸린다', async () => {
+    mockLanding(null);
+    const catalog = [
+      item('P1-0', 'LIVE', 1, 'SKT 현직자 LIVE'),
+      item('P2-0', 'LIVE', 2, 'KT 현직자 LIVE'),
+    ];
+
+    const cards = await findCompanyCards(catalog, 'KT');
+
+    expect(cards.map((card) => card.key)).toEqual(['P2-0']);
+  });
+
+  it('최대 6장이다', async () => {
+    const fetchMock = mockLanding(LARGE_CORP_LANDING);
+    const catalog = Array.from({ length: 8 }, (_, i) =>
+      mentoring(i + 1, '와디즈'),
+    );
+
+    const cards = await findCompanyCards(catalog, '와디즈');
+
+    expect(cards).toHaveLength(6);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('toOgonggoJobLink', () => {
+  it('기업명을 인코딩해 오공고 검색 주소를 만든다', () => {
+    expect(toOgonggoJobLink('CJ 제일제당')).toEqual({
+      company: 'CJ 제일제당',
+      href: 'https://ogonggo.co.kr/?q=CJ%20%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9',
+    });
   });
 });

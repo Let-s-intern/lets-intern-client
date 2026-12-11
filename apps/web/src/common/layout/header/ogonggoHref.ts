@@ -4,7 +4,7 @@ import useAuthStore from '@/store/useAuthStore';
  * 오늘의 공고(오공고) 웹 주소. 비우면 운영 주소다 — 헤더의 오공고 링크가 늘 갈 곳이 있어야 해서
  * 값이 없다고 항목을 숨기지 않는다. 개발 서버로 보내 볼 때만 `.env.example` 대로 값을 넣는다.
  */
-const OGONGGO_WEB_ORIGIN =
+export const OGONGGO_WEB_ORIGIN =
   process.env.NEXT_PUBLIC_OGONGGO_WEB_ORIGIN || 'https://ogonggo.co.kr';
 
 /** 오공고가 로그인을 넘겨받는 경로. 해시 형식은 오공고 `AuthHandoffPage` 에 있다. */

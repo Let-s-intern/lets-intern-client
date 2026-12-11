@@ -70,6 +70,12 @@ export interface AiChatRoom {
   link: string;
 }
 
+/** 기업명 검색일 때 함께 보내는 오공고 채용공고 검색 링크 */
+export interface AiChatJobLink {
+  company: string;
+  href: string;
+}
+
 export interface AiChatResponse {
   /** ai: DeepSeek 답변, keyword: 키 미설정·실패 시 키워드 매칭 결과 */
   mode: 'ai' | 'keyword';
@@ -77,6 +83,8 @@ export interface AiChatResponse {
   panel: AiChatPanel | null;
   /** 함께 띄우는 톡방. 카탈로그가 비어 답을 못 만들면 null */
   room: AiChatRoom | null;
+  /** 기업명 검색이 아니면 null */
+  jobLink: AiChatJobLink | null;
 }
 
 export interface AiChatMessage {
@@ -136,11 +144,13 @@ export interface AiChatTrace {
   /**
    * ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체,
    * ai_keyword_cards: AI 답변에 카드가 없어 키워드 매칭으로 카드를 채움,
-   * category:{slug}: 짧은 첫 질문을 분류 랜딩으로 보내 서버가 카드를 정함
+   * category:{slug}: 짧은 첫 질문을 분류 랜딩으로 보내 서버가 카드를 정함,
+   * company:{기업명}: 기업명 첫 질문에 서버가 그 회사 멘토링·프로그램으로 카드를 정함
    */
   source:
     | 'ai'
     | `category:${string}`
+    | `company:${string}`
     | 'ai_keyword_cards'
     | 'cache'
     | 'keyword_no_key'

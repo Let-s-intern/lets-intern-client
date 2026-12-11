@@ -18,6 +18,11 @@ import {
   toPublicItem,
 } from './catalog.server';
 import { findCategoryCards } from './categoryRoute.server';
+import {
+  findCompanyCards,
+  matchCompany,
+  toOgonggoJobLink,
+} from './company.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
 import { pickKakaoRoom } from './kakaoRoom.server';
 
@@ -25,8 +30,8 @@ const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 const DEEPSEEK_TIMEOUT_MS = 20_000;
 
-/** 답변과 카드. 톡방은 answerAiChat 이 마지막에 붙인다 */
-type AiChatAnswer = Omit<AiChatResponse, 'room'>;
+/** 답변과 카드. 톡방과 오공고 링크는 answerAiChat 이 마지막에 붙인다 */
+type AiChatAnswer = Omit<AiChatResponse, 'room' | 'jobLink'>;
 
 const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상담사다.
 사용자와 대화하며 취업 준비 고민을 듣고 답한다. 이전 대화가 있으면 그 맥락을 이어서 답한다.
@@ -429,7 +434,13 @@ export async function answerAiChat(
   trace.catalogSize = catalog.length;
   if (catalog.length === 0) {
     trace.source = 'empty_catalog';
-    return { mode: 'keyword', answer: null, panel: null, room: null };
+    return {
+      mode: 'keyword',
+      answer: null,
+      panel: null,
+      room: null,
+      jobLink: null,
+    };
   }
 
   // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다. 캐시는 AI 답변만 담는다
@@ -452,16 +463,35 @@ export async function answerAiChat(
         categorySlug: category.slug,
         isCompany: false,
       }),
+      jobLink: null,
     };
     if (result.mode === 'ai') setCached(cacheKey, result);
     return result;
   }
 
-  const room = pickKakaoRoom({ query, categorySlug: null, isCompany: false });
+  // 기업명 하나만 물으면 AI 대신 서버가 그 회사 멘토링·프로그램으로 카드를 정한다
+  const company = cacheKey ? matchCompany(query, catalog) : null;
+  const room = pickKakaoRoom({
+    query,
+    categorySlug: null,
+    isCompany: !!company,
+  });
+  const jobLink = company ? toOgonggoJobLink(company) : null;
+  const cards = company ? await findCompanyCards(catalog, company) : [];
+  if (cacheKey && company && cards.length > 0) {
+    trace.source = `company:${company}`;
+    const result: AiChatResponse = {
+      ...(await answerWithCards(catalog, query, cards, trace)),
+      room,
+      jobLink,
+    };
+    if (result.mode === 'ai') setCached(cacheKey, result);
+    return result;
+  }
 
   if (!process.env.DEEPSEEK_API_KEY) {
     trace.source = 'keyword_no_key';
-    return { ...keywordAnswer(catalog, query), room };
+    return { ...keywordAnswer(catalog, query), room, jobLink };
   }
 
   trace.model = DEEPSEEK_MODEL;
@@ -469,6 +499,7 @@ export async function answerAiChat(
     const result: AiChatResponse = {
       ...(await askDeepSeek(catalog, query, history, trace)),
       room,
+      jobLink,
     };
     if (cacheKey && result.mode === 'ai') setCached(cacheKey, result);
     return result;
@@ -476,6 +507,6 @@ export async function answerAiChat(
     console.error('[ai-chat] AI 응답 실패, 키워드 매칭으로 대체', error);
     trace.source = 'keyword_fallback';
     trace.error = error instanceof Error ? error.message : String(error);
-    return { ...keywordAnswer(catalog, query), room };
+    return { ...keywordAnswer(catalog, query), room, jobLink };
   }
 }

@@ -68,6 +68,7 @@ describe('AI 상담 Turso 로그', () => {
         answer: '오른쪽을 확인해 보세요',
         panel: { type: 'recommend', items: [item('c1', 39000), item('c2', 0)] },
         room: null,
+        jobLink: null,
       },
       trace,
       meta,

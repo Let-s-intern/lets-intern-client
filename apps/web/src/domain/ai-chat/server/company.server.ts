@@ -1,6 +1,10 @@
 import 'server-only';
 
+import { OGONGGO_WEB_ORIGIN } from '@/common/layout/header/ogonggoHref';
+
+import { AiChatJobLink } from '../types/aiChat';
 import { CatalogItem } from './catalog.server';
+import { fetchCategoryLanding, pickLandingCards } from './categoryRoute.server';
 
 /**
  * 코드에 둔 기업명. 분석 로그 검색어(CJ, 넥슨, 와디즈, 에이피알)와 주요 대기업·IT 기업이다.
@@ -88,4 +92,72 @@ export function matchCompany(
     catalog.find((item) => item.company && normalize(item.company) === rest)
       ?.company ?? null
   );
+}
+
+/** 기업명 검색 카드 수. 3장이 안 되면 대기업 분류 랜딩으로 채운다 */
+const COMPANY_CARD_MIN = 3;
+const COMPANY_CARD_MAX = 6;
+const FILL_CATEGORY_SLUG = 'large-corp';
+
+/** 코드 목록의 기업이면 별칭까지, 멘토 회사명이면 그 이름 하나 */
+function companyNames(company: string) {
+  const known = COMPANIES.find((c) => c.name === company);
+  return known ? [known.name, ...known.aliases] : [company];
+}
+
+/** 영문 기업명(SK, KT 등)은 SKT 안의 KT 처럼 다른 영단어 안에 섞여 걸리지 않게 단어 경계로 본다 */
+function mentionsName(text: string, name: string) {
+  const lowered = name.toLowerCase();
+  if (/^[a-z0-9]+$/.test(lowered)) {
+    return new RegExp(`(^|[^a-z0-9])${lowered}([^a-z0-9]|$)`).test(
+      text.toLowerCase(),
+    );
+  }
+  return normalize(text).includes(normalize(name));
+}
+
+/**
+ * 기업명 검색 카드. 대표 경력 회사가 같은 1:1 LIVE 멘토링 → 제목·설명에 회사명이 있는
+ * 프로그램·블로그 순이고, 3장이 안 되면 대기업 분류 랜딩 카드로 채운다. 최대 6장
+ */
+export async function findCompanyCards(
+  catalog: CatalogItem[],
+  company: string,
+): Promise<CatalogItem[]> {
+  const names = companyNames(company);
+  const mentions = (text: string) =>
+    names.some((name) => mentionsName(text, name));
+
+  const mentorings = catalog.filter(
+    (item) =>
+      item.kind === 'LIVE_MENTORING' &&
+      !!item.company &&
+      mentions(item.company),
+  );
+  const others = catalog.filter(
+    (item) =>
+      item.kind !== 'LIVE_MENTORING' &&
+      mentions(`${item.title} ${item.description}`),
+  );
+
+  const cards = new Map<string, CatalogItem>();
+  const add = (items: CatalogItem[]) => {
+    for (const item of items)
+      if (!cards.has(item.key)) cards.set(item.key, item);
+  };
+  add([...mentorings, ...others]);
+
+  if (cards.size < COMPANY_CARD_MIN) {
+    const landing = await fetchCategoryLanding(FILL_CATEGORY_SLUG);
+    if (landing) add(pickLandingCards(landing, catalog, false));
+  }
+  return [...cards.values()].slice(0, COMPANY_CARD_MAX);
+}
+
+/** 오공고 채용공고 검색 링크. 오공고 주소는 헤더의 오공고 링크와 같은 값을 쓴다 */
+export function toOgonggoJobLink(company: string): AiChatJobLink {
+  return {
+    company,
+    href: `${new URL('/', OGONGGO_WEB_ORIGIN)}?q=${encodeURIComponent(company)}`,
+  };
 }
