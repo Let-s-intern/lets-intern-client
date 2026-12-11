@@ -20,8 +20,8 @@ import {
 import { findCategoryCards } from './categoryRoute.server';
 import {
   findCompanyCards,
+  findOgonggoJobs,
   matchCompany,
-  toOgonggoJobLink,
 } from './company.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
 import { pickKakaoRoom } from './kakaoRoom.server';
@@ -476,8 +476,12 @@ export async function answerAiChat(
     categorySlug: null,
     isCompany: !!company,
   });
-  const jobLink = company ? toOgonggoJobLink(company) : null;
-  const cards = company ? await findCompanyCards(catalog, company) : [];
+  const [jobLink, cards] = company
+    ? await Promise.all([
+        findOgonggoJobs(company),
+        findCompanyCards(catalog, company),
+      ])
+    : [null, []];
   if (cacheKey && company && cards.length > 0) {
     trace.source = `company:${company}`;
     const result: AiChatResponse = {

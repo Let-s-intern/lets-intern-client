@@ -176,10 +176,81 @@ export async function findCompanyCards(
   return [...cards.values()].slice(0, COMPANY_CARD_MAX);
 }
 
-/** 오공고 채용공고 검색 링크 */
-export function toOgonggoJobLink(company: string): AiChatJobLink {
-  return {
-    company,
-    href: `${new URL('/', OGONGGO_WEB_ORIGIN)}?q=${encodeURIComponent(company)}`,
-  };
+interface OgonggoJobRow {
+  id: number;
+  companyName?: string | null;
+  title?: string | null;
+  logoUrl?: string | null;
+  recruitmentType?: string | null;
+  recruitmentEndAt?: string | null;
+}
+
+const OGONGGO_JOB_PREVIEW_COUNT = 3;
+const OGONGGO_TIMEOUT_MS = 3000;
+const OGONGGO_REVALIDATE_SECONDS = 600;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** 마감 표시. 오공고 recruitmentEndAt 은 KST 시각이라 날짜만 KST 오늘과 비교한다 */
+export function toDeadlineLabel(
+  row: Pick<OgonggoJobRow, 'recruitmentType' | 'recruitmentEndAt'>,
+  now: Date,
+) {
+  if (row.recruitmentType !== 'PERIOD' || !row.recruitmentEndAt) return '상시';
+  const end = Date.parse(`${row.recruitmentEndAt.slice(0, 10)}T00:00:00Z`);
+  const todayKst = Date.parse(
+    `${new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10)}T00:00:00Z`,
+  );
+  const days = Math.round((end - todayKst) / DAY_MS);
+  return days <= 0 ? '오늘 마감' : `D-${days}`;
+}
+
+/**
+ * 오공고에서 그 회사의 모집 중 공고를 찾는다. 오공고 검색어는 자격 요건까지 보므로("네이버 블로그 운영 경험")
+ * 회사명이 맞는 공고만 남긴다. 한 건도 없거나 부르지 못하면 null 이라 화면에 링크를 띄우지 않는다
+ */
+export async function findOgonggoJobs(
+  company: string,
+  now = new Date(),
+): Promise<AiChatJobLink | null> {
+  const params = new URLSearchParams({
+    keyword: company,
+    recruitmentStatus: 'RECRUITING',
+    size: '50',
+  });
+  try {
+    const res = await fetch(
+      `${new URL('/api/v1/jobs', OGONGGO_WEB_ORIGIN)}?${params}`,
+      {
+        next: { revalidate: OGONGGO_REVALIDATE_SECONDS },
+        signal: AbortSignal.timeout(OGONGGO_TIMEOUT_MS),
+      },
+    );
+    if (!res.ok) return null;
+    const rows: OgonggoJobRow[] = (await res.json())?.data?.items ?? [];
+    const names = companyNames(company);
+    const matched = rows.filter(
+      (row) =>
+        !!row.companyName &&
+        names.some((name) => mentionsName(row.companyName!, name)),
+    );
+    if (matched.length === 0) return null;
+
+    const jobHref = (row: OgonggoJobRow) =>
+      new URL(`/jobs/${row.id}`, OGONGGO_WEB_ORIGIN).toString();
+    return {
+      company,
+      count: matched.length,
+      href: `${new URL('/', OGONGGO_WEB_ORIGIN)}?q=${encodeURIComponent(company)}`,
+      logoUrl: matched.find((row) => row.logoUrl)?.logoUrl ?? null,
+      jobs: matched.slice(0, OGONGGO_JOB_PREVIEW_COUNT).map((row) => ({
+        title: row.title ?? '',
+        companyName: row.companyName ?? company,
+        href: jobHref(row),
+        deadlineLabel: toDeadlineLabel(row, now),
+      })),
+    };
+  } catch (error) {
+    console.error('[ai-chat] 오공고 공고 조회 실패', error);
+    return null;
+  }
 }

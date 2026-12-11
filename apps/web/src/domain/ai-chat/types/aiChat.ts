@@ -70,10 +70,25 @@ export interface AiChatRoom {
   link: string;
 }
 
-/** 기업명 검색일 때 함께 보내는 오공고 채용공고 검색 링크 */
+/** 오공고에서 모집 중인 공고 한 건 */
+export interface AiChatOgonggoJob {
+  title: string;
+  companyName: string;
+  href: string;
+  /** "D-3", "오늘 마감", "상시" */
+  deadlineLabel: string;
+}
+
+/** 기업명 검색일 때, 오공고에 그 회사의 모집 중 공고가 있으면 함께 보낸다 */
 export interface AiChatJobLink {
   company: string;
+  /** 모집 중인 그 회사 공고 수 */
+  count: number;
+  /** 오공고 검색. 카드에 다 못 보여 줄 때만 "전체 보기"로 쓴다 */
   href: string;
+  logoUrl: string | null;
+  /** 앞의 최대 3건 */
+  jobs: AiChatOgonggoJob[];
 }
 
 export interface AiChatResponse {

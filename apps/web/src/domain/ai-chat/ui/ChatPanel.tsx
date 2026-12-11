@@ -59,7 +59,12 @@ const ChatPanel = ({
   onAsk: (query: string) => void;
   onItemClick: (turn: AiChatTurn, item: AiChatItem, position: number) => void;
   onRoomClick: (turn: AiChatTurn, room: AiChatRoom) => void;
-  onJobLinkClick: (turn: AiChatTurn, jobLink: AiChatJobLink) => void;
+  onJobLinkClick: (
+    turn: AiChatTurn,
+    jobLink: AiChatJobLink,
+    href: string,
+    position: number,
+  ) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -126,7 +131,9 @@ const ChatPanel = ({
                 room={getVisibleRoom(turns, index)}
                 jobLink={turn.result.jobLink ?? null}
                 onRoomClick={(room) => onRoomClick(turn, room)}
-                onJobLinkClick={(jobLink) => onJobLinkClick(turn, jobLink)}
+                onJobLinkClick={(jobLink, href, position) =>
+                  onJobLinkClick(turn, jobLink, href, position)
+                }
               />
             )}
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}

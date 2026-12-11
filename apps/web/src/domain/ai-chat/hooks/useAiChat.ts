@@ -199,15 +199,23 @@ export default function useAiChat(placement: AiChatPlacement) {
         href: room.link,
         position: 0,
       }),
-    /** 오공고 채용공고 링크를 누르면 같은 클릭 로그에 ogonggo:{기업명} 으로 남긴다 */
-    trackJobLinkClick: (turn: AiChatTurn, jobLink: AiChatJobLink) =>
+    /**
+     * 오공고 채용공고 카드를 누르면 같은 클릭 로그에 ogonggo:{기업명} 으로 남긴다.
+     * 카드 머리는 position 0, 공고 줄은 1부터다
+     */
+    trackJobLinkClick: (
+      turn: AiChatTurn,
+      jobLink: AiChatJobLink,
+      href: string,
+      position: number,
+    ) =>
       postClick(turn, {
         panelType: 'job_link',
         itemKey: `ogonggo:${jobLink.company}`,
         itemKind: 'OGONGGO',
-        itemTitle: `오공고에서 ${jobLink.company} 채용공고 보기`,
-        href: jobLink.href,
-        position: 0,
+        itemTitle: `오공고 ${jobLink.company} 채용공고`,
+        href,
+        position,
       }),
   };
 }

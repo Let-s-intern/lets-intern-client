@@ -1,8 +1,7 @@
-import { ChevronRight } from 'lucide-react';
-
 import { AiChatJobLink, AiChatRoom } from '../types/aiChat';
+import OgonggoJobCard from './OgonggoJobCard';
 
-/** 답변 말풍선 아래 오공고 채용공고 링크와, 추천 패널이 없는 답변의 톡방 카드 */
+/** 답변 말풍선 아래 오공고 채용공고 카드와, 추천 패널이 없는 답변의 톡방 카드 */
 const AnswerLinks = ({
   room,
   jobLink,
@@ -12,7 +11,11 @@ const AnswerLinks = ({
   room: AiChatRoom | null;
   jobLink: AiChatJobLink | null;
   onRoomClick: (room: AiChatRoom) => void;
-  onJobLinkClick: (jobLink: AiChatJobLink) => void;
+  onJobLinkClick: (
+    jobLink: AiChatJobLink,
+    href: string,
+    position: number,
+  ) => void;
 }) => {
   if (!room && !jobLink) return null;
 
@@ -45,18 +48,7 @@ const AnswerLinks = ({
           </span>
         </a>
       )}
-      {jobLink && (
-        <a
-          href={jobLink.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => onJobLinkClick(jobLink)}
-          className="inline-flex items-center gap-0.5 rounded-full border border-neutral-80 bg-white py-1.5 pl-3 pr-2 text-xxsmall12 font-medium text-neutral-30 transition-colors hover:border-primary-20 hover:text-primary md:text-xsmall14"
-        >
-          오공고에서 {jobLink.company} 채용공고 보기
-          <ChevronRight size={14} aria-hidden />
-        </a>
-      )}
+      {jobLink && <OgonggoJobCard jobLink={jobLink} onClick={onJobLinkClick} />}
     </div>
   );
 };

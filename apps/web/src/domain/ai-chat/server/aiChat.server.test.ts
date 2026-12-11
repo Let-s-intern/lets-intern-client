@@ -160,10 +160,25 @@ function mockLandingAndDeepSeek(content: string) {
     json: async () =>
       url.includes('/program-category/landing/')
         ? { data: LANDING }
-        : {
-            choices: [{ message: { role: 'assistant', content } }],
-            usage: {},
-          },
+        : url.includes('/api/v1/jobs')
+          ? {
+              data: {
+                items: [
+                  {
+                    id: 9,
+                    companyName: '넥슨코리아',
+                    title: '게임 기획 인턴',
+                    logoUrl: null,
+                    recruitmentType: 'ALWAYS',
+                    recruitmentEndAt: null,
+                  },
+                ],
+              },
+            }
+          : {
+              choices: [{ message: { role: 'assistant', content } }],
+              usage: {},
+            },
   }));
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
@@ -323,10 +338,21 @@ describe('answerAiChat 기업명 검색', () => {
     expect(result.room?.id).toBe('ogonggo-large-corp');
     expect(result.jobLink).toEqual({
       company: '넥슨',
+      count: 1,
       href: 'https://ogonggo.co.kr/?q=%EB%84%A5%EC%8A%A8',
+      logoUrl: null,
+      jobs: [
+        {
+          title: '게임 기획 인턴',
+          companyName: '넥슨코리아',
+          href: 'https://ogonggo.co.kr/jobs/9',
+          deadlineLabel: '상시',
+        },
+      ],
     });
     const deepSeekCall = fetchMock.mock.calls.find(
-      ([url]) => !url.includes('/program-category/'),
+      ([url]) =>
+        !url.includes('/program-category/') && !url.includes('/api/v1/jobs'),
     ) as unknown as [string, { body: string }];
     expect(JSON.parse(deepSeekCall[1].body).tool_choice).toBe('none');
   });

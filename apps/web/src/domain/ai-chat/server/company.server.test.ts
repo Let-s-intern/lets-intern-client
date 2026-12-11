@@ -7,7 +7,7 @@ import type { CategoryLanding } from './categoryRoute.server';
 
 jest.mock('server-only', () => ({}));
 
-const { findCompanyCards, matchCompany, toOgonggoJobLink } =
+const { findCompanyCards, matchCompany, findOgonggoJobs, toDeadlineLabel } =
   require('./company.server') as typeof import('./company.server');
 
 function item(
@@ -190,11 +190,124 @@ describe('findCompanyCards', () => {
   });
 });
 
-describe('toOgonggoJobLink', () => {
-  it('기업명을 인코딩해 오공고 검색 주소를 만든다', () => {
-    expect(toOgonggoJobLink('CJ 제일제당')).toEqual({
-      company: 'CJ 제일제당',
-      href: 'https://ogonggo.co.kr/?q=CJ%20%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9',
+describe('findOgonggoJobs', () => {
+  const originalFetch = global.fetch;
+  const NOW = new Date('2026-12-11T03:00:00Z'); // KST 12-11 12:00
+
+  function mockJobs(items: unknown[], ok = true) {
+    const fetchMock = jest.fn(async (_url: string) => ({
+      ok,
+      json: async () => ({ data: { items } }),
+    }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+    return fetchMock;
+  }
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  const job = (id: number, companyName: string, extra = {}) => ({
+    id,
+    companyName,
+    title: `공고 ${id}`,
+    logoUrl: null,
+    recruitmentType: 'ALWAYS',
+    recruitmentEndAt: null,
+    ...extra,
+  });
+
+  it('회사명이 맞는 공고만 남기고 앞의 3건을 공고 상세 주소와 함께 돌려준다', async () => {
+    const fetchMock = mockJobs([
+      job(1, 'CJ', {
+        logoUrl: 'https://logo/cj.svg',
+        recruitmentType: 'PERIOD',
+        recruitmentEndAt: '2026-12-14T23:59:00',
+      }),
+      job(2, '숨고'),
+      job(3, 'CJ올리브영'),
+      job(4, 'CJ대한통운'),
+    ]);
+
+    const link = await findOgonggoJobs('CJ', NOW);
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(url.origin + url.pathname).toBe('https://ogonggo.co.kr/api/v1/jobs');
+    expect(url.searchParams.get('keyword')).toBe('CJ');
+    expect(url.searchParams.get('recruitmentStatus')).toBe('RECRUITING');
+    expect(link).toEqual({
+      company: 'CJ',
+      count: 3,
+      href: 'https://ogonggo.co.kr/?q=CJ',
+      logoUrl: 'https://logo/cj.svg',
+      jobs: [
+        {
+          title: '공고 1',
+          companyName: 'CJ',
+          href: 'https://ogonggo.co.kr/jobs/1',
+          deadlineLabel: 'D-3',
+        },
+        {
+          title: '공고 3',
+          companyName: 'CJ올리브영',
+          href: 'https://ogonggo.co.kr/jobs/3',
+          deadlineLabel: '상시',
+        },
+        {
+          title: '공고 4',
+          companyName: 'CJ대한통운',
+          href: 'https://ogonggo.co.kr/jobs/4',
+          deadlineLabel: '상시',
+        },
+      ],
     });
+  });
+
+  it('별칭(영문)으로 적힌 회사명도 그 회사로 본다', async () => {
+    mockJobs([
+      job(7, '네이버웹툰'),
+      job(8, '안랩클라우드메이트'),
+      job(9, 'NAVER Cloud'),
+    ]);
+
+    const link = await findOgonggoJobs('네이버', NOW);
+
+    expect(link?.count).toBe(2);
+    expect(link?.jobs.map((j) => j.href)).toEqual([
+      'https://ogonggo.co.kr/jobs/7',
+      'https://ogonggo.co.kr/jobs/9',
+    ]);
+  });
+
+  it('회사명이 맞는 공고가 없거나 부르지 못하면 null', async () => {
+    mockJobs([job(2, '숨고')]);
+    expect(await findOgonggoJobs('넥슨', NOW)).toBeNull();
+
+    mockJobs([], false);
+    expect(await findOgonggoJobs('넥슨', NOW)).toBeNull();
+
+    global.fetch = jest.fn(async () => {
+      throw new Error('timeout');
+    }) as unknown as typeof fetch;
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await findOgonggoJobs('넥슨', NOW)).toBeNull();
+  });
+});
+
+describe('toDeadlineLabel', () => {
+  const NOW = new Date('2026-12-11T16:00:00Z'); // KST 12-12 01:00
+
+  it.each([
+    [{ recruitmentType: 'ALWAYS', recruitmentEndAt: null }, '상시'],
+    [
+      { recruitmentType: 'PERIOD', recruitmentEndAt: '2026-12-12T23:59:00' },
+      '오늘 마감',
+    ],
+    [
+      { recruitmentType: 'PERIOD', recruitmentEndAt: '2026-12-13T23:59:00' },
+      'D-1',
+    ],
+  ])('%j → %s', (row, label) => {
+    expect(toDeadlineLabel(row, NOW)).toBe(label);
   });
 });

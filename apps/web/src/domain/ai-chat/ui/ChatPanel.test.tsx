@@ -26,7 +26,17 @@ const LARGE_CORP: AiChatRoom = {
 
 const NEXON_LINK: AiChatJobLink = {
   company: '넥슨',
+  count: 2,
   href: 'https://ogonggo.co.kr/?q=%EB%84%A5%EC%8A%A8',
+  logoUrl: null,
+  jobs: [
+    {
+      title: '게임 기획 인턴',
+      companyName: '넥슨코리아',
+      href: 'https://ogonggo.co.kr/jobs/9',
+      deadlineLabel: 'D-3',
+    },
+  ],
 };
 
 const ITEM: AiChatItem = {
@@ -110,18 +120,43 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
     expect(screen.queryByText('톡방 들어가기')).not.toBeInTheDocument();
   });
 
-  it('jobLink 가 있으면 오공고 채용공고 링크를 보여 주고 누르면 클릭을 알린다', () => {
+  it('jobLink 가 있으면 오공고 공고 카드를 보여 주고, 머리와 공고 줄 클릭을 각각 알린다', () => {
     const turns = [turn(1, LARGE_CORP, NEXON_LINK)];
     const { onJobLinkClick } = renderPanel(turns);
 
-    const link = screen.getByRole('link', {
-      name: '오공고에서 넥슨 채용공고 보기',
-    });
-    expect(link).toHaveAttribute('href', NEXON_LINK.href);
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    const head = screen.getByRole('link', { name: /넥슨 모집 중 2건/ });
+    expect(head).toHaveAttribute('href', NEXON_LINK.href);
+    expect(head).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(head).toHaveTextContent('전체 보기');
 
-    fireEvent.click(link);
-    expect(onJobLinkClick).toHaveBeenCalledWith(turns[0], NEXON_LINK);
+    const row = screen.getByRole('link', { name: /게임 기획 인턴/ });
+    expect(row).toHaveAttribute('href', 'https://ogonggo.co.kr/jobs/9');
+    expect(row).toHaveTextContent('D-3');
+
+    fireEvent.click(head);
+    expect(onJobLinkClick).toHaveBeenCalledWith(
+      turns[0],
+      NEXON_LINK,
+      NEXON_LINK.href,
+      0,
+    );
+    fireEvent.click(row);
+    expect(onJobLinkClick).toHaveBeenCalledWith(
+      turns[0],
+      NEXON_LINK,
+      'https://ogonggo.co.kr/jobs/9',
+      1,
+    );
+  });
+
+  it('공고를 카드에 다 보여 주면 오공고 검색으로 가는 전체 보기를 두지 않는다', () => {
+    renderPanel([turn(1, null, { ...NEXON_LINK, count: 1 })]);
+
+    expect(screen.getByText('넥슨 모집 중 1건')).toBeInTheDocument();
+    expect(screen.queryByText('전체 보기')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /넥슨 모집 중/ }),
+    ).not.toBeInTheDocument();
   });
 
   it('추천 패널이 있으면 톡방은 답변 아래가 아니라 추천 목록 맨 아래에 들어간다', () => {
