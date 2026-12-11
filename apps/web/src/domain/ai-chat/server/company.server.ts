@@ -1,7 +1,5 @@
 import 'server-only';
 
-import { OGONGGO_WEB_ORIGIN } from '@/common/layout/header/ogonggoHref';
-
 import { AiChatJobLink } from '../types/aiChat';
 import { CatalogItem } from './catalog.server';
 import { fetchCategoryLanding, pickLandingCards } from './categoryRoute.server';
@@ -64,6 +62,26 @@ const HELPER_WORDS = [
   '준비',
 ].sort((a, b) => b.length - a.length);
 
+/**
+ * 멘토 대표 경력 회사명은 실명 대신 "반도체 대기업", "광고대행사"처럼 적힌 것이 많다(2026-12-11 운영 19건 중 9건).
+ * 이런 이름은 기업이 아니라서 기업명 검색으로 보지 않는다
+ */
+const GENERIC_COMPANY_WORDS = [
+  '대기업',
+  '계열사',
+  '스타트업',
+  '대행사',
+  '외국계',
+  '공기업',
+  '중견',
+  '네카라쿠배',
+  '렛츠커리어',
+];
+
+/** 헤더의 오공고 링크(`common/layout/header/ogonggoHref.ts`)와 같은 주소. 그 파일은 로그인 store 를 불러 서버에서 쓰지 않는다 */
+const OGONGGO_WEB_ORIGIN =
+  process.env.NEXT_PUBLIC_OGONGGO_WEB_ORIGIN || 'https://ogonggo.co.kr';
+
 /** 오공고 검색이 두 글자부터라 그보다 짧은 기업명은 보지 않는다 */
 const MIN_COMPANY_LENGTH = 2;
 
@@ -89,8 +107,12 @@ export function matchCompany(
   if (known) return known.name;
 
   return (
-    catalog.find((item) => item.company && normalize(item.company) === rest)
-      ?.company ?? null
+    catalog.find(
+      (item) =>
+        item.company &&
+        normalize(item.company) === rest &&
+        !GENERIC_COMPANY_WORDS.some((word) => item.company!.includes(word)),
+    )?.company ?? null
   );
 }
 
@@ -154,7 +176,7 @@ export async function findCompanyCards(
   return [...cards.values()].slice(0, COMPANY_CARD_MAX);
 }
 
-/** 오공고 채용공고 검색 링크. 오공고 주소는 헤더의 오공고 링크와 같은 값을 쓴다 */
+/** 오공고 채용공고 검색 링크 */
 export function toOgonggoJobLink(company: string): AiChatJobLink {
   return {
     company,

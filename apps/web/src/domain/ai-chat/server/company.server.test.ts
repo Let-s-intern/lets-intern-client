@@ -68,6 +68,17 @@ describe('matchCompany', () => {
     expect(matchCompany('하이퍼커넥트 멘토', catalog)).toBe('하이퍼커넥트');
   });
 
+  it('"반도체 대기업" 같은 멘토 회사명은 기업명으로 보지 않는다', () => {
+    const generic = [
+      mentoring(3, '반도체 대기업'),
+      mentoring(4, '광고대행사'),
+      mentoring(5, '렛츠커리어'),
+    ];
+    expect(matchCompany('반도체 대기업', generic)).toBeNull();
+    expect(matchCompany('광고대행사', generic)).toBeNull();
+    expect(matchCompany('렛츠커리어', generic)).toBeNull();
+  });
+
   it.each([
     '이력서',
     'PM 포트폴리오',
