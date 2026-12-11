@@ -53,6 +53,18 @@ describe('pickKakaoRoom', () => {
     expect(roomId('안녕')).toBe('judy-qna');
   });
 
+  it('채용공고를 찾는 질문은 쥬디방 대신 대기업 공채 채용공고 방', () => {
+    const pick = (query: string) =>
+      pickKakaoRoom({
+        query,
+        categorySlug: null,
+        isCompany: false,
+        isJobSearch: true,
+      }).id;
+    expect(pick('공고 어디서 봐요')).toBe('ogonggo-large-corp');
+    expect(pick('영업 공고')).toBe('ogonggo-sales');
+  });
+
   it('응답에 쓰는 값만 돌려준다', () => {
     expect(
       pickKakaoRoom({ query: '안녕', categorySlug: null, isCompany: false }),

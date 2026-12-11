@@ -91,6 +91,13 @@ export interface AiChatJobLink {
   jobs: AiChatOgonggoJob[];
 }
 
+/** 채용공고를 찾는 질문이면 오늘의 공고 첫 화면을 함께 추천한다 */
+export interface AiChatOgonggoSite {
+  href: string;
+  /** 지금 모집 중인 공고 수. 오공고를 부르지 못하면 null */
+  openCount: number | null;
+}
+
 export interface AiChatResponse {
   /** ai: DeepSeek 답변, keyword: 키 미설정·실패 시 키워드 매칭 결과 */
   mode: 'ai' | 'keyword';
@@ -100,6 +107,8 @@ export interface AiChatResponse {
   room: AiChatRoom | null;
   /** 기업명 검색이 아니면 null */
   jobLink: AiChatJobLink | null;
+  /** 채용공고를 찾는 질문이 아니거나, 그 회사 공고 카드(jobLink)를 이미 띄우면 null */
+  ogonggoSite: AiChatOgonggoSite | null;
 }
 
 export interface AiChatMessage {
@@ -201,7 +210,7 @@ export interface AiChatClickLog {
   pagePath: string | null;
   /** 패널 종류. 답변 아래 톡방은 room, 오공고 채용공고 링크는 job_link */
   panelType: AiChatPanel['type'] | 'room' | 'job_link';
-  /** 톡방은 room:{id}, 오공고 링크는 ogonggo:{기업명} */
+  /** 톡방은 room:{id}, 오공고 링크는 ogonggo:{기업명}, 오공고 첫 화면은 ogonggo:site */
   itemKey: string;
   itemKind: AiChatItemKind | 'KAKAO_ROOM' | 'OGONGGO';
   itemTitle: string;

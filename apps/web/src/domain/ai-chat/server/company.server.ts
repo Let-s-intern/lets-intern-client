@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { AiChatJobLink } from '../types/aiChat';
+import { AiChatJobLink, AiChatOgonggoSite } from '../types/aiChat';
 import { CatalogItem } from './catalog.server';
 import { fetchCategoryLanding, pickLandingCards } from './categoryRoute.server';
 
@@ -252,5 +252,43 @@ export async function findOgonggoJobs(
   } catch (error) {
     console.error('[ai-chat] 오공고 공고 조회 실패', error);
     return null;
+  }
+}
+
+/** "공고", "채용공고", "인턴 공고 어디서 봐", "채용 정보 사이트" 처럼 채용공고를 찾는 질문 */
+const JOB_SEARCH_PATTERN = /공고|채용\s*(정보|사이트|소식)|구인/;
+
+export function isJobSearch(query: string) {
+  return JOB_SEARCH_PATTERN.test(query);
+}
+
+/** 오늘의 공고 첫 화면 추천. 모집 중 공고 수만 오공고에서 받아 오고, 못 받아도 링크는 보낸다 */
+export async function findOgonggoSite(): Promise<AiChatOgonggoSite> {
+  const href = `${new URL('/', OGONGGO_WEB_ORIGIN)}?${new URLSearchParams({
+    utm_source: 'letscareer',
+    utm_medium: 'referral',
+    utm_campaign: 'ai_search',
+  })}`;
+  try {
+    const params = new URLSearchParams({
+      recruitmentStatus: 'RECRUITING',
+      size: '1',
+    });
+    const res = await fetch(
+      `${new URL('/api/v1/jobs', OGONGGO_WEB_ORIGIN)}?${params}`,
+      {
+        next: { revalidate: OGONGGO_REVALIDATE_SECONDS },
+        signal: AbortSignal.timeout(OGONGGO_TIMEOUT_MS),
+      },
+    );
+    if (!res.ok) return { href, openCount: null };
+    const total = (await res.json())?.data?.pageInfo?.totalElements;
+    return {
+      href,
+      openCount: typeof total === 'number' && total > 0 ? total : null,
+    };
+  } catch (error) {
+    console.error('[ai-chat] 오공고 공고 수 조회 실패', error);
+    return { href, openCount: null };
   }
 }

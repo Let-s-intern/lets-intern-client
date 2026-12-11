@@ -81,6 +81,7 @@ const AiChat = ({
     trackClick,
     trackRoomClick,
     trackJobLinkClick,
+    trackOgonggoSiteClick,
   } = useAiChat(placement);
   const isChatting = turns.length > 0;
 
@@ -197,6 +198,7 @@ const AiChat = ({
             onItemClick={trackClick}
             onRoomClick={trackRoomClick}
             onJobLinkClick={trackJobLinkClick}
+            onOgonggoSiteClick={trackOgonggoSiteClick}
           />
         </div>
       )}
@@ -218,6 +220,7 @@ const AiChat = ({
               onItemClick={trackClick}
               onRoomClick={trackRoomClick}
               onJobLinkClick={trackJobLinkClick}
+              onOgonggoSiteClick={trackOgonggoSiteClick}
             />
           </div>
           {/* 모바일은 대화창 안 답변 아래에 같은 패널을 보여주므로 오른쪽 패널은 데스크톱만 */}

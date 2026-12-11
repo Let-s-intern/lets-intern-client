@@ -25,16 +25,19 @@ function toAiChatRoom({ id, name, subtitle, link }: KakaoRoom): AiChatRoom {
 
 /**
  * 답변 아래에 띄울 톡방 하나를 고른다.
- * 기업명 검색이면 대기업 공채방 → 분류 slug 가 맞는 방 → 검색어가 든 방 → 쥬디방 순이다
+ * 기업명 검색이면 대기업 공채방 → 분류 slug 가 맞는 방 → 검색어가 든 방 → 쥬디방 순이다.
+ * 채용공고를 찾는 질문은 마지막을 쥬디방 대신 대기업 공채 채용공고 방으로 한다
  */
 export function pickKakaoRoom({
   query,
   categorySlug,
   isCompany,
+  isJobSearch = false,
 }: {
   query: string;
   categorySlug: string | null;
   isCompany: boolean;
+  isJobSearch?: boolean;
 }): AiChatRoom {
   if (isCompany) return toAiChatRoom(getKakaoRoom(LARGE_CORP_ROOM_ID));
 
@@ -49,5 +52,7 @@ export function pickKakaoRoom({
   );
   if (byKeyword) return toAiChatRoom(byKeyword);
 
-  return toAiChatRoom(getKakaoRoom(JUDY_ROOM_ID));
+  return toAiChatRoom(
+    getKakaoRoom(isJobSearch ? LARGE_CORP_ROOM_ID : JUDY_ROOM_ID),
+  );
 }

@@ -7,8 +7,14 @@ import type { CategoryLanding } from './categoryRoute.server';
 
 jest.mock('server-only', () => ({}));
 
-const { findCompanyCards, matchCompany, findOgonggoJobs, toDeadlineLabel } =
-  require('./company.server') as typeof import('./company.server');
+const {
+  findCompanyCards,
+  matchCompany,
+  findOgonggoJobs,
+  findOgonggoSite,
+  isJobSearch,
+  toDeadlineLabel,
+} = require('./company.server') as typeof import('./company.server');
 
 function item(
   key: string,
@@ -309,5 +315,54 @@ describe('toDeadlineLabel', () => {
     ],
   ])('%j → %s', (row, label) => {
     expect(toDeadlineLabel(row, NOW)).toBe(label);
+  });
+});
+
+describe('isJobSearch', () => {
+  it('채용공고를 찾는 질문을 알아본다', () => {
+    expect(isJobSearch('공고')).toBe(true);
+    expect(isJobSearch('채용공고 어디서 봐요?')).toBe(true);
+    expect(isJobSearch('마케팅 인턴 공고 추천')).toBe(true);
+    expect(isJobSearch('채용 정보 사이트 알려줘')).toBe(true);
+  });
+
+  it('채용공고가 아닌 질문은 아니다', () => {
+    expect(isJobSearch('넥슨 채용')).toBe(false);
+    expect(isJobSearch('자소서 첨삭 받고 싶어요')).toBe(false);
+  });
+});
+
+describe('findOgonggoSite', () => {
+  const originalFetch = global.fetch;
+  const HREF =
+    'https://ogonggo.co.kr/?utm_source=letscareer&utm_medium=referral&utm_campaign=ai_search';
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('오공고 첫 화면 주소와 모집 중 공고 수를 돌려준다', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        data: { items: [], pageInfo: { totalElements: 4580 } },
+      }),
+    })) as unknown as typeof fetch;
+
+    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: 4580 });
+  });
+
+  it('오공고를 부르지 못해도 링크는 보낸다', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      json: async () => ({}),
+    })) as unknown as typeof fetch;
+    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: null });
+
+    global.fetch = jest.fn(async () => {
+      throw new Error('timeout');
+    }) as unknown as typeof fetch;
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: null });
   });
 });

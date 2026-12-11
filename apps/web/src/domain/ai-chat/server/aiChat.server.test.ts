@@ -373,6 +373,40 @@ describe('answerAiChat 기업명 검색', () => {
     const result = await answerAiChat('취업이 너무 어려워요', [], newTrace());
 
     expect(result.jobLink).toBeNull();
+    expect(result.ogonggoSite).toBeNull();
     expect(result.room?.id).toBe('judy-qna');
+  });
+
+  it('채용공고를 찾으면 오늘의 공고와 대기업 공채 채용공고 방을 붙이고, AI 에게 되묻지 말라고 알린다', async () => {
+    const fetchMock = mockLandingAndDeepSeek(
+      '채용공고는 오늘의 공고에서 볼 수 있어요.',
+    );
+
+    const result = await answerAiChat(
+      '채용공고는 어디서 볼 수 있어요?',
+      [],
+      newTrace(),
+    );
+
+    expect(result.ogonggoSite).toEqual({
+      href: 'https://ogonggo.co.kr/?utm_source=letscareer&utm_medium=referral&utm_campaign=ai_search',
+      openCount: null,
+    });
+    expect(result.jobLink).toBeNull();
+    expect(result.room?.id).toBe('ogonggo-large-corp');
+    const deepSeekCall = fetchMock.mock.calls.find(
+      ([url]) =>
+        !url.includes('/program-category/') && !url.includes('/api/v1/jobs'),
+    ) as unknown as [string, { body: string }];
+    expect(deepSeekCall[1].body).toContain('채용공고를 찾으면 되묻지 않는다');
+  });
+
+  it('그 회사 공고 카드를 띄우면 오늘의 공고는 붙이지 않는다', async () => {
+    mockLandingAndDeepSeek('넥슨 공고예요.');
+
+    const result = await answerAiChat('넥슨 공고', [], newTrace());
+
+    expect(result.jobLink?.company).toBe('넥슨');
+    expect(result.ogonggoSite).toBeNull();
   });
 });

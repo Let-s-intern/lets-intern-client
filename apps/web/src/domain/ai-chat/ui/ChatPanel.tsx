@@ -5,6 +5,7 @@ import { AI_CHAT_QUERY_MAX_LENGTH } from '../constants/aiChat';
 import {
   AiChatItem,
   AiChatJobLink,
+  AiChatOgonggoSite,
   AiChatResponse,
   AiChatRoom,
   AiChatTurn,
@@ -16,6 +17,9 @@ import PanelView from './PanelView';
 /** 키워드 대체 응답은 AI 답변이 없어서 고정 문구로 채운다 */
 function getAnswerText(result: AiChatResponse) {
   if (result.answer) return result.answer;
+  if (result.ogonggoSite) {
+    return '채용공고는 렛츠커리어의 채용공고 서비스 **오늘의 공고**에서 매일 모아 볼 수 있어요. 아래에서 바로 확인해 보세요.';
+  }
   return result.panel
     ? '관련된 프로그램을 찾아봤어요. 오른쪽 목록을 확인해 보세요.'
     : '딱 맞는 답을 찾지 못했어요. 지금 고민을 조금 더 자세히 말해 주세요.';
@@ -53,6 +57,7 @@ const ChatPanel = ({
   onItemClick,
   onRoomClick,
   onJobLinkClick,
+  onOgonggoSiteClick,
 }: {
   turns: AiChatTurn[];
   isPending: boolean;
@@ -65,6 +70,7 @@ const ChatPanel = ({
     href: string,
     position: number,
   ) => void;
+  onOgonggoSiteClick: (turn: AiChatTurn, site: AiChatOgonggoSite) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -130,10 +136,12 @@ const ChatPanel = ({
               <AnswerLinks
                 room={getVisibleRoom(turns, index)}
                 jobLink={turn.result.jobLink ?? null}
+                ogonggoSite={turn.result.ogonggoSite ?? null}
                 onRoomClick={(room) => onRoomClick(turn, room)}
                 onJobLinkClick={(jobLink, href, position) =>
                   onJobLinkClick(turn, jobLink, href, position)
                 }
+                onOgonggoSiteClick={(site) => onOgonggoSiteClick(turn, site)}
               />
             )}
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}

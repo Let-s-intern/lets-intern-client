@@ -20,17 +20,17 @@ const KakaoRoomCard = ({
     data-url={room.link}
     data-text={room.name}
   >
-    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] bg-[#FEE500]">
+    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xs bg-[#FEE500] md:h-16 md:w-16 md:rounded-[14px]">
       <img
         src="/icons/kakao-talk-bubble.svg"
         alt=""
         aria-hidden
-        className="w-9"
+        className="w-7 md:w-9"
       />
     </span>
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-xxsmall12 font-medium text-neutral-45">
-        카카오톡 오픈채팅 · 무료 참여
+      <span className="truncate text-xxsmall12 font-medium text-neutral-45">
+        카카오톡 오픈채팅 · 무료
       </span>
       <span className="truncate text-xsmall14 font-semibold text-neutral-0">
         {room.name}

@@ -6,6 +6,7 @@ import {
   AiChatClickLog,
   AiChatItem,
   AiChatJobLink,
+  AiChatOgonggoSite,
   AiChatLogMeta,
   AiChatMessage,
   AiChatPlacement,
@@ -216,6 +217,16 @@ export default function useAiChat(placement: AiChatPlacement) {
         itemTitle: `오공고 ${jobLink.company} 채용공고`,
         href,
         position,
+      }),
+    /** 오늘의 공고 첫 화면 추천을 누르면 같은 클릭 로그에 ogonggo:site 로 남긴다 */
+    trackOgonggoSiteClick: (turn: AiChatTurn, site: AiChatOgonggoSite) =>
+      postClick(turn, {
+        panelType: 'job_link',
+        itemKey: 'ogonggo:site',
+        itemKind: 'OGONGGO',
+        itemTitle: '오늘의 공고',
+        href: site.href,
+        position: 0,
       }),
   };
 }
