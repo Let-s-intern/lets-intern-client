@@ -13,7 +13,7 @@ type SiteClickHandler = (
   position: number,
 ) => void;
 
-const JobRow = ({
+const JobCard = ({
   job,
   onClick,
 }: {
@@ -25,33 +25,31 @@ const JobRow = ({
     target="_blank"
     rel="noopener noreferrer"
     onClick={onClick}
-    className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-[#F5F8FF]"
+    className="flex w-[128px] shrink-0 snap-start flex-col rounded-sm border border-transparent bg-[#F5F7FF] p-2.5 transition-colors hover:border-[#4A76FF] md:w-auto md:min-w-0 md:flex-1"
   >
     {job.logoUrl ? (
       <img
         src={job.logoUrl}
         alt=""
         aria-hidden
-        className="h-9 w-9 shrink-0 rounded-xs border border-neutral-90 bg-white object-contain p-1"
+        className="h-8 w-8 rounded-xs border border-neutral-90 bg-white object-contain p-0.5"
       />
     ) : (
       <span
         aria-hidden
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xs bg-[#EEF3FF] text-xsmall14 font-semibold text-[#4A76FF]"
+        className="flex h-8 w-8 items-center justify-center rounded-xs bg-white text-xsmall14 font-semibold text-[#4A76FF]"
       >
         {job.companyName.slice(0, 1)}
       </span>
     )}
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-xxsmall12 text-neutral-45">
-        {job.companyName}
-      </span>
-      <span className="truncate text-xsmall14 font-medium text-neutral-10">
-        {job.title}
-      </span>
+    <span className="mt-2 truncate text-xxsmall12 text-neutral-45">
+      {job.companyName}
+    </span>
+    <span className="mt-0.5 line-clamp-2 min-h-[2.5rem] text-xsmall14 font-medium leading-5 text-neutral-10">
+      {job.title}
     </span>
     <span
-      className={`shrink-0 rounded-xxs px-1.5 py-0.5 text-xxsmall12 font-semibold ${
+      className={`mt-2 self-start rounded-xxs px-1.5 py-0.5 text-xxsmall12 font-semibold ${
         job.deadlineLabel === '상시'
           ? 'bg-neutral-95 text-neutral-40'
           : 'bg-[#EEF3FF] text-[#4A76FF]'
@@ -63,9 +61,9 @@ const JobRow = ({
 );
 
 /**
- * 채용공고를 찾는 질문의 답변 아래, 오늘의 공고 추천 카드.
- * 파란 머리에 모집 중 공고 수, 가운데 첫 화면 앞쪽 공고, 아래 전체 보기 버튼을 둔다.
- * 머리와 버튼은 position 0, 공고 줄은 1부터 클릭 로그에 남긴다
+ * 채용공고를 찾는 질문의 답변 아래, 오늘의 공고 추천.
+ * 흰 카드 안에 오공고 머리(모집 중 공고 수, 더 보기)와 첫 화면 앞쪽 공고 카드를 나란히 둔다.
+ * 모바일은 공고 카드를 가로로 넘긴다. 머리는 position 0, 공고 카드는 1부터 클릭 로그에 남긴다
  */
 const OgonggoSiteCard = ({
   site,
@@ -74,50 +72,40 @@ const OgonggoSiteCard = ({
   site: AiChatOgonggoSite;
   onClick: SiteClickHandler;
 }) => (
-  <div className="ai_chat_ogonggo_site w-full max-w-[400px] overflow-hidden rounded-md border border-neutral-85 bg-white">
+  <div className="ai_chat_ogonggo_site w-full max-w-[400px] rounded-md border border-neutral-85 bg-white p-3">
     <a
       href={site.href}
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => onClick(site, site.href, 0)}
-      className="block px-4 pb-4 pt-3.5 text-white transition-[filter] hover:brightness-105"
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${OGONGGO_BLUE} 0%, #7C9CFF 100%)`,
-      }}
+      className="group flex items-center gap-2.5"
     >
-      <span className="flex items-center gap-2.5">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xs bg-white">
-          <OgonggoLogo
-            className="h-[15px] w-8"
-            style={{ color: OGONGGO_BLUE }}
-          />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xsmall14 font-semibold">오늘의 공고</span>
-          <span className="truncate text-xxsmall12 text-white/80">
-            렛츠커리어가 만든 채용공고 모음
-          </span>
-        </span>
-        <ChevronRight
-          size={18}
-          className="shrink-0 text-white/80"
-          aria-hidden
-        />
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#EEF3FF]">
+        <OgonggoLogo className="h-[13px] w-7" style={{ color: OGONGGO_BLUE }} />
       </span>
-      <span className="mt-3 block text-small18 font-bold">
-        {site.openCount
-          ? `공고 ${site.openCount.toLocaleString('ko-KR')}건 모집 중`
-          : '인턴·신입 공고를 매일 모아요'}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-xsmall14 font-semibold text-neutral-0">
+          오늘의 공고
+        </span>
+        <span className="truncate text-xxsmall12 text-neutral-40">
+          {site.openCount
+            ? `공고 ${site.openCount.toLocaleString('ko-KR')}건 모집 중`
+            : '인턴·신입 공고를 매일 모아 봐요'}
+        </span>
       </span>
-      <span className="mt-0.5 block text-xxsmall12 text-white/80">
-        매일 새로 올라오는 인턴·신입 공고를 한곳에서 확인해 보세요
+      <span
+        className="flex shrink-0 items-center text-xxsmall12 font-semibold group-hover:underline"
+        style={{ color: OGONGGO_BLUE }}
+      >
+        더 보기
+        <ChevronRight size={14} aria-hidden />
       </span>
     </a>
     {site.jobs.length > 0 && (
-      <ul className="py-1.5">
+      <ul className="-mx-3 mt-3 flex snap-x gap-2 overflow-x-auto px-3 md:mx-0 md:overflow-visible md:px-0">
         {site.jobs.map((job, index) => (
-          <li key={job.href}>
-            <JobRow
+          <li key={job.href} className="flex md:min-w-0 md:flex-1">
+            <JobCard
               job={job}
               onClick={() => onClick(site, job.href, index + 1)}
             />
@@ -125,17 +113,6 @@ const OgonggoSiteCard = ({
         ))}
       </ul>
     )}
-    <a
-      href={site.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => onClick(site, site.href, 0)}
-      className="flex items-center justify-center gap-0.5 border-t border-neutral-90 py-3 text-xsmall14 font-semibold transition-colors hover:bg-[#F5F8FF]"
-      style={{ color: OGONGGO_BLUE }}
-    >
-      오늘의 공고에서 더 보기
-      <ChevronRight size={16} aria-hidden />
-    </a>
   </div>
 );
 

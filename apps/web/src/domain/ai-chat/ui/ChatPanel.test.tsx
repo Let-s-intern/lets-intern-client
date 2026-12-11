@@ -185,11 +185,12 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
     const { onOgonggoSiteClick } = renderPanel(turns);
 
     expect(screen.getByText(/에서 매일 모아 볼 수 있어요/)).toBeInTheDocument();
-    const head = screen.getByRole('link', { name: /공고 4,580건 모집 중/ });
+    const head = screen.getByRole('link', {
+      name: /공고 4,580건 모집 중.*더 보기/,
+    });
     expect(head).toHaveAttribute('href', site.href);
     const job = screen.getByRole('link', { name: /당근.*Software Engineer/ });
     expect(job).toHaveTextContent('D-16');
-    const more = screen.getByRole('link', { name: /오늘의 공고에서 더 보기/ });
 
     fireEvent.click(job);
     expect(onOgonggoSiteClick).toHaveBeenCalledWith(
@@ -198,7 +199,7 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
       'https://ogonggo.co.kr/jobs/24379',
       1,
     );
-    fireEvent.click(more);
+    fireEvent.click(head);
     expect(onOgonggoSiteClick).toHaveBeenCalledWith(
       turns[0],
       site,
