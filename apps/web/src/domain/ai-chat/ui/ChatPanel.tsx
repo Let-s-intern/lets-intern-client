@@ -70,7 +70,12 @@ const ChatPanel = ({
     href: string,
     position: number,
   ) => void;
-  onOgonggoSiteClick: (turn: AiChatTurn, site: AiChatOgonggoSite) => void;
+  onOgonggoSiteClick: (
+    turn: AiChatTurn,
+    site: AiChatOgonggoSite,
+    href: string,
+    position: number,
+  ) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -141,7 +146,9 @@ const ChatPanel = ({
                 onJobLinkClick={(jobLink, href, position) =>
                   onJobLinkClick(turn, jobLink, href, position)
                 }
-                onOgonggoSiteClick={(site) => onOgonggoSiteClick(turn, site)}
+                onOgonggoSiteClick={(site, href, position) =>
+                  onOgonggoSiteClick(turn, site, href, position)
+                }
               />
             )}
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}
