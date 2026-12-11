@@ -341,15 +341,58 @@ describe('findOgonggoSite', () => {
     global.fetch = originalFetch;
   });
 
-  it('오공고 첫 화면 주소와 모집 중 공고 수를 돌려준다', async () => {
+  it('모집 중 공고 수와, 회사가 겹치지 않게 첫 화면 앞쪽 공고 3건을 돌려준다', async () => {
+    const row = (id: number, companyName: string, logoUrl: string | null) => ({
+      id,
+      companyName,
+      title: `공고 ${id}`,
+      logoUrl,
+      recruitmentType: 'PERIOD',
+      recruitmentEndAt: '2026-12-14T23:59:59',
+    });
     global.fetch = jest.fn(async () => ({
       ok: true,
       json: async () => ({
-        data: { items: [], pageInfo: { totalElements: 4580 } },
+        data: {
+          items: [
+            row(1, '라포랩스', 'https://logo/1.png'),
+            row(2, '라포랩스', 'https://logo/1.png'),
+            row(3, '당근', null),
+            row(4, 'SK쉴더스', 'https://logo/4.png'),
+            row(5, '토스', null),
+          ],
+          pageInfo: { totalElements: 4580 },
+        },
       }),
     })) as unknown as typeof fetch;
 
-    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: 4580 });
+    const site = await findOgonggoSite(new Date('2026-12-11T03:00:00Z'));
+
+    expect(site.href).toBe(HREF);
+    expect(site.openCount).toBe(4580);
+    expect(site.jobs).toEqual([
+      {
+        title: '공고 1',
+        companyName: '라포랩스',
+        href: 'https://ogonggo.co.kr/jobs/1',
+        deadlineLabel: 'D-3',
+        logoUrl: 'https://logo/1.png',
+      },
+      {
+        title: '공고 3',
+        companyName: '당근',
+        href: 'https://ogonggo.co.kr/jobs/3',
+        deadlineLabel: 'D-3',
+        logoUrl: null,
+      },
+      {
+        title: '공고 4',
+        companyName: 'SK쉴더스',
+        href: 'https://ogonggo.co.kr/jobs/4',
+        deadlineLabel: 'D-3',
+        logoUrl: 'https://logo/4.png',
+      },
+    ]);
   });
 
   it('오공고를 부르지 못해도 링크는 보낸다', async () => {
@@ -357,12 +400,20 @@ describe('findOgonggoSite', () => {
       ok: false,
       json: async () => ({}),
     })) as unknown as typeof fetch;
-    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: null });
+    expect(await findOgonggoSite()).toEqual({
+      href: HREF,
+      openCount: null,
+      jobs: [],
+    });
 
     global.fetch = jest.fn(async () => {
       throw new Error('timeout');
     }) as unknown as typeof fetch;
     jest.spyOn(console, 'error').mockImplementation(() => {});
-    expect(await findOgonggoSite()).toEqual({ href: HREF, openCount: null });
+    expect(await findOgonggoSite()).toEqual({
+      href: HREF,
+      openCount: null,
+      jobs: [],
+    });
   });
 });

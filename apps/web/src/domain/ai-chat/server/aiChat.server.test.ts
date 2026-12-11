@@ -388,10 +388,13 @@ describe('answerAiChat 기업명 검색', () => {
       newTrace(),
     );
 
-    expect(result.ogonggoSite).toEqual({
+    expect(result.ogonggoSite).toMatchObject({
       href: 'https://ogonggo.co.kr/?utm_source=letscareer&utm_medium=referral&utm_campaign=ai_search',
       openCount: null,
     });
+    expect(result.ogonggoSite?.jobs.map((j) => j.companyName)).toEqual([
+      '넥슨코리아',
+    ]);
     expect(result.jobLink).toBeNull();
     expect(result.room?.id).toBe('ogonggo-large-corp');
     const deepSeekCall = fetchMock.mock.calls.find(

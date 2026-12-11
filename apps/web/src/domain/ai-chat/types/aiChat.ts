@@ -91,11 +91,18 @@ export interface AiChatJobLink {
   jobs: AiChatOgonggoJob[];
 }
 
+/** 오늘의 공고 추천 카드에 미리 보여 주는 공고. 회사 로고를 함께 둔다 */
+export interface AiChatOgonggoSiteJob extends AiChatOgonggoJob {
+  logoUrl: string | null;
+}
+
 /** 채용공고를 찾는 질문이면 오늘의 공고 첫 화면을 함께 추천한다 */
 export interface AiChatOgonggoSite {
   href: string;
   /** 지금 모집 중인 공고 수. 오공고를 부르지 못하면 null */
   openCount: number | null;
+  /** 오공고 첫 화면 순서대로, 회사가 겹치지 않게 앞의 최대 3건. 못 부르면 빈 배열 */
+  jobs: AiChatOgonggoSiteJob[];
 }
 
 export interface AiChatResponse {

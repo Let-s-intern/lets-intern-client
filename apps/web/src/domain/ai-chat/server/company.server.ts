@@ -1,6 +1,10 @@
 import 'server-only';
 
-import { AiChatJobLink, AiChatOgonggoSite } from '../types/aiChat';
+import {
+  AiChatJobLink,
+  AiChatOgonggoSite,
+  AiChatOgonggoSiteJob,
+} from '../types/aiChat';
 import { CatalogItem } from './catalog.server';
 import { fetchCategoryLanding, pickLandingCards } from './categoryRoute.server';
 
@@ -262,17 +266,45 @@ export function isJobSearch(query: string) {
   return JOB_SEARCH_PATTERN.test(query);
 }
 
-/** 오늘의 공고 첫 화면 추천. 모집 중 공고 수만 오공고에서 받아 오고, 못 받아도 링크는 보낸다 */
-export async function findOgonggoSite(): Promise<AiChatOgonggoSite> {
+/** 오늘의 공고 첫 화면 추천에서 미리 볼 공고. 첫 화면 순서대로, 같은 회사는 한 번만 */
+function pickSitePreview(
+  rows: OgonggoJobRow[],
+  now: Date,
+): AiChatOgonggoSiteJob[] {
+  const seen = new Set<string>();
+  const picked: AiChatOgonggoSiteJob[] = [];
+  for (const row of rows) {
+    if (!row.companyName || !row.title || seen.has(row.companyName)) continue;
+    seen.add(row.companyName);
+    picked.push({
+      title: row.title,
+      companyName: row.companyName,
+      href: new URL(`/jobs/${row.id}`, OGONGGO_WEB_ORIGIN).toString(),
+      deadlineLabel: toDeadlineLabel(row, now),
+      logoUrl: row.logoUrl ?? null,
+    });
+    if (picked.length === OGONGGO_JOB_PREVIEW_COUNT) break;
+  }
+  return picked;
+}
+
+/**
+ * 오늘의 공고 첫 화면 추천. 모집 중 공고 수와 첫 화면 앞쪽 공고 몇 건을 오공고에서 받아 오고,
+ * 못 받아도 링크는 보낸다
+ */
+export async function findOgonggoSite(
+  now = new Date(),
+): Promise<AiChatOgonggoSite> {
   const href = `${new URL('/', OGONGGO_WEB_ORIGIN)}?${new URLSearchParams({
     utm_source: 'letscareer',
     utm_medium: 'referral',
     utm_campaign: 'ai_search',
   })}`;
+  const empty: AiChatOgonggoSite = { href, openCount: null, jobs: [] };
   try {
     const params = new URLSearchParams({
       recruitmentStatus: 'RECRUITING',
-      size: '1',
+      size: '20',
     });
     const res = await fetch(
       `${new URL('/api/v1/jobs', OGONGGO_WEB_ORIGIN)}?${params}`,
@@ -281,14 +313,16 @@ export async function findOgonggoSite(): Promise<AiChatOgonggoSite> {
         signal: AbortSignal.timeout(OGONGGO_TIMEOUT_MS),
       },
     );
-    if (!res.ok) return { href, openCount: null };
-    const total = (await res.json())?.data?.pageInfo?.totalElements;
+    if (!res.ok) return empty;
+    const data = (await res.json())?.data;
+    const total = data?.pageInfo?.totalElements;
     return {
       href,
       openCount: typeof total === 'number' && total > 0 ? total : null,
+      jobs: pickSitePreview(data?.items ?? [], now),
     };
   } catch (error) {
     console.error('[ai-chat] 오공고 공고 수 조회 실패', error);
-    return { href, openCount: null };
+    return empty;
   }
 }

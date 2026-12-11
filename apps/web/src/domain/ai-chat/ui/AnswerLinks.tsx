@@ -21,7 +21,11 @@ const AnswerLinks = ({
     href: string,
     position: number,
   ) => void;
-  onOgonggoSiteClick: (site: AiChatOgonggoSite) => void;
+  onOgonggoSiteClick: (
+    site: AiChatOgonggoSite,
+    href: string,
+    position: number,
+  ) => void;
 }) => {
   if (!room && !jobLink && !ogonggoSite) return null;
 

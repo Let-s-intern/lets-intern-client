@@ -161,10 +161,19 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('채용공고 질문이면 오늘의 공고 카드를 띄우고 누르면 그 질문으로 로그를 남긴다', () => {
+  it('채용공고 질문이면 오늘의 공고 카드를 띄우고, 누른 곳의 주소와 순서로 로그를 남긴다', () => {
     const site = {
       href: 'https://ogonggo.co.kr/?utm_source=letscareer',
       openCount: 4580,
+      jobs: [
+        {
+          title: 'Software Engineer, Frontend',
+          companyName: '당근',
+          href: 'https://ogonggo.co.kr/jobs/24379',
+          deadlineLabel: 'D-16',
+          logoUrl: null,
+        },
+      ],
     };
     const base = turn(1, null);
     const turns = [
@@ -176,11 +185,26 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
     const { onOgonggoSiteClick } = renderPanel(turns);
 
     expect(screen.getByText(/에서 매일 모아 볼 수 있어요/)).toBeInTheDocument();
-    const link = screen.getByRole('link', { name: /오늘의 공고/ });
-    expect(link).toHaveAttribute('href', site.href);
-    expect(link).toHaveTextContent('공고 4,580건 모집 중');
-    fireEvent.click(link);
-    expect(onOgonggoSiteClick).toHaveBeenCalledWith(turns[0], site);
+    const head = screen.getByRole('link', { name: /공고 4,580건 모집 중/ });
+    expect(head).toHaveAttribute('href', site.href);
+    const job = screen.getByRole('link', { name: /당근.*Software Engineer/ });
+    expect(job).toHaveTextContent('D-16');
+    const more = screen.getByRole('link', { name: /오늘의 공고에서 더 보기/ });
+
+    fireEvent.click(job);
+    expect(onOgonggoSiteClick).toHaveBeenCalledWith(
+      turns[0],
+      site,
+      'https://ogonggo.co.kr/jobs/24379',
+      1,
+    );
+    fireEvent.click(more);
+    expect(onOgonggoSiteClick).toHaveBeenCalledWith(
+      turns[0],
+      site,
+      site.href,
+      0,
+    );
   });
 
   it('추천 패널이 있으면 톡방은 답변 아래가 아니라 추천 목록 맨 아래에 들어간다', () => {
