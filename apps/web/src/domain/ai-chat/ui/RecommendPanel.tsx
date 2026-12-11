@@ -2,16 +2,26 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 import { AI_CHAT_KIND_LABEL } from '../constants/aiChat';
-import { AiChatItem, AiChatItemClickHandler } from '../types/aiChat';
+import {
+  AiChatItem,
+  AiChatItemClickHandler,
+  AiChatRoom,
+} from '../types/aiChat';
 import ItemThumbnail from './ItemThumbnail';
+import KakaoRoomCard from './KakaoRoomCard';
 import ProgramMeta from './ProgramMeta';
 
 const RecommendPanel = ({
   items,
   onItemClick,
+  room = null,
+  onRoomClick,
 }: {
   items: AiChatItem[];
   onItemClick: AiChatItemClickHandler;
+  /** 추천 목록 맨 아래에 함께 보여 줄 톡방 */
+  room?: AiChatRoom | null;
+  onRoomClick?: (room: AiChatRoom) => void;
 }) => {
   // 프로그램을 먼저, 블로그는 맨 뒤로. 같은 종류 안에서는 관련도 순서를 유지한다
   const sorted = [
@@ -61,6 +71,11 @@ const RecommendPanel = ({
             </Link>
           </li>
         ))}
+        {room && (
+          <li>
+            <KakaoRoomCard room={room} onClick={(r) => onRoomClick?.(r)} />
+          </li>
+        )}
       </ul>
     </div>
   );

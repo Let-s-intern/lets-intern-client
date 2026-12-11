@@ -1,7 +1,7 @@
-import { type KakaoRoom } from '../data/kakao';
+import { type QnaRoom } from '@/data/kakaoRooms';
 
 type Props = {
-  room: KakaoRoom;
+  room: QnaRoom;
 };
 
 export default function QnaChatCard({ room }: Props) {

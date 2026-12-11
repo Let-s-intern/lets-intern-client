@@ -8,6 +8,7 @@ import { useIsMentorQuery } from '@/api/user/user';
 import { CategoryTabs } from '@letscareer/ui';
 import { Profile } from '@/domain/mypage/mypage/profile/Profile';
 import MyPageBanner from '@/domain/mypage/MyPageBanner';
+import KakaoRoomCard from '@/domain/mypage/ui/card/KakaoRoomCard';
 import useAuthStore from '@/store/useAuthStore';
 
 interface MyPageLayoutProps {
@@ -208,6 +209,9 @@ const MyPageLayout = ({ children }: MyPageLayoutProps) => {
 
             {/* 배너 (데스크탑) */}
             <MyPageBanner className="hidden overflow-hidden rounded-xs md:block" />
+
+            {/* 톡방 카드 (데스크탑) */}
+            <KakaoRoomCard />
           </div>
         </aside>
 
@@ -224,6 +228,9 @@ const MyPageLayout = ({ children }: MyPageLayoutProps) => {
 
             {/* 페이지 컨텐츠 */}
             <div className="mx-5 md:mx-0">{children}</div>
+
+            {/* 톡방 카드 (모바일) */}
+            <KakaoRoomCard className="mx-5 mt-10 md:hidden" />
           </div>
         </main>
       </div>

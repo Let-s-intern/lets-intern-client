@@ -3,6 +3,7 @@ import DifferentiatorSection from './section/DifferentiatorSection';
 import FaqSection from './section/FaqSection';
 import FreeVodSection from './section/FreeVodSection';
 import HeroSection from './section/HeroSection';
+import KakaoRoomSection from './section/KakaoRoomSection';
 import PastSeminarShowcaseSection from './section/PastSeminarShowcaseSection';
 import PlusSection from './section/PlusSection';
 import ReviewSection from './section/ReviewSection';
@@ -34,6 +35,7 @@ const SeminarLandingPage = () => {
           <SeminarListSection />
         </Suspense>
       </div>
+      <KakaoRoomSection />
 
       <FreeVodSection />
       <DifferentiatorSection />

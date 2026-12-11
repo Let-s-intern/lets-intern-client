@@ -23,6 +23,7 @@ const mockCatalog: CatalogItem[] = [
     2,
   ),
   catalogItem('P3-0', 'PM 실무 LIVE 클래스', 'PM 기획 LIVE', 'LIVE', 3),
+  catalogItem('B4', '넥슨 합격 자소서 후기', '넥슨 자소서', 'BLOG', 4),
 ];
 
 jest.mock('./catalog.server', () => ({
@@ -159,10 +160,25 @@ function mockLandingAndDeepSeek(content: string) {
     json: async () =>
       url.includes('/program-category/landing/')
         ? { data: LANDING }
-        : {
-            choices: [{ message: { role: 'assistant', content } }],
-            usage: {},
-          },
+        : url.includes('/api/v1/jobs')
+          ? {
+              data: {
+                items: [
+                  {
+                    id: 9,
+                    companyName: '넥슨코리아',
+                    title: '게임 기획 인턴',
+                    logoUrl: null,
+                    recruitmentType: 'ALWAYS',
+                    recruitmentEndAt: null,
+                  },
+                ],
+              },
+            }
+          : {
+              choices: [{ message: { role: 'assistant', content } }],
+              usage: {},
+            },
   }));
   global.fetch = fetchMock as unknown as typeof fetch;
   return fetchMock;
@@ -236,5 +252,161 @@ describe('answerAiChat 분류 라우팅', () => {
     expect(
       fetchMock.mock.calls.some(([url]) => url.includes('/program-category/')),
     ).toBe(false);
+  });
+});
+
+describe('answerAiChat 톡방', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.DEEPSEEK_API_KEY = 'test';
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+    delete process.env.DEEPSEEK_API_KEY;
+  });
+
+  it('분류 라우팅이면 그 분류의 방을 붙인다', async () => {
+    mockLandingAndDeepSeek('기획 직무는 이렇게 준비해요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('기획', [], trace);
+
+    expect(trace.source).toBe('category:pm');
+    expect(result.room?.id).toBe('ogonggo-planning');
+  });
+
+  it('캐시된 첫 질문도 같은 방을 돌려준다', async () => {
+    mockDeepSeekAnswerOnly('SQL 은 이렇게 시작해요.');
+    await answerAiChat('SQL 독학', [], newTrace());
+    const trace = newTrace();
+
+    const result = await answerAiChat('SQL 독학', [], trace);
+
+    expect(trace.source).toBe('cache');
+    expect(result.room?.id).toBe('leo-hardskill');
+  });
+
+  it('키가 없어 키워드 매칭으로 답해도 방을 붙인다', async () => {
+    delete process.env.DEEPSEEK_API_KEY;
+    const trace = newTrace();
+
+    const result = await answerAiChat('영업 신입', [], trace);
+
+    expect(trace.source).toBe('keyword_no_key');
+    expect(result.room?.id).toBe('ogonggo-sales');
+  });
+
+  it('AI 호출이 실패해도 방을 붙인다', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new Error('down');
+    }) as unknown as typeof fetch;
+    const trace = newTrace();
+
+    const result = await answerAiChat('안녕하세요 반가워요', [], trace);
+
+    expect(trace.source).toBe('keyword_fallback');
+    expect(result.room?.id).toBe('judy-qna');
+  });
+});
+
+describe('answerAiChat 기업명 검색', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.DEEPSEEK_API_KEY = 'test';
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+    delete process.env.DEEPSEEK_API_KEY;
+  });
+
+  it('기업명 검색은 서버가 정한 카드로 답하고 오공고 링크와 대기업 공채방을 붙인다', async () => {
+    const fetchMock = mockLandingAndDeepSeek('넥슨 준비는 이렇게 해 보세요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('넥슨 채용', [], trace);
+
+    expect(trace.source).toBe('company:넥슨');
+    expect(result.answer).toBe('넥슨 준비는 이렇게 해 보세요.');
+    expect(
+      result.panel?.type === 'recommend' &&
+        result.panel.items.map((i) => i.key),
+    ).toEqual(['B4', 'P1-0', 'P3-0', 'G2']);
+    expect(result.room?.id).toBe('ogonggo-large-corp');
+    expect(result.jobLink).toEqual({
+      company: '넥슨',
+      count: 1,
+      href: 'https://ogonggo.co.kr/?q=%EB%84%A5%EC%8A%A8',
+      logoUrl: null,
+      jobs: [
+        {
+          title: '게임 기획 인턴',
+          companyName: '넥슨코리아',
+          href: 'https://ogonggo.co.kr/jobs/9',
+          deadlineLabel: '상시',
+        },
+      ],
+    });
+    const deepSeekCall = fetchMock.mock.calls.find(
+      ([url]) =>
+        !url.includes('/program-category/') && !url.includes('/api/v1/jobs'),
+    ) as unknown as [string, { body: string }];
+    expect(JSON.parse(deepSeekCall[1].body).tool_choice).toBe('none');
+  });
+
+  it('분류 라우팅에 걸린 질문은 기업명 단계로 가지 않는다', async () => {
+    mockLandingAndDeepSeek('자소서는 이렇게 써요.');
+    const trace = newTrace();
+
+    const result = await answerAiChat('자소서 양식', [], trace);
+
+    expect(trace.source).toBe('category:personal-statement');
+    expect(result.jobLink).toBeNull();
+  });
+
+  it('기업명이 아니면 오공고 링크가 없다', async () => {
+    mockDeepSeekAnswerOnly('어떤 고민이 있으세요?');
+
+    const result = await answerAiChat('취업이 너무 어려워요', [], newTrace());
+
+    expect(result.jobLink).toBeNull();
+    expect(result.ogonggoSite).toBeNull();
+    expect(result.room?.id).toBe('judy-qna');
+  });
+
+  it('채용공고를 찾으면 오늘의 공고와 대기업 공채 채용공고 방을 붙이고, AI 에게 되묻지 말라고 알린다', async () => {
+    const fetchMock = mockLandingAndDeepSeek(
+      '채용공고는 오늘의 공고에서 볼 수 있어요.',
+    );
+
+    const result = await answerAiChat(
+      '채용공고는 어디서 볼 수 있어요?',
+      [],
+      newTrace(),
+    );
+
+    expect(result.ogonggoSite).toEqual({
+      href: 'https://ogonggo.co.kr/?utm_source=letscareer&utm_medium=referral&utm_campaign=ai_search',
+      openCount: null,
+    });
+    expect(result.jobLink).toBeNull();
+    expect(result.room?.id).toBe('ogonggo-large-corp');
+    const deepSeekCall = fetchMock.mock.calls.find(
+      ([url]) =>
+        !url.includes('/program-category/') && !url.includes('/api/v1/jobs'),
+    ) as unknown as [string, { body: string }];
+    expect(deepSeekCall[1].body).toContain('채용공고를 찾으면 되묻지 않는다');
+  });
+
+  it('그 회사 공고 카드를 띄우면 오늘의 공고는 붙이지 않는다', async () => {
+    mockLandingAndDeepSeek('넥슨 공고예요.');
+
+    const result = await answerAiChat('넥슨 공고', [], newTrace());
+
+    expect(result.jobLink?.company).toBe('넥슨');
+    expect(result.ogonggoSite).toBeNull();
   });
 });

@@ -18,11 +18,22 @@ import {
   toPublicItem,
 } from './catalog.server';
 import { findCategoryCards } from './categoryRoute.server';
+import {
+  findCompanyCards,
+  findOgonggoJobs,
+  findOgonggoSite,
+  isJobSearch,
+  matchCompany,
+} from './company.server';
 import { fetchProgramDetail, toDetailToolResult } from './detail.server';
+import { pickKakaoRoom } from './kakaoRoom.server';
 
 const DEEPSEEK_URL = 'https://api.deepseek.com/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
 const DEEPSEEK_TIMEOUT_MS = 20_000;
+
+/** 답변과 카드. 톡방과 오공고 링크는 answerAiChat 이 마지막에 붙인다 */
+type AiChatAnswer = Omit<AiChatResponse, 'room' | 'jobLink' | 'ogonggoSite'>;
 
 const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상담사다.
 사용자와 대화하며 취업 준비 고민을 듣고 답한다. 이전 대화가 있으면 그 맥락을 이어서 답한다.
@@ -53,6 +64,7 @@ const SYSTEM_PROMPT = `너는 취업 준비 플랫폼 렛츠커리어의 AI 상�
 - 양식·템플릿·자료·자료집을 찾으면 종류가 MAGNET 인 무료 자료를 먼저 띄운다.
 - 찾는 챌린지가 카탈로그에 없으면(모집 마감) "없다"고 하지 않는다. 같은 이름의 출시알림 항목(MAGNET, 설명에 "출시알림 신청")을 띄우고 다음 기수가 열리면 알림을 받을 수 있다고 안내한다.
 - 같은 시리즈의 VOD·자료(제목이 거의 같고 편·부만 다른 것)는 하나만 띄운다.
+- 채용공고를 찾으면 되묻지 않는다. 렛츠커리어의 채용공고 서비스 '오늘의 공고(오공고)'에서 인턴·신입 공고를 매일 모아 볼 수 있다고 안내한다. 오공고 바로가기는 답변 아래에 따로 보이니 주소는 쓰지 않는다. 지원 준비에 도움이 될 프로그램이 있으면 함께 띄운다.
 - 취업 준비와 무관한 요청에는 렛츠커리어에서 도울 수 있는 일을 안내한다.`;
 
 function keysTool(name: string, description: string, max: number) {
@@ -258,7 +270,7 @@ async function askDeepSeek(
   query: string,
   history: AiChatMessage[],
   trace: AiChatTrace,
-): Promise<AiChatResponse> {
+): Promise<AiChatAnswer> {
   const messages: unknown[] = [
     catalogSystemMessage(catalog),
     ...history,
@@ -335,7 +347,7 @@ async function answerWithCards(
   query: string,
   cards: CatalogItem[],
   trace: AiChatTrace,
-): Promise<AiChatResponse> {
+): Promise<AiChatAnswer> {
   const panel: AiChatPanel = {
     type: 'recommend',
     items: cards.map(toPublicItem),
@@ -374,7 +386,7 @@ async function answerWithCards(
 export function keywordAnswer(
   catalog: CatalogItem[],
   query: string,
-): AiChatResponse {
+): AiChatAnswer {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const items = catalog
     .map((item) => {
@@ -425,7 +437,14 @@ export async function answerAiChat(
   trace.catalogSize = catalog.length;
   if (catalog.length === 0) {
     trace.source = 'empty_catalog';
-    return { mode: 'keyword', answer: null, panel: null };
+    return {
+      mode: 'keyword',
+      answer: null,
+      panel: null,
+      room: null,
+      jobLink: null,
+      ogonggoSite: null,
+    };
   }
 
   // 이어지는 대화는 맥락마다 답이 달라 첫 질문만 캐시한다. 캐시는 AI 답변만 담는다
@@ -437,29 +456,76 @@ export async function answerAiChat(
     return cached;
   }
 
+  // 채용공고를 찾는 질문이면 어느 경로로 답하든 오늘의 공고를 함께 추천한다
+  const jobSearch = isJobSearch(query);
+  const site = jobSearch ? findOgonggoSite() : Promise.resolve(null);
+
   // 짧은 첫 질문이 분류 하나와 맞으면 AI 대신 서버가 그 랜딩 상품으로 카드를 정한다
   const category = cacheKey ? await findCategoryCards(catalog, query) : null;
   if (cacheKey && category) {
     trace.source = `category:${category.slug}`;
-    const result = await answerWithCards(catalog, query, category.items, trace);
+    const result: AiChatResponse = {
+      ...(await answerWithCards(catalog, query, category.items, trace)),
+      room: pickKakaoRoom({
+        query,
+        categorySlug: category.slug,
+        isCompany: false,
+        isJobSearch: jobSearch,
+      }),
+      jobLink: null,
+      ogonggoSite: await site,
+    };
+    if (result.mode === 'ai') setCached(cacheKey, result);
+    return result;
+  }
+
+  // 기업명 하나만 물으면 AI 대신 서버가 그 회사 멘토링·프로그램으로 카드를 정한다
+  const company = cacheKey ? matchCompany(query, catalog) : null;
+  const room = pickKakaoRoom({
+    query,
+    categorySlug: null,
+    isCompany: !!company,
+    isJobSearch: jobSearch,
+  });
+  const [jobLink, cards] = company
+    ? await Promise.all([
+        findOgonggoJobs(company),
+        findCompanyCards(catalog, company),
+      ])
+    : [null, []];
+  // 그 회사 공고 카드를 띄우면 오공고 첫 화면은 겹치므로 뺀다
+  const ogonggoSite = jobLink ? null : await site;
+  if (cacheKey && company && cards.length > 0) {
+    trace.source = `company:${company}`;
+    const result: AiChatResponse = {
+      ...(await answerWithCards(catalog, query, cards, trace)),
+      room,
+      jobLink,
+      ogonggoSite,
+    };
     if (result.mode === 'ai') setCached(cacheKey, result);
     return result;
   }
 
   if (!process.env.DEEPSEEK_API_KEY) {
     trace.source = 'keyword_no_key';
-    return keywordAnswer(catalog, query);
+    return { ...keywordAnswer(catalog, query), room, jobLink, ogonggoSite };
   }
 
   trace.model = DEEPSEEK_MODEL;
   try {
-    const result = await askDeepSeek(catalog, query, history, trace);
+    const result: AiChatResponse = {
+      ...(await askDeepSeek(catalog, query, history, trace)),
+      room,
+      jobLink,
+      ogonggoSite,
+    };
     if (cacheKey && result.mode === 'ai') setCached(cacheKey, result);
     return result;
   } catch (error) {
     console.error('[ai-chat] AI 응답 실패, 키워드 매칭으로 대체', error);
     trace.source = 'keyword_fallback';
     trace.error = error instanceof Error ? error.message : String(error);
-    return keywordAnswer(catalog, query);
+    return { ...keywordAnswer(catalog, query), room, jobLink, ogonggoSite };
   }
 }

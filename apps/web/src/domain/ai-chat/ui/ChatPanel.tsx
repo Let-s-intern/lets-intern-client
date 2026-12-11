@@ -2,16 +2,41 @@ import { ArrowUp, Sparkles } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useRef, useState } from 'react';
 
 import { AI_CHAT_QUERY_MAX_LENGTH } from '../constants/aiChat';
-import { AiChatItem, AiChatResponse, AiChatTurn } from '../types/aiChat';
+import {
+  AiChatItem,
+  AiChatJobLink,
+  AiChatOgonggoSite,
+  AiChatResponse,
+  AiChatRoom,
+  AiChatTurn,
+} from '../types/aiChat';
+import AnswerLinks from './AnswerLinks';
 import MarkdownText from './MarkdownText';
 import PanelView from './PanelView';
 
 /** 키워드 대체 응답은 AI 답변이 없어서 고정 문구로 채운다 */
 function getAnswerText(result: AiChatResponse) {
   if (result.answer) return result.answer;
+  if (result.ogonggoSite) {
+    return '채용공고는 렛츠커리어의 채용공고 서비스 **오늘의 공고**에서 매일 모아 볼 수 있어요. 아래에서 바로 확인해 보세요.';
+  }
   return result.panel
     ? '관련된 프로그램을 찾아봤어요. 오른쪽 목록을 확인해 보세요.'
     : '딱 맞는 답을 찾지 못했어요. 지금 고민을 조금 더 자세히 말해 주세요.';
+}
+
+/**
+ * 답변 아래에 띄울 톡방. 추천 패널이 있으면 톡방은 추천 목록 안에 들어가므로 여기서는 띄우지 않는다.
+ * 바로 앞 답변과 같은 톡방이면 다시 띄우지 않는다
+ */
+function getVisibleRoom(turns: AiChatTurn[], index: number) {
+  if (turns[index].result?.panel?.type === 'recommend') return null;
+  const room = turns[index].result?.room ?? null;
+  const previous = turns
+    .slice(0, index)
+    .filter((turn) => turn.status === 'done')
+    .at(-1);
+  return room && previous?.result?.room?.id === room.id ? null : room;
 }
 
 const AssistantBubble = ({ children }: { children: ReactNode }) => (
@@ -30,11 +55,22 @@ const ChatPanel = ({
   isPending,
   onAsk,
   onItemClick,
+  onRoomClick,
+  onJobLinkClick,
+  onOgonggoSiteClick,
 }: {
   turns: AiChatTurn[];
   isPending: boolean;
   onAsk: (query: string) => void;
   onItemClick: (turn: AiChatTurn, item: AiChatItem, position: number) => void;
+  onRoomClick: (turn: AiChatTurn, room: AiChatRoom) => void;
+  onJobLinkClick: (
+    turn: AiChatTurn,
+    jobLink: AiChatJobLink,
+    href: string,
+    position: number,
+  ) => void;
+  onOgonggoSiteClick: (turn: AiChatTurn, site: AiChatOgonggoSite) => void;
 }) => {
   const [input, setInput] = useState('');
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -96,6 +132,18 @@ const ChatPanel = ({
                 <MarkdownText text={getAnswerText(turn.result)} />
               </AssistantBubble>
             )}
+            {turn.status === 'done' && turn.result && (
+              <AnswerLinks
+                room={getVisibleRoom(turns, index)}
+                jobLink={turn.result.jobLink ?? null}
+                ogonggoSite={turn.result.ogonggoSite ?? null}
+                onRoomClick={(room) => onRoomClick(turn, room)}
+                onJobLinkClick={(jobLink, href, position) =>
+                  onJobLinkClick(turn, jobLink, href, position)
+                }
+                onOgonggoSiteClick={(site) => onOgonggoSiteClick(turn, site)}
+              />
+            )}
             {/* 모바일은 오른쪽 패널 대신 답변 바로 아래에 추천·비교·상세를 보여준다 */}
             {turn.status === 'done' && turn.result?.panel && (
               <div className="min-w-0 pl-9 md:hidden">
@@ -104,6 +152,8 @@ const ChatPanel = ({
                   onItemClick={(item, position) =>
                     onItemClick(turn, item, position)
                   }
+                  room={turn.result.room}
+                  onRoomClick={(room) => onRoomClick(turn, room)}
                 />
               </div>
             )}

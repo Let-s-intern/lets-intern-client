@@ -61,11 +61,54 @@ export type AiChatPanel =
   | { type: 'compare'; items: AiChatItem[] }
   | { type: 'detail'; detail: AiChatProgramDetail };
 
+/** 답변 아래에 함께 띄우는 카카오톡 오픈채팅방 하나 */
+export interface AiChatRoom {
+  id: string;
+  name: string;
+  /** 한 줄 소개 */
+  subtitle: string;
+  link: string;
+}
+
+/** 오공고에서 모집 중인 공고 한 건 */
+export interface AiChatOgonggoJob {
+  title: string;
+  companyName: string;
+  href: string;
+  /** "D-3", "오늘 마감", "상시" */
+  deadlineLabel: string;
+}
+
+/** 기업명 검색일 때, 오공고에 그 회사의 모집 중 공고가 있으면 함께 보낸다 */
+export interface AiChatJobLink {
+  company: string;
+  /** 모집 중인 그 회사 공고 수 */
+  count: number;
+  /** 오공고 검색. 카드에 다 못 보여 줄 때만 "전체 보기"로 쓴다 */
+  href: string;
+  logoUrl: string | null;
+  /** 앞의 최대 3건 */
+  jobs: AiChatOgonggoJob[];
+}
+
+/** 채용공고를 찾는 질문이면 오늘의 공고 첫 화면을 함께 추천한다 */
+export interface AiChatOgonggoSite {
+  href: string;
+  /** 지금 모집 중인 공고 수. 오공고를 부르지 못하면 null */
+  openCount: number | null;
+}
+
 export interface AiChatResponse {
   /** ai: DeepSeek 답변, keyword: 키 미설정·실패 시 키워드 매칭 결과 */
   mode: 'ai' | 'keyword';
   answer: string | null;
   panel: AiChatPanel | null;
+  /** 함께 띄우는 톡방. 카탈로그가 비어 답을 못 만들면 null */
+  room: AiChatRoom | null;
+  /** 기업명 검색이 아니면 null */
+  jobLink: AiChatJobLink | null;
+  /** 채용공고를 찾는 질문이 아니거나, 그 회사 공고 카드(jobLink)를 이미 띄우면 null */
+  ogonggoSite: AiChatOgonggoSite | null;
 }
 
 export interface AiChatMessage {
@@ -125,11 +168,13 @@ export interface AiChatTrace {
   /**
    * ai: AI 답변, cache: 캐시된 첫 질문, keyword_*: 키워드 매칭으로 대체,
    * ai_keyword_cards: AI 답변에 카드가 없어 키워드 매칭으로 카드를 채움,
-   * category:{slug}: 짧은 첫 질문을 분류 랜딩으로 보내 서버가 카드를 정함
+   * category:{slug}: 짧은 첫 질문을 분류 랜딩으로 보내 서버가 카드를 정함,
+   * company:{기업명}: 기업명 첫 질문에 서버가 그 회사 멘토링·프로그램으로 카드를 정함
    */
   source:
     | 'ai'
     | `category:${string}`
+    | `company:${string}`
     | 'ai_keyword_cards'
     | 'cache'
     | 'keyword_no_key'
@@ -163,9 +208,11 @@ export interface AiChatClickLog {
   device: 'mobile' | 'desktop' | null;
   placement: string | null;
   pagePath: string | null;
-  panelType: AiChatPanel['type'];
+  /** 패널 종류. 답변 아래 톡방은 room, 오공고 채용공고 링크는 job_link */
+  panelType: AiChatPanel['type'] | 'room' | 'job_link';
+  /** 톡방은 room:{id}, 오공고 링크는 ogonggo:{기업명}, 오공고 첫 화면은 ogonggo:site */
   itemKey: string;
-  itemKind: AiChatItemKind;
+  itemKind: AiChatItemKind | 'KAKAO_ROOM' | 'OGONGGO';
   itemTitle: string;
   href: string;
   /** 화면에 보인 순서, 0부터 */

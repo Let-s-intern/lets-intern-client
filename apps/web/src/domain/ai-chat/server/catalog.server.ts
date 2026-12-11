@@ -27,6 +27,8 @@ const MAGNET_CATALOG_SIZE = 100;
 export type CatalogItem = AiChatItem & {
   searchText: string;
   ref: { kind: AiChatItemKind; id: number };
+  /** 멘토링만: 멘토 대표 경력 회사명. 기업명 검색에 쓴다 */
+  company?: string;
 };
 
 interface ProgramRow {
@@ -443,6 +445,7 @@ export async function getCatalog(): Promise<CatalogItem[]> {
         schedule: null,
         searchText: `${o.title ?? ''} 1:1 1대1 라이브 LIVE 멘토링 멘토 ${o.mentorNickname ?? ''} ${career} ${categories} ${o.mentorIntroduction ?? ''}`,
         ref: { kind: 'LIVE_MENTORING', id: o.mentorId },
+        company: o.representativeCareer?.company?.trim() || undefined,
       };
     },
   );
@@ -504,6 +507,7 @@ export function toCatalogLine(item: CatalogItem) {
 export function toPublicItem({
   searchText: _searchText,
   ref: _ref,
+  company: _company,
   ...item
 }: CatalogItem): AiChatItem {
   return item;
