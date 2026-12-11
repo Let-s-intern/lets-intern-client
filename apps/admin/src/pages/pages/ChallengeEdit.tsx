@@ -18,6 +18,7 @@ import ChallengeCurriculumEditor from '@/domain/admin/program/challenge/Challeng
 import ChallengePointEditor from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeOptionSection from '@/domain/admin/program/challenge/ChallengeOptionSection';
 import ChallengeDescriptionTabs from '@/domain/admin/program/challenge/ChallengeDescriptionTabs';
+import ChallengeGalleryImagesEditor from '@/domain/admin/program/challenge/ChallengeGalleryImagesEditor';
 import ChallengeEditorActionBar from '@/domain/admin/program/challenge/ChallengeEditorActionBar';
 import { useLeaveGuard } from '@/domain/admin/program/challenge/hooks/useLeaveGuard';
 import ChallengeVersionSection, {
@@ -670,6 +671,10 @@ const ChallengeEdit: React.FC = () => {
         challengeContent={content}
         challengeType={input.challengeType}
       >
+        <ChallengeGalleryImagesEditor
+          images={content.galleryImages}
+          setContent={setContent}
+        />
         {isFreeTemplate ? (
           <>
             <Heading2>프로그램 설명 (자유 템플릿 전용)</Heading2>
