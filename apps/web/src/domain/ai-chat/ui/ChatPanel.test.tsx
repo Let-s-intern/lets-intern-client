@@ -97,7 +97,7 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
     const card = screen.getByRole('link', { name: /쥬디 취준 QNA방/ });
     expect(card).toHaveAttribute('href', JUDY.link);
     expect(card).toHaveAttribute('target', '_blank');
-    expect(card).toHaveTextContent('톡방 들어가기');
+    expect(card).toHaveTextContent('참여하기');
 
     fireEvent.click(card);
     expect(onRoomClick).toHaveBeenCalledWith(turns[0], JUDY);
@@ -117,7 +117,7 @@ describe('ChatPanel 답변 아래 톡방·오공고 링크', () => {
   it('방이 없으면 톡방 카드를 그리지 않는다', () => {
     renderPanel([turn(1, null)]);
 
-    expect(screen.queryByText('톡방 들어가기')).not.toBeInTheDocument();
+    expect(screen.queryByText('참여하기')).not.toBeInTheDocument();
   });
 
   it('jobLink 가 있으면 오공고 공고 카드를 보여 주고, 머리와 공고 줄 클릭을 각각 알린다', () => {

@@ -8,6 +8,7 @@ import {
   AiChatRoom,
 } from '../types/aiChat';
 import ItemThumbnail from './ItemThumbnail';
+import KakaoRoomCard from './KakaoRoomCard';
 import ProgramMeta from './ProgramMeta';
 
 const RecommendPanel = ({
@@ -72,39 +73,7 @@ const RecommendPanel = ({
         ))}
         {room && (
           <li>
-            <a
-              href={room.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ai_chat_room flex gap-3 rounded-sm border border-neutral-85 bg-white p-3 transition-colors hover:border-primary"
-              onClick={() => onRoomClick?.(room)}
-              data-url={room.link}
-              data-text={room.name}
-            >
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xs bg-primary-5">
-                <img
-                  src="/icons/kakao-circle.svg"
-                  alt=""
-                  aria-hidden
-                  className="h-8 w-8"
-                />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-xxsmall12 font-semibold text-primary">
-                  카카오톡 오픈채팅
-                </span>
-                <span className="line-clamp-2 text-xsmall14 font-semibold text-neutral-0">
-                  {room.name}
-                </span>
-                <span className="line-clamp-1 text-xxsmall12 text-neutral-40">
-                  {room.subtitle}
-                </span>
-              </div>
-              <span className="flex shrink-0 items-center self-center text-xxsmall12 font-semibold text-primary">
-                톡방 들어가기
-                <ChevronRight size={14} />
-              </span>
-            </a>
+            <KakaoRoomCard room={room} onClick={(r) => onRoomClick?.(r)} />
           </li>
         )}
       </ul>
