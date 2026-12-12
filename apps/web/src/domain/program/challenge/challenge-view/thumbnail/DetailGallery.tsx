@@ -7,7 +7,7 @@ import {
 import { twMerge } from '@/lib/twMerge';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { maskName, pickReviewExcerpt } from './reviewExcerpt';
 
 /** 후기 카드에 쌓을 후기 수 */
@@ -195,6 +195,16 @@ const DetailGallery = ({
   const [index, setIndex] = useState(0);
   const current = Math.min(index, total - 1);
   const go = (next: number) => setIndex((next + total) % total);
+  const stripRef = useRef<HTMLUListElement>(null);
+
+  // 선택한 미리보기를 줄 가운데에 둔다. scrollIntoView 는 페이지까지 움직일 수 있어 줄만 스크롤한다
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = strip?.children[current] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    strip.scrollLeft =
+      thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2;
+  }, [current]);
 
   const slide = (i: number, compact = false) => {
     if (i === 0)
@@ -251,7 +261,10 @@ const DetailGallery = ({
       </div>
 
       {total > 1 && (
-        <ul className="flex gap-2 overflow-x-auto scrollbar-hide">
+        <ul
+          ref={stripRef}
+          className="relative flex gap-2 overflow-x-auto scroll-smooth scrollbar-hide"
+        >
           {Array.from({ length: total }, (_, i) => (
             <li key={i} className="w-[72px] shrink-0 md:w-[88px]">
               <button
