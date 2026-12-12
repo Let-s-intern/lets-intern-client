@@ -153,6 +153,7 @@ export const useGetUserProgramQuery = ({
     classification?: ProgramClassification[];
     startDate?: string;
     endDate?: string;
+    isFree?: boolean;
   };
 }) => {
   return useQuery({
@@ -165,6 +166,7 @@ export const useGetUserProgramQuery = ({
           type: searchParams.type,
           startDate: searchParams.startDate,
           endDate: searchParams.endDate,
+          isFree: searchParams.isFree,
           ...pageable,
         },
       });

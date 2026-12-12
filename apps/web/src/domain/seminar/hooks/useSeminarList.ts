@@ -22,5 +22,7 @@ export const useSeminarList = (status: SeminarStatus) =>
     searchParams: {
       type: PROGRAM_TYPE.LIVE,
       status: seminarStatusToProgramStatus(status),
+      // 없으면 유료 LIVE 도 '무료 세미나' 목록에 섞인다
+      isFree: true,
     },
   });
