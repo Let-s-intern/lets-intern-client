@@ -158,7 +158,7 @@ const ChallengeBasicInfo = ({
       <div className="mt-6 flex flex-col gap-6 md:mt-10 lg:grid lg:grid-cols-[1fr_1px_1fr] lg:items-start lg:gap-10 lg:px-8">
         <div
           className={twMerge(
-            'flex flex-col transition-[top] lg:sticky',
+            'flex min-w-0 flex-col transition-[top] lg:sticky',
             scrollDirection === 'UP'
               ? 'duration-300 lg:top-[179px]'
               : 'duration-200 lg:top-6',
