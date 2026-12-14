@@ -14,6 +14,7 @@ import { twMerge } from '@/lib/twMerge';
 import useAuthStore from '@/store/useAuthStore';
 import { buildCrossAppUrl } from '@/common/utils/crossAppUrl';
 import { useMediaQuery } from '@mui/material';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Fragment, Suspense, useState } from 'react';
 import 'swiper/css';
@@ -158,8 +159,17 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
       >
         {/* 서비스 토글 띠(데스크톱). 모바일은 1단의 로고 옆에 붙는다. 높이(`h-10`)는 `FULL_NAVBAR_HEIGHT_OFFSET`·`Spacer` 와 맞춘다. */}
         <div className="hidden border-b border-neutral-90 lg:block">
-          <div className="mw-1180 flex h-10 items-center justify-end whitespace-nowrap pt-2">
+          <div className="mw-1180 flex h-10 items-center justify-between whitespace-nowrap pt-2">
             <ServiceToggle size="desktop" />
+            <Link
+              href="/b2b"
+              className={twMerge(
+                'b2b_landing_click text-xs font-medium text-neutral-45 transition-colors hover:text-neutral-0',
+                pathname.startsWith('/b2b') && 'text-neutral-0',
+              )}
+            >
+              기업 서비스
+            </Link>
           </div>
         </div>
         {/* 1단 */}
