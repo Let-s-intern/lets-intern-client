@@ -108,6 +108,30 @@ export default function LandingSection({
     </div>
   );
 
+  // 웹이 자유 템플릿에서도 최종 CTA 를 그리므로 두 모드 모두 편집한다
+  const finalCtaBlock = (
+    <Block title="최하단 CTA">
+      <div className="flex flex-col gap-3">
+        <TextField
+          label="헤드라인"
+          placeholder="예) {패스명}, 지금 바로 시작하세요"
+          value={value.finalCta.title}
+          onChange={(e) => patchFinalCta({ title: e.target.value })}
+          size="small"
+          fullWidth
+        />
+        <TextField
+          label="설명"
+          placeholder="예) 선착순 마감 전에 합류하고, 취준에 필요한 모든 준비를 한 번에 끝내세요."
+          value={value.finalCta.description}
+          onChange={(e) => patchFinalCta({ description: e.target.value })}
+          size="small"
+          fullWidth
+        />
+      </div>
+    </Block>
+  );
+
   // 웹이 자유 템플릿에서도 히어로를 그리므로 두 모드 모두 편집한다
   const heroBlock = (
     <Block title="히어로">
@@ -171,7 +195,7 @@ export default function LandingSection({
           {heroBlock}
           <Block
             title="자유 템플릿"
-            description="랜딩페이지를 히어로, 아래 본문, FAQ로 구성합니다. 끄면 기존 구성으로 돌아가며, 기존 입력값은 지워지지 않습니다."
+            description="랜딩페이지를 히어로, 아래 본문, FAQ, 최하단 CTA로 구성합니다. 끄면 기존 구성으로 돌아가며, 기존 입력값은 지워지지 않습니다."
           >
             <LexicalField
               label="본문"
@@ -179,6 +203,7 @@ export default function LandingSection({
               onChange={(freeContent) => patch({ freeContent })}
             />
           </Block>
+          {finalCtaBlock}
         </>
       ) : (
         <>
@@ -187,29 +212,7 @@ export default function LandingSection({
             <div className="flex flex-1 flex-col gap-10">
               {heroBlock}
 
-              {/* 최종 CTA */}
-              <Block title="최하단 CTA">
-                <div className="flex flex-col gap-3">
-                  <TextField
-                    label="헤드라인"
-                    placeholder="예) {패스명}, 지금 바로 시작하세요"
-                    value={value.finalCta.title}
-                    onChange={(e) => patchFinalCta({ title: e.target.value })}
-                    size="small"
-                    fullWidth
-                  />
-                  <TextField
-                    label="설명"
-                    placeholder="예) 선착순 마감 전에 합류하고, 취준에 필요한 모든 준비를 한 번에 끝내세요."
-                    value={value.finalCta.description}
-                    onChange={(e) =>
-                      patchFinalCta({ description: e.target.value })
-                    }
-                    size="small"
-                    fullWidth
-                  />
-                </div>
-              </Block>
+              {finalCtaBlock}
 
               {/* 혜택 섹션 카드*/}
               <Block

@@ -43,6 +43,8 @@ const renderSection = (partial: Partial<PassLandingConfig> = {}) =>
 const freeTemplateSwitch = () =>
   screen.getByRole('checkbox', { name: '자유 템플릿' });
 const heroTitleField = () => screen.queryByLabelText('헤드라인 (최대 30자)');
+const finalCtaTitleField = () =>
+  screen.queryByPlaceholderText('예) {패스명}, 지금 바로 시작하세요');
 const deadlineHelp = () =>
   screen.queryByText(/랜딩 페이지 노출용 신청 마감일 설정 필드입니다/);
 
@@ -52,12 +54,13 @@ describe('올인원패스 랜딩 구성 자유 템플릿 스위치', () => {
 
     expect(freeTemplateSwitch()).not.toBeChecked();
     expect(heroTitleField()).toBeInTheDocument();
+    expect(finalCtaTitleField()).toBeInTheDocument();
     expect(screen.getByText('상세 콘텐츠')).toBeInTheDocument();
     expect(screen.queryByText('본문')).not.toBeInTheDocument();
     expect(deadlineHelp()).toBeInTheDocument();
   });
 
-  it('켜면 히어로, 본문 에디터, 노출용 모집 종료일만 보인다', async () => {
+  it('켜면 히어로, 본문 에디터, 노출용 모집 종료일, 최하단 CTA 만 보인다', async () => {
     const user = userEvent.setup();
     renderSection();
 
@@ -68,7 +71,7 @@ describe('올인원패스 랜딩 구성 자유 템플릿 스위치', () => {
     expect(await screen.findAllByTestId('editor')).toHaveLength(1);
     expect(deadlineHelp()).toBeInTheDocument();
     expect(heroTitleField()).toBeInTheDocument();
-    expect(screen.queryByText('최하단 CTA')).not.toBeInTheDocument();
+    expect(finalCtaTitleField()).toBeInTheDocument();
     expect(screen.queryByText('혜택 요약')).not.toBeInTheDocument();
     expect(screen.queryByText('노출 VOD')).not.toBeInTheDocument();
     expect(screen.queryByText('후기')).not.toBeInTheDocument();
