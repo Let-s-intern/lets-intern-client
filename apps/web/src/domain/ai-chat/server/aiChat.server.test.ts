@@ -92,6 +92,26 @@ describe('keywordAnswer', () => {
     ).toEqual(['G2', 'P1-0']);
   });
 
+  it('맞은 수가 같으면 카탈로그 순서(최신 먼저)를 지킨다', () => {
+    const catalog = [
+      catalogItem(
+        'G58',
+        '마케팅 포트폴리오 자료집',
+        '마케팅 자료집',
+        'MAGNET',
+        58,
+      ),
+      catalogItem('G16', '마케팅 직무 자료집', '마케팅 자료집', 'MAGNET', 16),
+    ];
+
+    const result = keywordAnswer(catalog, '마케팅 자료집');
+
+    expect(
+      result.panel?.type === 'recommend' &&
+        result.panel.items.map((i) => i.key),
+    ).toEqual(['G58', 'G16']);
+  });
+
   it('하나도 안 맞으면 패널은 null', () => {
     expect(keywordAnswer(mockCatalog, '안녕하세요').panel).toBeNull();
   });
@@ -133,6 +153,21 @@ describe('answerAiChat 카드 채우기', () => {
     expect(result.answer).toBe('안녕하세요! 무엇을 도와드릴까요?');
     expect(result.panel).toBeNull();
     expect(trace.source).toBe('ai');
+  });
+
+  it('프롬프트에 비슷한 상품이면 최근 등록한 것을 먼저 띄우라고 알린다', async () => {
+    mockDeepSeekAnswerOnly('요즘 많이 찾는 것들이에요.');
+
+    await answerAiChat('요즘 들을 만한 것 추천해 주세요', [], newTrace());
+
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [
+      string,
+      { body: string },
+    ];
+    expect(init.body).toContain(
+      '비슷하게 맞는 상품이 여럿이면 최근 등록한 것을 먼저 띄운다',
+    );
+    expect(init.body).toContain('종류마다 최근 등록한 것이 앞에 있다');
   });
 });
 
