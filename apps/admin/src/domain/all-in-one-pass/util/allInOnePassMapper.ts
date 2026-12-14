@@ -60,7 +60,6 @@ const privilegeToPermission = (
 interface DescriptionBlob {
   calendarEvents: PassCalendarEvent[];
   externalLinks: PassExternalLink[];
-  mentoringCouponAutoIssue: boolean;
 }
 
 const migrateCalendarEvent = (
@@ -78,7 +77,6 @@ const parseDescription = (description?: string | null): DescriptionBlob => {
   const empty: DescriptionBlob = {
     calendarEvents: [],
     externalLinks: [],
-    mentoringCouponAutoIssue: false,
   };
   if (!description) return empty;
   try {
@@ -86,7 +84,6 @@ const parseDescription = (description?: string | null): DescriptionBlob => {
     return {
       calendarEvents: (parsed.calendarEvents ?? []).map(migrateCalendarEvent),
       externalLinks: parsed.externalLinks ?? [],
-      mentoringCouponAutoIssue: parsed.mentoringCouponAutoIssue ?? false,
     };
   } catch {
     return empty;
@@ -97,7 +94,6 @@ const serializeDescription = (input: PassFormInput): string =>
   JSON.stringify({
     calendarEvents: input.calendarEvents,
     externalLinks: input.externalLinks,
-    mentoringCouponAutoIssue: input.mentoringCouponAutoIssue,
   } satisfies DescriptionBlob);
 
 // ── 목록 ──────────────────────────────────────────────

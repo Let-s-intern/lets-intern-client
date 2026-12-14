@@ -10,8 +10,7 @@ const PROGRAM_LABEL: Record<string, string> = {
   LIVE: 'LIVE 클래스',
 };
 
-// v1: 멘토링 쿠폰은 고정 노출(플랜/API에 없음). 멘토링 정리 시 교체.
-const MENTORING_BADGE = '1:1 LIVE 멘토링 50% 할인 쿠폰';
+const MENTORING_BADGE = '1:1 LIVE 멘토링 할인 쿠폰';
 const VOD_PASS_BADGE = `${PROGRAM_LABEL.VOD} 이용권`;
 
 export default function PassUsageCard({

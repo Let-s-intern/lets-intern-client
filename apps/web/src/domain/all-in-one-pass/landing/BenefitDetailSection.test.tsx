@@ -33,6 +33,7 @@ const renderSection = (vodOptionOnSale: boolean) =>
       playbookLexical=""
       benefitLexical=""
       vodOptionOnSale={vodOptionOnSale}
+      mentoringCouponDiscount={50}
     />,
   );
 

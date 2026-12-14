@@ -99,6 +99,7 @@ export interface PassLandingConfig {
     title: string;
     description: string;
   };
+  mentoringCouponDiscount: number;
 }
 
 /** 생성/수정 폼 입력값. */

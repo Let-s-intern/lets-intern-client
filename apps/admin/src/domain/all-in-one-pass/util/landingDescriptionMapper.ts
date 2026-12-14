@@ -34,7 +34,14 @@ interface LandingDescriptionBlob {
   vodCount: number; // 전체 VOD 수(목록 길이)
   reviews: Array<Omit<PassLandingReview, 'id'>>;
   finalCta: PassLandingConfig['finalCta'];
+  mentoringCouponDiscount: number;
 }
+
+const DEFAULT_MENTORING_COUPON_DISCOUNT = 50;
+const normalizeCouponDiscount = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 100
+    ? v
+    : DEFAULT_MENTORING_COUPON_DISCOUNT;
 
 export const createEmptyLandingConfig = (): PassLandingConfig => ({
   isFreeTemplate: false,
@@ -52,6 +59,7 @@ export const createEmptyLandingConfig = (): PassLandingConfig => ({
   vodCount: 0,
   reviews: createDefaultReviews(),
   finalCta: { title: '', description: '' },
+  mentoringCouponDiscount: DEFAULT_MENTORING_COUPON_DISCOUNT,
 });
 
 export const toLandingConfig = (
@@ -111,6 +119,9 @@ export const toLandingConfig = (
       title: parsed.finalCta?.title ?? '',
       description: parsed.finalCta?.description ?? '',
     },
+    mentoringCouponDiscount: normalizeCouponDiscount(
+      parsed.mentoringCouponDiscount,
+    ),
   };
 };
 
@@ -147,5 +158,6 @@ export const serializeLandingDescription = (input: PassFormInput): string => {
       .filter((r) => !isReviewEmpty(r))
       .map(({ id: _id, ...rest }) => rest),
     finalCta: landing.finalCta,
+    mentoringCouponDiscount: landing.mentoringCouponDiscount,
   } satisfies LandingDescriptionBlob);
 };

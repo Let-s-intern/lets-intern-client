@@ -34,6 +34,8 @@ interface Props {
   onChange: (plans: PassPlan[]) => void;
   mentoringCouponAutoIssue: boolean;
   onMentoringChange: (checked: boolean) => void;
+  mentoringCouponDiscount: number;
+  onMentoringDiscountChange: (value: number) => void;
   /**
    * 수정 페이지 전용: per-plan 저장/삭제. 넘기면 "편집 모드"로 동작
    * (수정 버튼을 눌러야 편집 가능, 저장 버튼으로 그 플랜만 반영).
@@ -49,6 +51,8 @@ export default function PlanSection({
   onChange,
   mentoringCouponAutoIssue,
   onMentoringChange,
+  mentoringCouponDiscount,
+  onMentoringDiscountChange,
   onSavePlan,
   onDeletePlan,
 }: Props) {
@@ -104,7 +108,7 @@ export default function PlanSection({
         <h2 className="text-small20 font-semibold text-neutral-0">
           플랜 정보 (권한 구성)
         </h2>
-        <div className="rounded-sm border border-primary-15 bg-primary-10 px-4 py-1">
+        <div className="flex w-full justify-between gap-2 rounded-sm border border-primary-15 bg-primary-10 px-4 py-2">
           <FormControlLabel
             className="m-0"
             sx={{ cursor: 'not-allowed' }}
@@ -115,8 +119,31 @@ export default function PlanSection({
                 disabled
               />
             }
-            label="1:1 LIVE 멘토링 50% 쿠폰 자동발급 (월단위)"
+            label="1:1 LIVE 멘토링 쿠폰 자동발급 (월단위)"
           />
+          <div className="flex items-center gap-2 pl-2">
+            <span className="text-xsmall16 text-neutral-30">쿠폰 할인율</span>
+            <TextField
+              type="number"
+              size="small"
+              value={mentoringCouponDiscount}
+              onChange={(e) =>
+                onMentoringDiscountChange(
+                  Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                )
+              }
+              slotProps={{
+                htmlInput: { min: 1, max: 100 },
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">%</InputAdornment>
+                  ),
+                },
+              }}
+              sx={numberInputSx}
+              className="w-28 bg-white"
+            />
+          </div>
         </div>
       </div>
 

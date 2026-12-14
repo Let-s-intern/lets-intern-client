@@ -21,7 +21,6 @@ const parsePassDescription = (description: string) => {
     blob = {
       calendarEvents: [],
       externalLinks: [],
-      mentoringCouponAutoIssue: false,
     };
   }
   // id 는 챌린지(programId)와 안 겹치게 오프셋
@@ -42,7 +41,6 @@ const parsePassDescription = (description: string) => {
   return {
     calendarEvents,
     externalLinks,
-    mentoringCouponAutoIssue: blob.mentoringCouponAutoIssue ?? false,
   };
 };
 

@@ -118,6 +118,7 @@ export default function AllInOnePassLanding({ showLegacySections }: Props) {
             playbookLexical={landing.lexical.playbookSection}
             benefitLexical={landing.lexical.benefitSection}
             vodOptionOnSale={vodOptionOnSale}
+            mentoringCouponDiscount={landing.mentoringCouponDiscount}
           />
           <ReviewsSection reviews={landing.reviews} />
           <LandingLexicalSection lexical={landing.lexical.reviewSection} />
