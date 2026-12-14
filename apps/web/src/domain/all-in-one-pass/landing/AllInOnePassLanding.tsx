@@ -133,16 +133,15 @@ export default function AllInOnePassLanding({ showLegacySections }: Props) {
         </>
       )}
       <FaqSection faqs={pass.faqs} />
-      {showHardcodedSections && (
-        <FinalCtaSection
-          passTitle={pass.title}
-          finalCta={landing.finalCta}
-          deadline={effectiveDeadline}
-          ctaText={ctaText}
-          ctaDisabled={ctaDisabled}
-          onStart={handleBuyClick}
-        />
-      )}
+      {/* 최종 CTA 도 히어로처럼 패스 정보로 채워지므로 자유 템플릿에서도 FAQ 다음에 둔다 */}
+      <FinalCtaSection
+        passTitle={pass.title}
+        finalCta={landing.finalCta}
+        deadline={effectiveDeadline}
+        ctaText={ctaText}
+        ctaDisabled={ctaDisabled}
+        onStart={handleBuyClick}
+      />
 
       {!sheetOpen && (
         <LandingApplyBar
