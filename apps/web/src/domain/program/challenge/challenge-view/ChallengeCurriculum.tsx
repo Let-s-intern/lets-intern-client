@@ -8,6 +8,8 @@ import { ChallengeCurriculum as ChallengeCurriculumType } from '@/types/interfac
 import { useMediaQuery } from '@mui/material';
 import { CSSProperties, useMemo, useState } from 'react';
 import { IoIosArrowDown } from 'react-icons/io';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
+import { etcFolderIconSrc } from '@/domain/program/challenge/etc-theme/etcIcons';
 
 const {
   PORTFOLIO,
@@ -28,6 +30,7 @@ function ChallengeCurriculum({
   challengeType,
   challengeTitle,
 }: ChallengeCurriculumProps) {
+  const etcPalette = useEtcPalette();
   const iconName = useMemo(() => {
     switch (challengeType) {
       case PORTFOLIO:
@@ -71,6 +74,12 @@ function ChallengeCurriculum({
           curriculumDateStyle: { color: challengeColors.F26646 },
         };
       case ETC:
+        if (etcPalette)
+          return {
+            superTitleStyle: { color: etcPalette.primary },
+            titleStyle: { color: etcPalette.primary },
+            curriculumDateStyle: { color: etcPalette.primary },
+          };
         return {
           superTitleStyle: { color: challengeColors.F26646 },
           titleStyle: { color: challengeColors.F26646 },
@@ -83,7 +92,7 @@ function ChallengeCurriculum({
           curriculumDateStyle: { color: challengeColors._14BCFF },
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   if (!curriculum || !curriculum[0]) {
     return <></>;
@@ -102,7 +111,7 @@ function ChallengeCurriculum({
       >
         <img
           className="h-6 w-6 md:h-8 md:w-8"
-          src={`/icons/${iconName}`}
+          src={etcPalette ? etcFolderIconSrc(etcPalette) : `/icons/${iconName}`}
           alt=""
         />
         {challengeTitle}에서는

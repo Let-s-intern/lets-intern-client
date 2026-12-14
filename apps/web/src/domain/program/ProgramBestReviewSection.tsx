@@ -3,6 +3,7 @@ import { ChallengeType, challengeTypeSchema } from '@/schema';
 import { ContentReviewType } from '@/types/interface';
 import { useMemo } from 'react';
 import { challengeColors } from './challenge/challengeColors';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   PORTFOLIO,
@@ -23,6 +24,7 @@ const ProgramBestReviewSection = ({
   reviews,
   challengeType,
 }: ProgramBestReviewSectionProps) => {
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -46,6 +48,11 @@ const ProgramBestReviewSection = ({
           primaryLightColor: challengeColors.FFF0ED,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            primaryColor: etcPalette.primary,
+            primaryLightColor: etcPalette.lightStrong,
+          };
         return {
           primaryColor: challengeColors.F26646,
           primaryLightColor: challengeColors.FFF0ED,
@@ -57,7 +64,7 @@ const ProgramBestReviewSection = ({
           primaryLightColor: challengeColors.EEFAFF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   const averageScore = useMemo(() => {
     if (!reviews) return null;

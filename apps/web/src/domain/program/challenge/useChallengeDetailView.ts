@@ -13,6 +13,7 @@ import { ChallengeContent } from '@/types/interface';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { challengeColors } from './challengeColors';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   CAREER_START,
@@ -82,6 +83,8 @@ export function useChallengeDetailView(challenge: ChallengeIdPrimitive) {
     };
   }, [challenge]);
 
+  const etcPalette = useEtcPalette();
+
   const styles = useMemo(() => {
     switch (challenge.challengeType) {
       case CAREER_START:
@@ -109,6 +112,12 @@ export function useChallengeDetailView(challenge: ChallengeIdPrimitive) {
           curriculumBgColor: challengeColors.F2F2F5,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            moreReviewMainColor: etcPalette.dark,
+            moreReviewSubColor: etcPalette.primary,
+            curriculumBgColor: challengeColors.F2F2F5,
+          };
         return {
           moreReviewMainColor: challengeColors._202776,
           moreReviewSubColor: challengeColors.FB8100,
@@ -121,7 +130,7 @@ export function useChallengeDetailView(challenge: ChallengeIdPrimitive) {
           curriculumBgColor: challengeColors.EFF4F7,
         };
     }
-  }, [challenge.challengeType]);
+  }, [challenge.challengeType, etcPalette]);
 
   return {
     id,

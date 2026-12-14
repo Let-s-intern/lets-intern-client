@@ -5,6 +5,8 @@ import DifferentCard, {
 } from '@/domain/program/program-detail/different/DifferentCard';
 import SuperTitle from '@/domain/program/program-detail/SuperTitle';
 import { ChallengeType, challengeTypeSchema } from '@/schema';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
+import { etcDifferentIconSrc } from '@/domain/program/challenge/etc-theme/etcIcons';
 
 const { PERSONAL_STATEMENT, PORTFOLIO, CAREER_START, EXPERIENCE_SUMMARY, ETC } =
   challengeTypeSchema.enum;
@@ -28,6 +30,7 @@ const DifferentSection = ({
   differentList,
   styles,
 }: DifferentSectionProps) => {
+  const etcPalette = useEtcPalette();
   return (
     <div className="flex w-full flex-col gap-y-8 md:gap-y-20">
       <div className="flex w-full flex-col gap-y-6 md:gap-y-12">
@@ -57,7 +60,11 @@ const DifferentSection = ({
               {isResumeTemplate ? '이 모든걸 ' : '차별점, 이 모든걸 '}
               <img
                 className="inline-block h-auto w-8 md:w-10"
-                src={`/icons/${iconName}`}
+                src={
+                  etcPalette
+                    ? etcDifferentIconSrc(etcPalette)
+                    : `/icons/${iconName}`
+                }
                 alt=""
               />{' '}
               얻어가실 수 있어요!

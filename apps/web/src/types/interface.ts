@@ -81,6 +81,8 @@ export type ChallengeContent = {
   initialized: boolean;
   /** 자유 템플릿 여부 */
   isFreeTemplate?: boolean;
+  /** 기타(ETC) 유형 상세 포인트 컬러 (#RRGGBB). 없으면 유형 기본 색 */
+  themeColor?: string;
   /** 자유 템플릿 전용 본문 */
   freeContent?: SerializedEditorState;
   /** 프로그램 최상단 배너 */

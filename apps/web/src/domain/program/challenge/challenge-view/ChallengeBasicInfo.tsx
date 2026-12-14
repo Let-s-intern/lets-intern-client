@@ -22,6 +22,7 @@ import {
   getChallengeDisplayTitle,
   resolveChallengeThumbnail,
 } from './thumbnail/resolveThumbnail';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   CAREER_START,
@@ -48,6 +49,7 @@ const ChallengeBasicInfo = ({
   challengeId: string | undefined;
   activeChallengeList: ActiveChallengeType[] | undefined;
 }) => {
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challenge.challengeType) {
       case CAREER_START:
@@ -87,6 +89,11 @@ const ChallengeBasicInfo = ({
           },
         };
       case ETC:
+        if (etcPalette)
+          return {
+            thumbnailStyle: { backgroundColor: etcPalette.light },
+            basicInfoStyle: { color: etcPalette.primary },
+          };
         return {
           thumbnailStyle: {
             backgroundColor: challengeColors.FFF6F4,
@@ -105,7 +112,7 @@ const ChallengeBasicInfo = ({
           },
         };
     }
-  }, [challenge.challengeType]);
+  }, [challenge.challengeType, etcPalette]);
 
   const scrollDirection = useScrollDirection();
   const {

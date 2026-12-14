@@ -24,6 +24,7 @@ import SuperTitle from '@/domain/program/program-detail/SuperTitle';
 import Box from '@/domain/program/program-detail/Box';
 import { ChallengeIdSchema } from '@/schema';
 import { josa } from 'es-hangul';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 interface ChallengeCheckListProps {
   challengeType: ChallengeIdSchema['challengeType'];
@@ -62,6 +63,7 @@ function ChallengeCheckList({
     }
   }, [challengeType, challengeId]);
 
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -129,6 +131,18 @@ function ChallengeCheckList({
           checkboxColor: challengeColors.F26646,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            superTitleStyle: { color: etcPalette.primary },
+            boxStyle: { backgroundColor: etcPalette.light },
+            badgeStyle: { backgroundColor: etcPalette.primary },
+            outlinedBoxStyle: {
+              backgroundColor: etcPalette.light,
+              borderColor: etcPalette.soft,
+              color: etcPalette.deep,
+            },
+            checkboxColor: etcPalette.primary,
+          };
         return {
           superTitleStyle: { color: challengeColors.F26646 },
           boxStyle: {
@@ -161,7 +175,7 @@ function ChallengeCheckList({
           checkboxColor: challengeColors._14BCFF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   return (
     <section className="flex w-full max-w-[1000px] flex-col px-5 py-20 md:px-10 md:pb-[140px] md:pt-[130px] lg:px-0 min-[1025px]:px-8">

@@ -6,6 +6,8 @@ import ChallengeMarketingView from '@/domain/program/challenge/ChallengeMarketin
 import ChallengePmView from '@/domain/program/challenge/ChallengePmView';
 import ChallengePortfolioView from '@/domain/program/challenge/ChallengePortfolioView';
 import ChallengeView from '@/domain/program/challenge/ChallengeView';
+import { EtcPaletteProvider } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
+import { parseChallengeContent } from '@/domain/program/challenge/utils/parseChallengeContent';
 import dayjs from '@/lib/dayjs';
 import {
   applyChallengeVersion,
@@ -117,7 +119,16 @@ const Page = async ({
       ) : challenge.challengeType === 'PM' ? (
         <ChallengePmView challenge={challenge} />
       ) : (
-        <ChallengeView challenge={challenge} />
+        // 포인트 컬러는 챌린지 단위다. 버전 본문이 desc 를 덮어도 기본 desc 의 값을 쓴다
+        <EtcPaletteProvider
+          themeColor={
+            challenge.challengeType === 'ETC'
+              ? parseChallengeContent(fetchedChallenge.desc)?.themeColor
+              : undefined
+          }
+        >
+          <ChallengeView challenge={challenge} />
+        </EtcPaletteProvider>
       )}
       <ChallengeCTAButtons
         challenge={challenge}

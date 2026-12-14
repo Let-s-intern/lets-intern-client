@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import BenefitSection from './challenge-different/BenefitSection';
 import { getDifferentList } from './challenge-different/challenge-different.constants';
 import DifferentSection from './challenge-different/DifferentSection';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   PORTFOLIO,
@@ -25,6 +26,7 @@ const ChallengeDifferent = ({
   deposit: number;
   isResumeTemplate: boolean;
 }) => {
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -52,6 +54,12 @@ const ChallengeDifferent = ({
           borderColor: challengeColors.FFC6B9,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            primaryColor: etcPalette.primary,
+            primaryLightColor: etcPalette.light,
+            borderColor: etcPalette.border,
+          };
         return {
           primaryColor: challengeColors.F26646,
           primaryLightColor: challengeColors.FFF6F4,
@@ -65,7 +73,7 @@ const ChallengeDifferent = ({
           borderColor: challengeColors._14BCFF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   const differentList = getDifferentList(isResumeTemplate, styles);
 
