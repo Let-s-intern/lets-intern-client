@@ -92,6 +92,26 @@ describe('keywordAnswer', () => {
     ).toEqual(['G2', 'P1-0']);
   });
 
+  it('맞은 수가 같으면 카탈로그 순서(최신 먼저)를 지킨다', () => {
+    const catalog = [
+      catalogItem(
+        'G58',
+        '마케팅 포트폴리오 자료집',
+        '마케팅 자료집',
+        'MAGNET',
+        58,
+      ),
+      catalogItem('G16', '마케팅 직무 자료집', '마케팅 자료집', 'MAGNET', 16),
+    ];
+
+    const result = keywordAnswer(catalog, '마케팅 자료집');
+
+    expect(
+      result.panel?.type === 'recommend' &&
+        result.panel.items.map((i) => i.key),
+    ).toEqual(['G58', 'G16']);
+  });
+
   it('하나도 안 맞으면 패널은 null', () => {
     expect(keywordAnswer(mockCatalog, '안녕하세요').panel).toBeNull();
   });
