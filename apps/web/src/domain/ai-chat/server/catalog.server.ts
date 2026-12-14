@@ -326,6 +326,13 @@ export async function getCatalog(): Promise<CatalogItem[]> {
     const id = `${p.programType}:${p.id}`;
     versionCount.set(id, (versionCount.get(id) ?? 0) + 1);
   }
+  const programTypes = [
+    ...new Set(
+      (programData?.programList ?? []).map((r) => r.programInfo.programType),
+    ),
+  ];
+  const typeRank = (row: ProgramRow) =>
+    programTypes.indexOf(row.programInfo.programType);
   const programRows = (programData?.programList ?? [])
     .filter(
       ({ programInfo: p }, index, rows) =>
@@ -346,8 +353,13 @@ export async function getCatalog(): Promise<CatalogItem[]> {
         },
       };
     })
-    // 최근 등록한 프로그램이 카탈로그 앞에 오게 id 내림차순으로 둔다
-    .sort((a, b) => b.programInfo.id - a.programInfo.id);
+    // 유형 안에서 최근 등록한 것이 앞에 오게 id 내림차순으로 둔다.
+    // id 는 유형마다 테이블이 달라 유형끼리는 비교하지 않고, 유형 순서는 목록 그대로 둔다
+    .sort((a, b) =>
+      a.programInfo.programType === b.programInfo.programType
+        ? b.programInfo.id - a.programInfo.id
+        : typeRank(a) - typeRank(b),
+    );
 
   // 버전 행은 같은 프로그램 id 를 공유하므로 상세 조회는 한 번만 한다
   const priceByProgram = new Map<string, Promise<AiChatPrice | null>>();

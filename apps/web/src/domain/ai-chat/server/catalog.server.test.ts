@@ -104,9 +104,16 @@ describe('getCatalog', () => {
     global.fetch = originalFetch;
   });
 
-  it('프로그램은 id 내림차순(최근 등록 먼저)으로 넣는다', async () => {
-    const programList = [3, 10, 7].map((id) => ({
-      programInfo: { id, programType: 'VOD', title: `VOD ${id}` },
+  it('프로그램은 유형 안에서 id 내림차순(최근 등록 먼저)으로, 유형 순서는 목록 그대로 넣는다', async () => {
+    const programList = (
+      [
+        ['CHALLENGE', 3],
+        ['VOD', 50],
+        ['CHALLENGE', 10],
+        ['VOD', 7],
+      ] as const
+    ).map(([programType, id]) => ({
+      programInfo: { id, programType, title: `${programType} ${id}` },
     }));
     global.fetch = jest.fn(async (url: string) =>
       url.includes('/program?') && !url.includes('type=MEMBERSHIP')
@@ -116,7 +123,12 @@ describe('getCatalog', () => {
 
     const catalog = await getCatalog();
 
-    expect(catalog.map((i) => i.key)).toEqual(['P10-0', 'P7-0', 'P3-0']);
+    expect(catalog.map((i) => i.key)).toEqual([
+      'P10-0',
+      'P3-0',
+      'P50-0',
+      'P7-0',
+    ]);
   });
 });
 
