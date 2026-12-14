@@ -163,11 +163,7 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
             <ServiceToggle size="desktop" />
             <Link
               href="/b2b"
-              className={twMerge(
-                'b2b_landing_click rounded-xs border border-neutral-80 bg-white px-3 py-1 text-xs font-semibold text-neutral-30 transition-colors hover:border-neutral-0 hover:bg-neutral-95 hover:text-neutral-0',
-                pathname.startsWith('/b2b') &&
-                  'border-neutral-0 text-neutral-0',
-              )}
+              className="b2b_landing_click flex h-7 items-center rounded-full border border-neutral-70 px-3 text-xs font-medium text-neutral-20 transition-colors hover:text-neutral-0"
             >
               기업 서비스
             </Link>
