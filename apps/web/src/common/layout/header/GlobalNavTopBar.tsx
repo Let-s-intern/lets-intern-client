@@ -96,32 +96,52 @@ function GlobalNavTopBar({
         </GlobalNavItem>
         {/* 올인원패스 진입 메뉴(데스크톱 상단바). 문구·링크는 membershipNav 가 정한다
             — 판매 중인 패스가 있으면 그 패스 랜딩으로, 없으면 프로그램 목록(올인원패스 필터)으로. */}
-        <GlobalNavItem
-          className={twMerge(
-            'mr-6 hidden h-9 items-center border-b-[1.5px] border-transparent lg:flex',
-            // 열린 패스가 없을 때의 대체 링크(/program)는 전체 프로그램 목록과 겹친다.
-            // 챌린지 상세 같은 /program 아래 모든 페이지에 밑줄이 붙지 않게 패스 필터일 때만 켠다
-            (membershipNav.isOpen
-              ? pathname.startsWith(membershipNav.activePath)
-              : pathname === '/program' && programType === 'MEMBERSHIP') &&
-              'border-neutral-0',
-          )}
-          href={membershipNav.href}
-          isNew
-          // 어드민이 패스를 2개 이상 골랐으면 무료 세미나/자료집처럼 hover 드롭다운으로 연다.
-          // 패스 제목이 드롭다운 폭보다 길 수 있어 줄바꿈을 허용한다
-          subNavList={membershipNav.items?.map((item) => ({
-            children: item.title,
-            href: item.href,
-            className: 'h-auto whitespace-normal',
-          }))}
-          showDropdownIcon={!!membershipNav.items}
-        >
-          <MembershipNavLabel
-            className="max-w-[200px] xl:max-w-none"
-            title={membershipNav.title}
-          />
-        </GlobalNavItem>
+        {/* SEPARATE: 어드민이 고른 패스마다 최상위 메뉴 하나씩. 밑줄은 각 랜딩 경로 기준 */}
+        {membershipNav.displayMode === 'SEPARATE' && membershipNav.items ? (
+          membershipNav.items.map((item) => (
+            <GlobalNavItem
+              key={item.href}
+              className={twMerge(
+                'mr-6 hidden h-9 items-center border-b-[1.5px] border-transparent lg:flex',
+                pathname.startsWith(item.href) && 'border-neutral-0',
+              )}
+              href={item.href}
+              isNew
+            >
+              <MembershipNavLabel
+                className="max-w-[200px] xl:max-w-none"
+                title={item.title}
+              />
+            </GlobalNavItem>
+          ))
+        ) : (
+          <GlobalNavItem
+            className={twMerge(
+              'mr-6 hidden h-9 items-center border-b-[1.5px] border-transparent lg:flex',
+              // 열린 패스가 없을 때의 대체 링크(/program)는 전체 프로그램 목록과 겹친다.
+              // 챌린지 상세 같은 /program 아래 모든 페이지에 밑줄이 붙지 않게 패스 필터일 때만 켠다
+              (membershipNav.isOpen
+                ? pathname.startsWith(membershipNav.activePath)
+                : pathname === '/program' && programType === 'MEMBERSHIP') &&
+                'border-neutral-0',
+            )}
+            href={membershipNav.href}
+            isNew
+            // DROPDOWN 으로 패스를 2개 이상 골랐으면 무료 세미나/자료집처럼 hover 드롭다운으로 연다.
+            // 패스 제목이 드롭다운 폭보다 길 수 있어 줄바꿈을 허용한다
+            subNavList={membershipNav.items?.map((item) => ({
+              children: item.title,
+              href: item.href,
+              className: 'h-auto whitespace-normal',
+            }))}
+            showDropdownIcon={!!membershipNav.items}
+          >
+            <MembershipNavLabel
+              className="max-w-[200px] xl:max-w-none"
+              title={membershipNav.title}
+            />
+          </GlobalNavItem>
+        )}
         {/* 메뉴 정리: 멤버십 출시 메뉴 추가로 상단바가 혼잡해 잠시 숨김 (모바일 드로어에는 유지) */}
         {/* <GlobalNavItem
           className={twMerge(
