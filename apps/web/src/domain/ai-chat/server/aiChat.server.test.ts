@@ -154,6 +154,21 @@ describe('answerAiChat 카드 채우기', () => {
     expect(result.panel).toBeNull();
     expect(trace.source).toBe('ai');
   });
+
+  it('프롬프트에 비슷한 상품이면 최근 등록한 것을 먼저 띄우라고 알린다', async () => {
+    mockDeepSeekAnswerOnly('요즘 많이 찾는 것들이에요.');
+
+    await answerAiChat('요즘 들을 만한 것 추천해 주세요', [], newTrace());
+
+    const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [
+      string,
+      { body: string },
+    ];
+    expect(init.body).toContain(
+      '비슷하게 맞는 상품이 여럿이면 최근 등록한 것을 먼저 띄운다',
+    );
+    expect(init.body).toContain('종류마다 최근 등록한 것이 앞에 있다');
+  });
 });
 
 /** 이력서 랜딩 모양. FEATURED 챌린지, 무료 자료, LIVE 순 */
