@@ -120,7 +120,6 @@ export interface PassDescriptionBlob {
     url?: string | null;
   }[];
   externalLinks: { id: string; name: string; url: string }[];
-  mentoringCouponAutoIssue: boolean;
 }
 
 // ─── 나의 패스 이용 > VOD ───
