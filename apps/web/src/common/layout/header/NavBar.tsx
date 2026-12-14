@@ -394,10 +394,13 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
       {/* 사이드 네비게이션 바 */}
       <SideNavContainer isOpen={isOpen} onClose={closeMenu}>
         {/* 올인원패스 진입 메뉴(모바일 드로어). 문구·링크는 membershipNav 가 정한다
-            — 판매 중인 패스가 있으면 그 패스 랜딩으로, 없으면 프로그램 목록(올인원패스 필터)으로. */}
-        <SideNavItem href={membershipNav.href} isNew>
-          <MembershipNavLabel title={membershipNav.title} />
-        </SideNavItem>
+            — 판매 중인 패스가 있으면 그 패스 랜딩으로, 없으면 프로그램 목록(올인원패스 필터)으로.
+            어드민이 패스를 2개 이상 골랐으면(items) 드롭다운 대신 패스마다 한 줄씩 둔다. */}
+        {(membershipNav.items ?? [membershipNav]).map((item) => (
+          <SideNavItem key={item.href} href={item.href} isNew>
+            <MembershipNavLabel title={item.title} />
+          </SideNavItem>
+        ))}
         <SideNavItem href="/mypage/career/board">마이페이지</SideNavItem>
         <SideNavItem href="/community">
           커뮤니티

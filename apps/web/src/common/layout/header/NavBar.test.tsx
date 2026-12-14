@@ -57,23 +57,30 @@ jest.mock('@/hooks/useControlScroll', () => ({
   useControlScroll: () => undefined,
 }));
 
+const LIST_MEMBERSHIP_NAV = {
+  title: '올인원패스',
+  href: '/program?type=MEMBERSHIP',
+  activePath: '/program',
+  isOpen: false,
+};
+let mockMembershipNav: typeof LIST_MEMBERSHIP_NAV & {
+  items?: { title: string; href: string }[];
+} = LIST_MEMBERSHIP_NAV;
+
 jest.mock('./useMembershipNavEntry', () => ({
-  useMembershipNavEntry: () => ({
-    title: '올인원패스',
-    href: '/program?type=MEMBERSHIP',
-    activePath: '/program',
-    isOpen: false,
-  }),
+  useMembershipNavEntry: () => mockMembershipNav,
 }));
 
-// 헤더 1단·드로어는 이 테스트 범위가 아니다.
+// 헤더 1단은 이 테스트 범위가 아니다. 드로어는 메뉴 목록만 본다.
 jest.mock('./GlobalNavTopBar', () => ({
   __esModule: true,
   default: () => null,
 }));
 jest.mock('./SideNavContainer', () => ({
   __esModule: true,
-  default: () => null,
+  default: ({ children }: { children: ReactNode }) => (
+    <div data-testid="side-nav">{children}</div>
+  ),
 }));
 jest.mock('./NavOverlay', () => ({
   __esModule: true,
@@ -146,5 +153,43 @@ describe('NavBar 모바일 헤더 가로 탭', () => {
     expect(
       nav.getByRole('link', { name: '무료 자료집' }).className,
     ).not.toContain(NEW_BADGE);
+  });
+});
+
+describe('NavBar 모바일 드로어 올인원패스 메뉴', () => {
+  afterEach(() => {
+    mockMembershipNav = LIST_MEMBERSHIP_NAV;
+  });
+
+  const drawerLinks = () => {
+    mockPathname = '/';
+    render(<NavBar />);
+    return within(screen.getByTestId('side-nav')).getAllByRole('link');
+  };
+
+  it('items 가 없으면 한 줄로 membershipNav 링크를 둔다', () => {
+    const [first, second] = drawerLinks();
+
+    expect(first).toHaveTextContent('올인원패스');
+    expect(first).toHaveAttribute('href', '/program?type=MEMBERSHIP');
+    expect(second).toHaveTextContent('마이페이지');
+  });
+
+  it('고른 패스가 2개 이상이면 패스마다 한 줄씩 순서대로 둔다', () => {
+    mockMembershipNav = {
+      ...LIST_MEMBERSHIP_NAV,
+      items: [
+        { title: '상반기 패스', href: '/all-in-one-pass/6' },
+        { title: '하반기 패스', href: '/all-in-one-pass/5' },
+      ],
+    };
+
+    const [first, second, third] = drawerLinks();
+
+    expect(first).toHaveTextContent('상반기 패스');
+    expect(first).toHaveAttribute('href', '/all-in-one-pass/6');
+    expect(second).toHaveTextContent('하반기 패스');
+    expect(second).toHaveAttribute('href', '/all-in-one-pass/5');
+    expect(third).toHaveTextContent('마이페이지');
   });
 });

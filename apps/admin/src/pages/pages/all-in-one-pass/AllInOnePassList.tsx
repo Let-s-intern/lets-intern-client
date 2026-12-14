@@ -1,18 +1,20 @@
 import EmptyContainer from '@/common/container/EmptyContainer';
 import LoadingContainer from '@/common/loading/LoadingContainer';
 import { useGetAllInOnePassListQuery } from '@/api/all-in-one-pass/usePassList';
+import PassHeaderSettingDialog from '@/domain/all-in-one-pass/ui/PassHeaderSettingDialog';
 import { getListColumns } from '@/domain/all-in-one-pass/ui/list/columns';
 import Header from '@/domain/admin/ui/header/Header';
 import Heading from '@/domain/admin/ui/heading/Heading';
 import { usePaginationModelWithSearchParams } from '@/hooks/usePaginationModelWithSearchParams';
 import { Button } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { useNavigate } from 'react-router-dom';
 
 export default function AllInOnePassList() {
   const navigate = useNavigate();
+  const [headerSettingOpen, setHeaderSettingOpen] = useState(false);
 
   const { data, isLoading, error } = useGetAllInOnePassListQuery();
   const list = useMemo(() => data ?? [], [data]);
@@ -25,14 +27,19 @@ export default function AllInOnePassList() {
     <main className="flex flex-col gap-5 p-6">
       <Header>
         <Heading>올인원패스 개설</Heading>
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<FaPlus size={12} />}
-          onClick={() => navigate('/all-in-one-pass/create')}
-        >
-          올인원패스 개설
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outlined" onClick={() => setHeaderSettingOpen(true)}>
+            헤더 설정
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<FaPlus size={12} />}
+            onClick={() => navigate('/all-in-one-pass/create')}
+          >
+            올인원패스 개설
+          </Button>
+        </div>
       </Header>
 
       {isLoading ? (
@@ -52,6 +59,11 @@ export default function AllInOnePassList() {
           onPaginationModelChange={handlePaginationModelChange}
         />
       )}
+
+      <PassHeaderSettingDialog
+        open={headerSettingOpen}
+        onClose={() => setHeaderSettingOpen(false)}
+      />
     </main>
   );
 }
