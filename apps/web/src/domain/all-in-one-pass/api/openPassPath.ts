@@ -40,26 +40,25 @@ export function withQuery(path: string, params: SearchParams): string {
 }
 
 /**
- * 가장 최근에 등록된 올인원 패스 ID. 판매 중이든 마감됐든 상관없다.
+ * 이 패스의 판매가 끝났는지. 공개 API GET /membership/{id} 의 deadline(KST) 이 지났으면 true.
  *
- * 지난 패스 랜딩(`/all-in-one-pass/{id}`)으로 들어온 사람을 최신 패스로 보낼 때 쓴다 (LC-3624).
- * 마감된 패스만 남아 있으면 그 패스가 최신이라 이동하지 않는다.
- * 목록이 비었거나 API 가 실패하면 null — 보내지 말고 들어온 페이지를 그대로 보여준다.
+ * 마감된 지난 패스 랜딩(`/all-in-one-pass/{id}`)으로 들어온 사람만 판매 중인 패스로 보낼 때 쓴다.
+ * 판매 중인 패스는 여러 개여도 각자 연다 (LC-3745).
+ * 마감일이 없거나 API 가 실패하면 false — 보내지 말고 들어온 페이지를 그대로 보여준다.
  */
-export async function fetchLatestPassId(): Promise<number | null> {
+export async function isPassEnded(membershipId: number): Promise<boolean> {
   try {
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SERVER_API}/program?type=MEMBERSHIP&page=1&size=100`,
+      `${process.env.NEXT_PUBLIC_SERVER_API}/membership/${membershipId}`,
       { next: { revalidate: 300 } },
     );
-    if (!res.ok) return null;
+    if (!res.ok) return false;
 
     const { data } = await res.json();
-    const ids: number[] = (data?.programList ?? [])
-      .map((p: { programInfo?: { id?: number } }) => Number(p.programInfo?.id))
-      .filter((id: number) => id > 0);
-    return ids.length > 0 ? Math.max(...ids) : null;
+    if (!data?.deadline) return false;
+    // 서버 LocalDateTime 은 시간대 없는 KST
+    return new Date(`${data.deadline}+09:00`).getTime() < Date.now();
   } catch {
-    return null;
+    return false;
   }
 }

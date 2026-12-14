@@ -1,8 +1,4 @@
-import {
-  fetchLatestPassId,
-  fetchOpenPassPath,
-  withQuery,
-} from './openPassPath';
+import { fetchOpenPassPath, isPassEnded, withQuery } from './openPassPath';
 
 const mockFetch = (body: unknown, ok = true) => {
   global.fetch = jest.fn().mockResolvedValue({
@@ -54,26 +50,35 @@ describe('withQuery', () => {
   });
 });
 
-describe('fetchLatestPassId', () => {
-  const list = (...ids: number[]) => ({
-    data: { programList: ids.map((id) => ({ programInfo: { id } })) },
+describe('isPassEnded', () => {
+  // 2026-12-14 20:00 KST
+  const NOW = new Date('2026-12-14T20:00:00+09:00').getTime();
+  beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(NOW));
+  afterEach(() => jest.restoreAllMocks());
+
+  it('마감일(KST)이 지났으면 true', async () => {
+    mockFetch({ data: { deadline: '2026-11-02T00:00:00' } });
+    await expect(isPassEnded(1)).resolves.toBe(true);
   });
 
-  it('상태와 상관없이 가장 큰 ID 를 고른다', async () => {
-    mockFetch(list(1, 7, 3));
-    await expect(fetchLatestPassId()).resolves.toBe(7);
+  it('마감일이 남았으면 false', async () => {
+    mockFetch({ data: { deadline: '2027-02-02T00:00:00' } });
+    await expect(isPassEnded(6)).resolves.toBe(false);
   });
 
-  it('목록이 비면 null', async () => {
-    mockFetch(list());
-    await expect(fetchLatestPassId()).resolves.toBeNull();
+  it('마감일을 KST 로 읽는다 (UTC 로 읽으면 9시간 늦게 마감된다)', async () => {
+    mockFetch({ data: { deadline: '2026-12-14T19:30:00' } });
+    await expect(isPassEnded(7)).resolves.toBe(true);
   });
 
-  it('API 가 실패하면 null', async () => {
+  it('마감일이 없거나 API 가 실패하면 false', async () => {
+    mockFetch({ data: { deadline: null } });
+    await expect(isPassEnded(1)).resolves.toBe(false);
+
     mockFetch({}, false);
-    await expect(fetchLatestPassId()).resolves.toBeNull();
+    await expect(isPassEnded(1)).resolves.toBe(false);
 
     global.fetch = jest.fn().mockRejectedValue(new Error('down')) as jest.Mock;
-    await expect(fetchLatestPassId()).resolves.toBeNull();
+    await expect(isPassEnded(1)).resolves.toBe(false);
   });
 });
