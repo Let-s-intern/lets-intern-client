@@ -26,6 +26,14 @@ import { CATEGORY_LABELS, durationLabel } from '../constants';
  */
 const LIVE_ENTER_LEAD_MS = 20 * 60 * 1000;
 
+/**
+ * 종료 후 재입장 허용 시간 — 종료 30분 뒤까지.
+ *
+ * 세션이 종료 시각을 넘겨 이어질 때 잠깐 나간 사람이 다시 들어오지 못하는 일이
+ * 있었다(2026-12-13 CS). 라이브 피드백 모달, 웹 입장 화면과 같은 값이다.
+ */
+const LIVE_ENTER_GRACE_AFTER_END_MS = 30 * 60 * 1000;
+
 interface LiveMentoringSubmissionModalProps {
   /** 열려는 예약의 신청 id. `null` 이면 모달이 닫힌 상태이며 조회도 하지 않는다. */
   applicationId: number | null;
@@ -414,13 +422,15 @@ const SubmissionModalBody = ({
     data?.reservationEndAt ?? null,
   );
 
-  // 입장 게이트 — 시작 20분 전부터 종료 전까지만 활성. 라이브 피드백과 같은 리드타임을
+  // 입장 게이트 — 시작 20분 전부터 종료 30분 후까지 활성. 라이브 피드백과 같은 규칙을
   // 쓴다. 두 화면이 다른 규칙이면 멘토가 "왜 저기선 되고 여기선 안 되지" 를 겪는다.
   const canEnterLive =
     !isPreparingRoom &&
     (countdown.status === 'during' ||
       (countdown.status === 'before' &&
-        countdown.remainingMs <= LIVE_ENTER_LEAD_MS));
+        countdown.remainingMs <= LIVE_ENTER_LEAD_MS) ||
+      (countdown.status === 'after' &&
+        countdown.endedAgoMs < LIVE_ENTER_GRACE_AFTER_END_MS));
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

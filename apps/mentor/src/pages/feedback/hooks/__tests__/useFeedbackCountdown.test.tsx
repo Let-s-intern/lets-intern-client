@@ -73,6 +73,7 @@ describe('useFeedbackCountdown', () => {
     expect(result.current.status).toBe('after');
     expect(result.current.label).toBe('종료됨');
     expect(result.current.remainingMs).toBe(0);
+    expect(result.current.endedAgoMs).toBe(30 * 60 * 1000);
   });
 
   it('1초마다 tick이 발생해 라벨이 갱신된다', () => {

@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from 'react';
 
-import { LIVE_ENTER_LEAD_MS } from '../constants/live';
+import {
+  LIVE_ENTER_GRACE_AFTER_END_MS,
+  LIVE_ENTER_LEAD_MS,
+} from '../constants/live';
 
 interface Props {
   startDate?: string | null;
@@ -43,7 +46,8 @@ function formatCountdown(ms: number): string {
  * 현재 시각 기준 버튼 상태 계산 (순수함수 — 테스트 용이).
  * - 시작 20분 전 이전 → 비활성 "입장까지 N시간 N분"
  * - 20분 전 ~ 종료 → 활성 "라이브 입장하기 · 시작까지 N분" (시작 후엔 "진행 중")
- * - 종료 후 → 비활성 "종료된 세션"
+ * - 종료 ~ 종료 30분 후 → 활성 "라이브 입장하기 · 종료 시간 지남" (재입장용)
+ * - 종료 30분 후 → 비활성 "종료된 세션"
  */
 export function computeButtonState(
   now: number,
@@ -57,7 +61,7 @@ export function computeButtonState(
   const end = new Date(endDate).getTime();
   const openAt = start - LIVE_ENTER_LEAD_MS;
 
-  if (now >= end) {
+  if (now >= end + LIVE_ENTER_GRACE_AFTER_END_MS) {
     return { phase: 'ended', label: '종료된 세션', active: false };
   }
   if (now < openAt) {
@@ -74,9 +78,17 @@ export function computeButtonState(
       active: true,
     };
   }
+  if (now < end) {
+    return {
+      phase: 'open',
+      label: `라이브 입장하기 · 진행 중 · ${formatCountdown(end - now)}`,
+      active: true,
+    };
+  }
+  // 종료 시각을 넘겨 이어지는 세션에서 잠깐 나간 사람이 다시 들어올 수 있게 둔다.
   return {
     phase: 'open',
-    label: `라이브 입장하기 · 진행 중 · ${formatCountdown(end - now)}`,
+    label: '라이브 입장하기 · 종료 시간 지남',
     active: true,
   };
 }

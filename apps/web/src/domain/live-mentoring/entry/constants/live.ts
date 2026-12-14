@@ -16,3 +16,11 @@ export const LIVE_ENTER_LEAD_MS = 20 * 60 * 1000;
  * 입장이 가까워질 때까지는 버튼을 두지 않는다.
  */
 export const LIVE_ENTER_VISIBLE_BEFORE_MS = 60 * 60 * 1000;
+
+/**
+ * 종료 후 재입장을 허용하는 시간 — 종료 30분 뒤까지.
+ *
+ * 세션은 종료 시각을 넘겨 이어지기도 한다. 그때 잠깐 나간 사람이 다시 들어오지
+ * 못하는 일이 있었다(2026-12-13 CS). 라이브 피드백과 같은 값이다.
+ */
+export const LIVE_ENTER_GRACE_AFTER_END_MS = 30 * 60 * 1000;

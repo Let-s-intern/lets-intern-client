@@ -62,6 +62,9 @@ const EMPTY_PLACEHOLDER = '-';
 /** 라이브 입장하기 활성화 리드타임 — 시작 20분 전부터 입장 가능. */
 const LIVE_ENTER_LEAD_MS = 20 * 60 * 1000;
 
+/** 종료 후 재입장 허용 시간 — 종료 30분 뒤까지. 1대1 멘토링 모달과 같은 값이다. */
+const LIVE_ENTER_GRACE_AFTER_END_MS = 30 * 60 * 1000;
+
 /** "피드백 참여" 라벨 옆 ⓘ 툴팁 안내 문구. */
 const PARTICIPATION_TOOLTIP_TEXT =
   '피드백 종료 후 멘티 참여 상태를 저장해주세요. 참여 여부 저장 후 진행 완료 및 정산 대상에 반영됩니다.';
@@ -267,14 +270,16 @@ const LiveFeedbackReservationModal = ({
 
   const countdown = useFeedbackCountdown(startIso, endIso);
 
-  // 라이브 입장 게이트 — 시작 20분 전(LIVE_ENTER_LEAD_MS)부터 종료 전까지만 활성.
-  // 종료 후('after')·20분 전 이전·회의실 준비 중에는 비활성.
+  // 라이브 입장 게이트 — 시작 20분 전(LIVE_ENTER_LEAD_MS)부터 종료 30분 후
+  // (LIVE_ENTER_GRACE_AFTER_END_MS)까지 활성. 그 밖·회의실 준비 중에는 비활성.
   const canEnterLive =
     feedbackId != null &&
     !isPreparingRoom &&
     (countdown.status === 'during' ||
       (countdown.status === 'before' &&
-        countdown.remainingMs <= LIVE_ENTER_LEAD_MS));
+        countdown.remainingMs <= LIVE_ENTER_LEAD_MS) ||
+      (countdown.status === 'after' &&
+        countdown.endedAgoMs < LIVE_ENTER_GRACE_AFTER_END_MS));
 
   // 회의실 URL — BE 가 합성한 `meetingUrl`(= jitsi base + 랜덤 meetingRoom)을 그대로 사용.
   // 멘토/멘티/어드민이 동일 feedbackId 의 동일 meetingUrl 을 받아 같은 방으로 수렴하며,
@@ -1050,10 +1055,10 @@ const LiveFeedbackReservationModal = ({
                     구글 캘린더에 추가
                   </a>
                 )}
-                {/* 라이브 입장하기 — 시작 20분 전(LIVE_ENTER_LEAD_MS)부터 종료 전까지 활성.
+                {/* 라이브 입장하기 — 시작 20분 전(LIVE_ENTER_LEAD_MS)부터 종료 30분 후까지 활성.
                   데드락 방지: meetingUrl 이 없어도(아직 회의실 미생성) 멘토는 입장 가능.
                   클릭 시 handleEnterLive 가 헬스체크 + meeting-url PATCH 로 회의실을 생성한다.
-                  시작 20분 전 이전·종료 후·회의실 준비 중에는 비활성(canEnterLive). */}
+                  시작 20분 전 이전·종료 30분 후·회의실 준비 중에는 비활성(canEnterLive). */}
                 <button
                   type="button"
                   disabled={!canEnterLive}
