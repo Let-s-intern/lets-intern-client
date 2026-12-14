@@ -18,6 +18,8 @@ export interface FeedbackCountdownResult {
   label: string;
   /** 종료까지 남은 ms (during일 때만 양수). 그 외 0 또는 음수. */
   remainingMs: number;
+  /** 종료 후 지난 ms (after일 때만 양수). 그 외 0. 종료 후 재입장 허용 판단에 쓴다. */
+  endedAgoMs: number;
 }
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -43,13 +45,13 @@ function computeStatus(
   nowMs: number,
 ): FeedbackCountdownResult {
   if (!startDate || !endDate) {
-    return { status: 'before', label: '', remainingMs: 0 };
+    return { status: 'before', label: '', remainingMs: 0, endedAgoMs: 0 };
   }
 
   const startMs = dayjs(startDate).valueOf();
   const endMs = dayjs(endDate).valueOf();
   if (Number.isNaN(startMs) || Number.isNaN(endMs)) {
-    return { status: 'before', label: '', remainingMs: 0 };
+    return { status: 'before', label: '', remainingMs: 0, endedAgoMs: 0 };
   }
 
   if (nowMs < startMs) {
@@ -58,6 +60,7 @@ function computeStatus(
       status: 'before',
       label: formatBeforeLabel(diff),
       remainingMs: diff,
+      endedAgoMs: 0,
     };
   }
   if (nowMs < endMs) {
@@ -65,9 +68,15 @@ function computeStatus(
       status: 'during',
       label: '진행 중',
       remainingMs: endMs - nowMs,
+      endedAgoMs: 0,
     };
   }
-  return { status: 'after', label: '종료됨', remainingMs: 0 };
+  return {
+    status: 'after',
+    label: '종료됨',
+    remainingMs: 0,
+    endedAgoMs: nowMs - endMs,
+  };
 }
 
 /**

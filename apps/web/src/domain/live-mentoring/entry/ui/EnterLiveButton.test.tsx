@@ -5,7 +5,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { act } from 'react';
 
 import EnterLiveButton, { computeButtonState } from './EnterLiveButton';
-import { LIVE_ENTER_LEAD_MS } from '../constants/live';
+import {
+  LIVE_ENTER_GRACE_AFTER_END_MS,
+  LIVE_ENTER_LEAD_MS,
+} from '../constants/live';
 
 const START = new Date('2026-06-13T10:00:00+09:00').getTime();
 const END = new Date('2026-06-13T11:00:00+09:00').getTime();
@@ -35,8 +38,26 @@ describe('computeButtonState', () => {
     expect(s.label).toContain('라이브 입장하기');
   });
 
-  it('종료 후면 비활성 + "종료된 세션"', () => {
+  it('종료 후 30분 안이면 재입장할 수 있게 활성', () => {
     const s = computeButtonState(END + 1000, startISO, endISO);
+    expect(s.phase).toBe('open');
+    expect(s.active).toBe(true);
+    expect(s.label).toBe('라이브 입장하기 · 종료 시간 지남');
+
+    const last = computeButtonState(
+      END + LIVE_ENTER_GRACE_AFTER_END_MS - 1000,
+      startISO,
+      endISO,
+    );
+    expect(last.active).toBe(true);
+  });
+
+  it('종료 30분 후면 비활성 + "종료된 세션"', () => {
+    const s = computeButtonState(
+      END + LIVE_ENTER_GRACE_AFTER_END_MS,
+      startISO,
+      endISO,
+    );
     expect(s.phase).toBe('ended');
     expect(s.active).toBe(false);
     expect(s.label).toBe('종료된 세션');
