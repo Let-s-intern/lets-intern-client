@@ -23,13 +23,17 @@ const pass = (membershipId: number, title: string) => ({
   isVisible: true,
 });
 
-const mockServer = (headerItems: { membershipId: number; title: string }[]) =>
+const mockServer = (
+  displayMode: 'LIST' | 'DROPDOWN' | 'SEPARATE',
+  headerItems: { membershipId: number; title: string }[] = [],
+) =>
   get.mockImplementation((url: string) =>
     Promise.resolve({
       data: {
         data:
           url === '/admin/membership/header'
             ? {
+                displayMode,
                 items: headerItems.map((item, sortOrder) => ({
                   ...item,
                   sortOrder,
@@ -72,8 +76,8 @@ beforeEach(() => {
 });
 
 describe('올인원패스 헤더 설정 다이얼로그', () => {
-  it('저장된 패스가 없으면 목록으로 이동이 선택돼 있다', async () => {
-    mockServer([]);
+  it('목록으로 이동이 저장돼 있으면 그 방식으로 열리고 패스 목록이 없다', async () => {
+    mockServer('LIST');
 
     renderDialog();
 
@@ -81,15 +85,15 @@ describe('올인원패스 헤더 설정 다이얼로그', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
-  it('저장된 패스가 있으면 선택한 패스 노출로 열리고 그 순서가 위에 온다', async () => {
-    mockServer([
+  it('드롭다운으로 노출이 저장돼 있으면 그 방식으로 열리고 고른 순서가 위에 온다', async () => {
+    mockServer('DROPDOWN', [
       { membershipId: 6, title: '상반기 패스' },
       { membershipId: 5, title: '하반기 패스' },
     ]);
 
     renderDialog();
 
-    await waitFor(() => expect(radio('선택한 패스 노출')).toBeChecked());
+    await waitFor(() => expect(radio('드롭다운으로 노출')).toBeChecked());
     expect(
       screen
         .getAllByRole('checkbox')
@@ -101,17 +105,27 @@ describe('올인원패스 헤더 설정 다이얼로그', () => {
     ).not.toBeChecked();
   });
 
-  it('목록으로 이동으로 저장하면 빈 배열을 보내고 닫힌다', async () => {
-    const user = userEvent.setup();
-    mockServer([{ membershipId: 6, title: '상반기 패스' }]);
+  it('헤더에 각각 노출이 저장돼 있으면 그 방식으로 열리고 패스 목록이 보인다', async () => {
+    mockServer('SEPARATE', [{ membershipId: 6, title: '상반기 패스' }]);
 
     renderDialog();
-    await waitFor(() => expect(radio('선택한 패스 노출')).toBeChecked());
+
+    await waitFor(() => expect(radio('헤더에 각각 노출')).toBeChecked());
+    expect(screen.getByRole('checkbox', { name: '상반기 패스' })).toBeChecked();
+  });
+
+  it('목록으로 이동으로 저장하면 빈 배열을 보내고 닫힌다', async () => {
+    const user = userEvent.setup();
+    mockServer('DROPDOWN', [{ membershipId: 6, title: '상반기 패스' }]);
+
+    renderDialog();
+    await waitFor(() => expect(radio('드롭다운으로 노출')).toBeChecked());
     await user.click(radio('목록으로 이동'));
     await user.click(saveButton());
 
     await waitFor(() =>
       expect(put).toHaveBeenCalledWith('/admin/membership/header', {
+        displayMode: 'LIST',
         membershipIdList: [],
       }),
     );
@@ -121,42 +135,54 @@ describe('올인원패스 헤더 설정 다이얼로그', () => {
     ).toBeInTheDocument();
   });
 
-  it('체크한 순서와 위·아래로 바꾼 순서대로 보낸다', async () => {
-    const user = userEvent.setup();
-    mockServer([]);
+  it.each([
+    ['드롭다운으로 노출', 'DROPDOWN'],
+    ['헤더에 각각 노출', 'SEPARATE'],
+  ])(
+    '%s 은 체크한 순서와 위·아래로 바꾼 순서대로 보낸다',
+    async (label, displayMode) => {
+      const user = userEvent.setup();
+      mockServer('LIST');
 
-    renderDialog();
-    await waitFor(() => expect(radio('목록으로 이동')).toBeChecked());
-    await user.click(radio('선택한 패스 노출'));
-    await user.click(screen.getByRole('checkbox', { name: '하반기 패스' }));
-    await user.click(screen.getByRole('checkbox', { name: '상반기 패스' }));
-    await user.click(screen.getByRole('button', { name: '상반기 패스 위로' }));
-    await user.click(saveButton());
+      renderDialog();
+      await waitFor(() => expect(radio('목록으로 이동')).toBeChecked());
+      await user.click(radio(label));
+      await user.click(screen.getByRole('checkbox', { name: '하반기 패스' }));
+      await user.click(screen.getByRole('checkbox', { name: '상반기 패스' }));
+      await user.click(
+        screen.getByRole('button', { name: '상반기 패스 위로' }),
+      );
+      await user.click(saveButton());
 
-    await waitFor(() =>
-      expect(put).toHaveBeenCalledWith('/admin/membership/header', {
-        membershipIdList: [6, 5],
-      }),
-    );
-  });
+      await waitFor(() =>
+        expect(put).toHaveBeenCalledWith('/admin/membership/header', {
+          displayMode,
+          membershipIdList: [6, 5],
+        }),
+      );
+    },
+  );
 
-  it('선택한 패스 노출인데 하나도 고르지 않으면 저장할 수 없다', async () => {
-    const user = userEvent.setup();
-    mockServer([{ membershipId: 6, title: '상반기 패스' }]);
+  it.each(['드롭다운으로 노출', '헤더에 각각 노출'])(
+    '%s 인데 하나도 고르지 않으면 저장할 수 없다',
+    async (label) => {
+      const user = userEvent.setup();
+      mockServer('LIST');
 
-    renderDialog();
-    await waitFor(() => expect(radio('선택한 패스 노출')).toBeChecked());
-    await user.click(screen.getByRole('checkbox', { name: '상반기 패스' }));
+      renderDialog();
+      await waitFor(() => expect(radio('목록으로 이동')).toBeChecked());
+      await user.click(radio(label));
 
-    expect(saveButton()).toBeDisabled();
-    expect(
-      screen.getByText('패스를 1개 이상 선택해 주세요.'),
-    ).toBeInTheDocument();
-  });
+      expect(saveButton()).toBeDisabled();
+      expect(
+        screen.getByText('패스를 1개 이상 선택해 주세요.'),
+      ).toBeInTheDocument();
+    },
+  );
 
   it('저장에 실패하면 서버 메시지를 스낵바로 알리고 닫지 않는다', async () => {
     const user = userEvent.setup();
-    mockServer([]);
+    mockServer('LIST');
     put.mockRejectedValue(new Error('존재하지 않는 멤버십입니다.'));
 
     renderDialog();
