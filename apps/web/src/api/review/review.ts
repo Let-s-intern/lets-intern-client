@@ -223,6 +223,10 @@ export const useCreateLiveMentoringReviewMutation = (applicationId: number) => {
       queryClient.invalidateQueries({
         queryKey: [...LIVE_MENTORING_ENTRY_QUERY_KEY, applicationId],
       });
+      // 마이페이지 후기 탭에서 쓴 경우 카드를 "작성된 후기"로 옮긴다.
+      queryClient.invalidateQueries({
+        queryKey: getAllApplicationsForReviewQueryKey,
+      });
     },
   });
 };

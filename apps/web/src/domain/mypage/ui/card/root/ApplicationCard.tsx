@@ -1,5 +1,6 @@
 import { MypageApplication } from '@/api/application';
 import HybridLink from '@/common/HybridLink';
+import LiveMentoringReviewModal from '@/domain/live-mentoring/entry/ui/LiveMentoringReviewModal';
 import { getReportThumbnail } from '@/domain/mypage/credit/ui/CreditListItem';
 import dayjs from '@/lib/dayjs';
 import { ChallengePricePlan } from '@/schema';
@@ -30,16 +31,22 @@ const ApplicationCard = ({
     isOpen: false,
     paymentId: 0,
   });
+  const [isMentoringReviewOpen, setIsMentoringReviewOpen] = useState(false);
+
+  const isLiveMentoring = application.programType === 'LIVE_MENTORING';
 
   const thumbnail =
     application.programType === 'REPORT' && application.reportType
       ? getReportThumbnail(application.reportType)
       : (application.programThumbnail ?? '');
 
+  // 1:1 멘토링 상세는 멘토 ID 로 열리는데, 이 목록의 programId 는 멘토링 상품 ID 라 목록으로 보낸다.
   const programLink =
     application.programType === 'REPORT'
       ? '/report/management'
-      : `/program/${application.programType?.toLowerCase()}/${application.programId}`;
+      : isLiveMentoring
+        ? '/live-mentoring'
+        : `/program/${application.programType?.toLowerCase()}/${application.programId}`;
 
   const getChallengePlanLabel = (pricePlanType: ChallengePricePlan | null) => {
     switch (pricePlanType) {
@@ -117,7 +124,27 @@ const ApplicationCard = ({
             챌린지 대시보드
           </LinkButton>
         )}
-      {hasReviewButton && (
+      {/* 1:1 멘토링 후기는 별점+내용 모달로 쓰고, 작성한 후기를 다시 볼 화면은 없다. */}
+      {hasReviewButton &&
+        isLiveMentoring &&
+        reviewType === 'CREATE' &&
+        application.id != null && (
+          <>
+            <button
+              type="button"
+              onClick={() => setIsMentoringReviewOpen(true)}
+              className="review_button flex w-full items-center justify-center gap-1 whitespace-nowrap rounded-sm border-2 border-primary-xlight bg-neutral-100 px-5 py-1 text-xsmall14 font-semibold text-neutral-35 md:w-auto md:py-2 md:text-xsmall16"
+            >
+              후기 작성하기
+            </button>
+            <LiveMentoringReviewModal
+              isOpen={isMentoringReviewOpen}
+              onClose={() => setIsMentoringReviewOpen(false)}
+              applicationId={application.id}
+            />
+          </>
+        )}
+      {hasReviewButton && !isLiveMentoring && (
         <LinkButton
           to={`/mypage/review/${
             reviewType === 'CREATE' ? 'new/' : ''
