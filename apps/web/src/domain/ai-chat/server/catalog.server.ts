@@ -345,7 +345,9 @@ export async function getCatalog(): Promise<CatalogItem[]> {
           challengeVersionId: null,
         },
       };
-    });
+    })
+    // 최근 등록한 프로그램이 카탈로그 앞에 오게 id 내림차순으로 둔다
+    .sort((a, b) => b.programInfo.id - a.programInfo.id);
 
   // 버전 행은 같은 프로그램 id 를 공유하므로 상세 조회는 한 번만 한다
   const priceByProgram = new Map<string, Promise<AiChatPrice | null>>();

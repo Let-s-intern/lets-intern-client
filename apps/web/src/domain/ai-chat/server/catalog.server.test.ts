@@ -5,7 +5,7 @@ import type { MagnetRow } from './catalog.server';
 
 jest.mock('server-only', () => ({}));
 
-const { toMagnetItems, toPublicItem } =
+const { getCatalog, toMagnetItems, toPublicItem } =
   require('./catalog.server') as typeof import('./catalog.server');
 
 const NOW = new Date('2026-12-09T12:00:00');
@@ -94,6 +94,29 @@ describe('toMagnetItems', () => {
     expect(items[1].searchText).toContain('자료');
     expect(items[3].searchText).toContain('자기소개서 2주 완성 챌린지');
     expect(items[3].searchText).toContain('출시알림');
+  });
+});
+
+describe('getCatalog', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('프로그램은 id 내림차순(최근 등록 먼저)으로 넣는다', async () => {
+    const programList = [3, 10, 7].map((id) => ({
+      programInfo: { id, programType: 'VOD', title: `VOD ${id}` },
+    }));
+    global.fetch = jest.fn(async (url: string) =>
+      url.includes('/program?') && !url.includes('type=MEMBERSHIP')
+        ? { ok: true, json: async () => ({ data: { programList } }) }
+        : { ok: false },
+    ) as unknown as typeof fetch;
+
+    const catalog = await getCatalog();
+
+    expect(catalog.map((i) => i.key)).toEqual(['P10-0', 'P7-0', 'P3-0']);
   });
 });
 
