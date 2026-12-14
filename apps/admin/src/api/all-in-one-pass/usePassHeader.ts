@@ -3,17 +3,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 /**
- * 헤더 올인원패스 메뉴 설정 (LC-3746).
+ * 헤더 올인원패스 메뉴 설정 (LC-3746, 표시 방식 LC-3747).
  *
- * 선택한 패스가 있으면 "선택한 패스 노출", 비어 있으면 "목록으로 이동"이다.
+ * LIST 목록으로 이동, DROPDOWN 드롭다운으로 노출, SEPARATE 헤더에 각각 노출.
  */
 
 const PATH = '/admin/membership/header';
 
 export const passHeaderQueryKey = ['admin', 'membershipHeader'];
 
-/** `GET /api/v1/admin/membership/header` 판매 여부와 무관하게 선택한 전부, sortOrder 오름차순 */
+const passHeaderDisplayModeSchema = z.enum(['LIST', 'DROPDOWN', 'SEPARATE']);
+export type PassHeaderDisplayMode = z.infer<typeof passHeaderDisplayModeSchema>;
+
+/** `GET /api/v1/admin/membership/header` items 는 판매 여부와 무관하게 선택한 전부, sortOrder 오름차순 */
 const passHeaderSchema = z.object({
+  displayMode: passHeaderDisplayModeSchema,
   items: z.array(
     z.object({
       membershipId: z.number(),
@@ -29,11 +33,11 @@ export const usePassHeaderQuery = (enabled: boolean) =>
     queryKey: passHeaderQueryKey,
     queryFn: async () => {
       const res = await axios.get(PATH);
-      return passHeaderSchema.parse(res.data.data).items;
+      return passHeaderSchema.parse(res.data.data);
     },
   });
 
-/** `PUT /api/v1/admin/membership/header` 보낸 순서대로 전체를 바꾼다. 빈 배열 = 목록으로 이동 */
+/** `PUT /api/v1/admin/membership/header` 보낸 순서대로 전체를 바꾼다. LIST 는 빈 배열 */
 export const usePutPassHeaderMutation = ({
   onSuccess,
   onError,
@@ -43,8 +47,10 @@ export const usePutPassHeaderMutation = ({
 } = {}) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (membershipIdList: number[]) =>
-      axios.put(PATH, { membershipIdList }),
+    mutationFn: (body: {
+      displayMode: PassHeaderDisplayMode;
+      membershipIdList: number[];
+    }) => axios.put(PATH, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: passHeaderQueryKey });
       onSuccess?.();

@@ -9,7 +9,11 @@ export interface MembershipNavEntry {
   activePath: string;
   /** 현재 판매 중인 패스가 있는지 */
   isOpen: boolean;
-  /** 어드민이 "선택한 패스 노출"로 2개 이상 골랐을 때만 있다. 헤더는 드롭다운·여러 줄로 그린다 */
+  /**
+   * 어드민이 드롭다운·각각 노출로 2개 이상 골랐을 때만 있다(items 와 함께).
+   * 데스크톱은 DROPDOWN 이면 "올인원패스" 드롭다운, SEPARATE 면 패스마다 최상위 메뉴. 모바일 드로어는 둘 다 여러 줄
+   */
+  displayMode?: 'DROPDOWN' | 'SEPARATE';
   items?: { title: string; href: string }[];
 }
 
@@ -37,9 +41,9 @@ const passEntry = (
  * 현재 판매 중인(노출 ON + 판매기간 내) 패스가 1개면 그 패스의 제목을 띄우고 랜딩으로,
  * 0개면 "올인원패스" 문구로 프로그램 목록으로 연결.
  *
- * 2개 이상이면 어드민 헤더 설정(GET /membership/header, LC-3746)을 따른다.
- * 고른 패스가 2개 이상이면 "올인원패스" 드롭다운(items), 1개면 그 패스로 바로,
- * 없으면 "올인원패스" 문구로 프로그램 목록.
+ * 2개 이상이면 어드민 헤더 설정(GET /membership/header, LC-3746·LC-3747)을 따른다.
+ * 고른 패스가 2개 이상이면 표시 방식(displayMode)과 items, 1개면 방식과 무관하게 그 패스로 바로,
+ * 없거나 LIST 면 "올인원패스" 문구로 프로그램 목록.
  */
 export function useMembershipNavEntry(): MembershipNavEntry {
   const { data: open } = useGetOpenMembershipPrivilege();
@@ -48,9 +52,7 @@ export function useMembershipNavEntry(): MembershipNavEntry {
   const { data: landing } = useGetAllInOnePassLanding(
     multiOpen ? 0 : membershipId,
   );
-  const { data: headerItems = [] } = useGetMembershipHeader({
-    enabled: multiOpen,
-  });
+  const { data: header } = useGetMembershipHeader({ enabled: multiOpen });
 
   if (!multiOpen) {
     return membershipId > 0 && landing?.title
@@ -58,14 +60,17 @@ export function useMembershipNavEntry(): MembershipNavEntry {
       : FALLBACK_ENTRY;
   }
 
-  if (headerItems.length === 1) {
-    return passEntry(headerItems[0].membershipId, headerItems[0].title);
+  if (!header || header.displayMode === 'LIST') return FALLBACK_ENTRY;
+
+  if (header.items.length === 1) {
+    return passEntry(header.items[0].membershipId, header.items[0].title);
   }
 
-  if (headerItems.length >= 2) {
+  if (header.items.length >= 2) {
     return {
       ...FALLBACK_ENTRY,
-      items: headerItems.map((item) => ({
+      displayMode: header.displayMode,
+      items: header.items.map((item) => ({
         title: item.title,
         href: passHref(item.membershipId),
       })),

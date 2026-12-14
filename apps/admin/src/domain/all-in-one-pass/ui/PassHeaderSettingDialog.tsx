@@ -1,4 +1,5 @@
 import {
+  PassHeaderDisplayMode,
   usePassHeaderQuery,
   usePutPassHeaderMutation,
 } from '@/api/all-in-one-pass/usePassHeader';
@@ -25,18 +26,17 @@ import {
 import { useState } from 'react';
 import { FaArrowDown, FaArrowUp } from 'react-icons/fa';
 
-type Mode = 'LIST' | 'SELECTED';
-
 interface Props {
   open: boolean;
   onClose: () => void;
 }
 
 /**
- * 헤더 올인원패스 메뉴 설정 (LC-3746). 판매 중인 패스가 2개 이상일 때만 쓰인다.
+ * 헤더 올인원패스 메뉴 설정 (LC-3746, LC-3747). 판매 중인 패스가 2개 이상일 때만 쓰인다.
  *
  * 목록으로 이동: "올인원패스" 하나로 프로그램 목록에 연결
- * 선택한 패스 노출: 고른 패스들을 정한 순서로 드롭다운에 노출
+ * 드롭다운으로 노출: 고른 패스들을 정한 순서로 "올인원패스" 드롭다운에 노출
+ * 헤더에 각각 노출: 고른 패스들을 정한 순서로 헤더 최상위 메뉴에 하나씩 노출
  */
 export default function PassHeaderSettingDialog({ open, onClose }: Props) {
   const passQuery = useGetAllInOnePassListQuery();
@@ -48,7 +48,8 @@ export default function PassHeaderSettingDialog({ open, onClose }: Props) {
       {passQuery.data && headerQuery.data ? (
         <PassHeaderForm
           passes={passQuery.data}
-          savedIds={headerQuery.data.map((item) => item.membershipId)}
+          savedMode={headerQuery.data.displayMode}
+          savedIds={headerQuery.data.items.map((item) => item.membershipId)}
           onClose={onClose}
         />
       ) : (
@@ -70,18 +71,18 @@ export default function PassHeaderSettingDialog({ open, onClose }: Props) {
 
 function PassHeaderForm({
   passes,
+  savedMode,
   savedIds,
   onClose,
 }: {
   passes: AllInOnePassListItem[];
+  savedMode: PassHeaderDisplayMode;
   savedIds: number[];
   onClose: () => void;
 }) {
   const { snackbar } = useAdminSnackbar();
   // 다이얼로그가 닫히면 이 폼이 언마운트되므로, 열 때마다 저장된 값으로 다시 시작한다
-  const [mode, setMode] = useState<Mode>(
-    savedIds.length > 0 ? 'SELECTED' : 'LIST',
-  );
+  const [mode, setMode] = useState(savedMode);
   const [selectedIds, setSelectedIds] = useState(() =>
     savedIds.filter((id) => passes.some((pass) => pass.id === id)),
   );
@@ -121,7 +122,7 @@ function PassHeaderForm({
         </p>
         <RadioGroup
           value={mode}
-          onChange={(_, value) => setMode(value as Mode)}
+          onChange={(_, value) => setMode(value as PassHeaderDisplayMode)}
         >
           <FormControlLabel
             value="LIST"
@@ -129,13 +130,18 @@ function PassHeaderForm({
             label="목록으로 이동"
           />
           <FormControlLabel
-            value="SELECTED"
+            value="DROPDOWN"
             control={<Radio size="small" />}
-            label="선택한 패스 노출"
+            label="드롭다운으로 노출"
+          />
+          <FormControlLabel
+            value="SEPARATE"
+            control={<Radio size="small" />}
+            label="헤더에 각각 노출"
           />
         </RadioGroup>
 
-        {mode === 'SELECTED' && (
+        {mode !== 'LIST' && (
           <ul className="mt-2 flex flex-col border-t border-neutral-80">
             {orderedPasses.map((pass) => {
               const order = selectedIds.indexOf(pass.id);
@@ -197,7 +203,12 @@ function PassHeaderForm({
         <Button
           variant="contained"
           disabled={!canSave || putHeader.isPending}
-          onClick={() => putHeader.mutate(mode === 'LIST' ? [] : selectedIds)}
+          onClick={() =>
+            putHeader.mutate({
+              displayMode: mode,
+              membershipIdList: mode === 'LIST' ? [] : selectedIds,
+            })
+          }
         >
           저장
         </Button>
