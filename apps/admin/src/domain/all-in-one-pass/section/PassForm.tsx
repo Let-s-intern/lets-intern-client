@@ -76,6 +76,12 @@ export default function PassForm({
             onMentoringChange={(mentoringCouponAutoIssue) =>
               patch({ mentoringCouponAutoIssue })
             }
+            mentoringCouponDiscount={input.landing.mentoringCouponDiscount}
+            onMentoringDiscountChange={(mentoringCouponDiscount) =>
+              patch({
+                landing: { ...input.landing, mentoringCouponDiscount },
+              })
+            }
             onSavePlan={onSavePlan}
             onDeletePlan={onDeletePlan}
           />
