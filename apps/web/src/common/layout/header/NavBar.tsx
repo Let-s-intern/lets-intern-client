@@ -164,8 +164,9 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
             <Link
               href="/b2b"
               className={twMerge(
-                'b2b_landing_click text-xs font-medium text-neutral-45 transition-colors hover:text-neutral-0',
-                pathname.startsWith('/b2b') && 'text-neutral-0',
+                'b2b_landing_click rounded-xs border border-neutral-80 bg-white px-3 py-1 text-xs font-semibold text-neutral-30 transition-colors hover:border-neutral-0 hover:bg-neutral-95 hover:text-neutral-0',
+                pathname.startsWith('/b2b') &&
+                  'border-neutral-0 text-neutral-0',
               )}
             >
               기업 서비스
