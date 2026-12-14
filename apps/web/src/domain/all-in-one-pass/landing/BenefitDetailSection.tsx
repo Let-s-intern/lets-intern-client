@@ -23,6 +23,8 @@ interface Props {
   benefitLexical: string;
   /** VOD 옵션 추가결제 판매 여부. 꺼져 있으면 VOD 탭에서 옵션 안내를 숨긴다 */
   vodOptionOnSale: boolean;
+  /** 멘토링 쿠폰 할인율(%). 쿠폰 이미지의 빈 숫자 자리에 오버레이한다 */
+  mentoringCouponDiscount: number;
 }
 
 // 머리말. VOD 탭이 없으면 VOD 를 빼고, 옵션 판매 중이면 패스 포함이 아니라 옵션으로 말한다 (LC-3533)
@@ -45,6 +47,7 @@ export default function BenefitDetailSection({
   playbookLexical,
   benefitLexical,
   vodOptionOnSale,
+  mentoringCouponDiscount,
 }: Props) {
   const playbookRoot = parseLexicalRoot(playbookLexical);
   const benefitRoot = parseLexicalRoot(benefitLexical);
@@ -131,16 +134,24 @@ export default function BenefitDetailSection({
           </p>
 
           {activeTab.image ? (
-            <div className="mx-auto mt-8 flex max-w-[893px] flex-col md:mt-10">
-              <picture>
-                {activeTab.imageMobile && (
-                  <source
-                    media="(max-width: 767px)"
-                    srcSet={activeTab.imageMobile}
-                  />
+            <div className="mt-3 flex w-full flex-col md:mt-10">
+              <div className="relative mx-auto w-full max-w-[622px] [container-type:inline-size]">
+                <picture>
+                  {activeTab.imageMobile && (
+                    <source
+                      media="(max-width: 767px)"
+                      srcSet={activeTab.imageMobile}
+                    />
+                  )}
+                  <img alt={title} className="w-full" src={activeTab.image} />
+                </picture>
+                {/* 쿠폰 이미지의 빈 숫자 자리에 할인율을 올린다. 좌표는 "%" 글자 기준(우측정렬) */}
+                {activeTab.key === 'mentoring' && (
+                  <span className="pointer-events-none absolute bottom-[48.2%] right-[71.4%] text-[14cqw] font-extrabold leading-none text-white md:bottom-[48.8%] md:right-[72.6%] md:text-[14.1cqw]">
+                    {mentoringCouponDiscount}
+                  </span>
                 )}
-                <img alt={title} className="w-full" src={activeTab.image} />
-              </picture>
+              </div>
               {activeTab.ctaHref && activeTab.ctaLabel && (
                 <a
                   href={activeTab.ctaHref}

@@ -42,7 +42,14 @@ export interface LandingDescription {
   vodCount: number;
   reviews: LandingReview[];
   finalCta: { title: string; description: string };
+  mentoringCouponDiscount: number;
 }
+
+const DEFAULT_MENTORING_COUPON_DISCOUNT = 50;
+const normalizeCouponDiscount = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 100
+    ? v
+    : DEFAULT_MENTORING_COUPON_DISCOUNT;
 
 export const emptyLandingDescription = (): LandingDescription => ({
   isFreeTemplate: false,
@@ -61,6 +68,7 @@ export const emptyLandingDescription = (): LandingDescription => ({
   vodCount: 0,
   reviews: [],
   finalCta: { title: '', description: '' },
+  mentoringCouponDiscount: DEFAULT_MENTORING_COUPON_DISCOUNT,
 });
 
 /** landingDescription(JSON) → LandingDescription (깨진 값 방어) */
@@ -112,6 +120,9 @@ export const parseLandingDescription = (
       title: parsed.finalCta?.title ?? '',
       description: parsed.finalCta?.description ?? '',
     },
+    mentoringCouponDiscount: normalizeCouponDiscount(
+      parsed.mentoringCouponDiscount,
+    ),
   };
 };
 
