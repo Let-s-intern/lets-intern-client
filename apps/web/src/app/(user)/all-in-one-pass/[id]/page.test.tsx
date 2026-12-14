@@ -6,9 +6,11 @@ jest.mock('next/navigation', () => ({
   unstable_rethrow: jest.fn(),
 }));
 
+// 1번만 마감, 열린 패스는 6번 하나
 jest.mock('@/domain/all-in-one-pass/api/openPassPath', () => ({
   ...jest.requireActual('@/domain/all-in-one-pass/api/openPassPath'),
-  fetchLatestPassId: () => Promise.resolve(1),
+  isPassEnded: (id: number) => Promise.resolve(id === 1),
+  fetchOpenPassPath: () => Promise.resolve('/all-in-one-pass/6'),
 }));
 
 jest.mock('@/domain/all-in-one-pass/flags', () => ({
@@ -29,15 +31,20 @@ const renderPage = (id: string, query: Record<string, string> = {}) =>
 describe('올인원 패스 랜딩 리다이렉트', () => {
   beforeEach(() => redirectMock.mockClear());
 
-  it('최신이 아닌 패스로 들어오면 최신 패스로 보낸다', async () => {
-    await renderPage('5', { utm_source: 'x' });
+  it('마감된 패스로 들어오면 판매 중인 패스로 보낸다', async () => {
+    await renderPage('1', { utm_source: 'x' });
     expect(redirectMock).toHaveBeenCalledWith(
-      '/all-in-one-pass/1?utm_source=x',
+      '/all-in-one-pass/6?utm_source=x',
     );
   });
 
-  it('어드민 미리보기(?preview=1)는 들어온 패스를 그대로 보여준다', async () => {
-    await renderPage('5', { preview: '1' });
+  it('판매 중인 패스는 ID 가 가장 크지 않아도 그대로 연다', async () => {
+    await renderPage('5');
+    expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it('어드민 미리보기(?preview=1)는 마감된 패스도 그대로 보여준다', async () => {
+    await renderPage('1', { preview: '1' });
     expect(redirectMock).not.toHaveBeenCalled();
   });
 });
