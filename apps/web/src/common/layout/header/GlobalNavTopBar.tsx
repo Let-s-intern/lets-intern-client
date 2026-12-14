@@ -126,15 +126,6 @@ function GlobalNavTopBar({
         </GlobalNavItem> */}
         <GlobalNavItem
           className={twMerge(
-            'b2b_landing_click mr-6 hidden h-9 items-center border-b-[1.5px] border-transparent lg:flex',
-            pathname.startsWith('/b2b') && 'border-neutral-0',
-          )}
-          href="/b2b"
-        >
-          기업/학교 취업 교육 문의
-        </GlobalNavItem>
-        <GlobalNavItem
-          className={twMerge(
             'mr-6 hidden h-9 items-center border-b-[1.5px] border-transparent lg:flex',
             pathname.startsWith('/mentor-join') && 'border-neutral-0',
           )}
