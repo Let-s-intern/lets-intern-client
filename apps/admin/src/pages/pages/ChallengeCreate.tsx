@@ -3,6 +3,7 @@ import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { usePostChallengeMutation } from '@/api/program';
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
+import ChallengeThemeColorField from '@/domain/admin/program/challenge/ChallengeThemeColorField';
 import ChallengeCurriculum from '@/domain/admin/program/challenge/ChallengeCurriculum';
 import ChallengePoint from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeOptionSection from '@/domain/admin/program/challenge/ChallengeOptionSection';
@@ -421,6 +422,16 @@ const ChallengeCreate: React.FC = () => {
             onChange={onChangeImage}
           />
         </div>
+        {input.challengeType === 'ETC' && (
+          <div className="mb-6">
+            <ChallengeThemeColorField
+              value={content.themeColor}
+              onChange={(themeColor) =>
+                setContent((prev) => ({ ...prev, themeColor }))
+              }
+            />
+          </div>
+        )}
         <span id="challenge-section-price" className="block scroll-mt-4" />
         <div className="grid w-full grid-cols-2 gap-3">
           <ChallengePrice

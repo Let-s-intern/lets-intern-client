@@ -14,6 +14,7 @@ import {
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import EditorApp from '@/common/lexical/EditorApp';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
+import ChallengeThemeColorField from '@/domain/admin/program/challenge/ChallengeThemeColorField';
 import ChallengeCurriculumEditor from '@/domain/admin/program/challenge/ChallengeCurriculum';
 import ChallengePointEditor from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeOptionSection from '@/domain/admin/program/challenge/ChallengeOptionSection';
@@ -524,6 +525,17 @@ const ChallengeEdit: React.FC = () => {
             onChange={onChangeImage}
           />
         </div>
+
+        {(input.challengeType ?? challenge.challengeType) === 'ETC' && (
+          <div className="mb-6">
+            <ChallengeThemeColorField
+              value={content.themeColor}
+              onChange={(themeColor) =>
+                setContent((prev) => ({ ...prev, themeColor }))
+              }
+            />
+          </div>
+        )}
 
         <div className="mb-6">
           <ProgramCategoryField
