@@ -139,9 +139,7 @@ describe('AllInOnePassLanding 자유 템플릿', () => {
       '환불되나요?',
       'FINAL_CTA',
       'APPLY_BAR',
-    ].map(
-      (name) => text.indexOf(name),
-    );
+    ].map((name) => text.indexOf(name));
     order.forEach((index) => expect(index).toBeGreaterThanOrEqual(0));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(text).toContain('APPLY_BAR');
