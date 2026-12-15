@@ -1,12 +1,13 @@
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
-import ProgramCategoryDraftField from '@/domain/admin/program/category/ProgramCategoryDraftField';
 import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
-import BlogBasicInfoSection from '@/domain/admin/blog/section/BlogBasicInfoSection';
+import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
+import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
+import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
-import BlogPublishDateSection from '@/domain/admin/blog/section/BlogPublishDateSection';
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
-import { lazy, Suspense } from 'react';
+import { Tab, Tabs } from '@mui/material';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const EditorApp = lazy(() => import('@/common/lexical/EditorApp'));
@@ -18,6 +19,7 @@ const BlogCreatePage = () => {
     dateTime,
     content,
     onChangeField,
+    onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
     onChangeTagList,
@@ -28,7 +30,9 @@ const BlogCreatePage = () => {
     postBlog,
     programCategoryIds,
     setProgramCategoryIds,
+    isCategoryAuto,
   } = useBlogCreateForm();
+  const [tab, setTab] = useState<'write' | 'detail'>('write');
 
   return (
     <div className="mx-3 mb-40 mt-3">
@@ -36,33 +40,58 @@ const BlogCreatePage = () => {
         <h1 className="text-2xl font-semibold">블로그 등록</h1>
       </header>
       <main className="max-w-screen-xl">
-        <div className="mt-4 flex flex-col gap-4">
-          <BlogBasicInfoSection
+        <Tabs
+          value={tab}
+          onChange={(_, value) => setTab(value)}
+          sx={{ mt: 1, borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab label="글 작성" value="write" />
+          <Tab label="상세 설정" value="detail" />
+        </Tabs>
+
+        {/* 탭을 바꿔도 에디터 내용이 사라지지 않게 숨기기만 한다 */}
+        <div
+          className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
+        >
+          <BlogCreateBasicSection
             category={editingValue.category}
             title={editingValue.title}
-            description={editingValue.description}
             thumbnail={editingValue.thumbnail}
+            dateTime={dateTime}
             onChangeCategory={onChangeCategory}
             onChangeField={onChangeField}
             onChangeThumbnail={onChangeThumbnail}
-          />
+            onChangeDateTime={setDateTime}
+          >
+            <BlogProgramCategoryField
+              selectedIds={programCategoryIds}
+              isAuto={isCategoryAuto}
+              onChange={setProgramCategoryIds}
+            />
+          </BlogCreateBasicSection>
 
+          <Suspense fallback={null}>
+            <EditorApp onChange={onChangeEditor} />
+          </Suspense>
+
+          <BlogDescriptionSection
+            description={editingValue.description}
+            lexical={content.lexical}
+            onChange={onChangeDescription}
+          />
+        </div>
+
+        <div
+          className={`mt-4 flex flex-col gap-6 ${tab === 'detail' ? '' : 'hidden'}`}
+        >
+          <p className="text-xsmall14 text-neutral-40">
+            비워 두면 블로그 상세의 프로그램 추천·블로그 추천은 자동 목록으로
+            채워집니다.
+          </p>
           <BlogTagSection
             tagList={editingValue.tagList}
             onChangeTagList={onChangeTagList}
           />
-
-          <ProgramCategoryDraftField
-            value={programCategoryIds}
-            onChange={setProgramCategoryIds}
-            autoTagInput={{
-              title: editingValue.title ?? '',
-              blogTagNames: editingValue.tagList.flatMap((t) =>
-                t.title ? [t.title] : [],
-              ),
-            }}
-          />
-
           <div className="flex gap-5">
             <BlogProgramRecommendSection
               programRecommend={content.programRecommend!}
@@ -73,15 +102,9 @@ const BlogCreatePage = () => {
               onChangeBlogRecommend={onChangeBlogRecommend}
             />
           </div>
+        </div>
 
-          <BlogPublishDateSection dateTime={dateTime} onChange={setDateTime} />
-
-          <h2 className="mt-10">콘텐츠 편집</h2>
-
-          <Suspense fallback={null}>
-            <EditorApp onChange={onChangeEditor} />
-          </Suspense>
-
+        <div className="mt-6">
           <BlogActionButtons
             onCancel={() => navigate('/blog/list')}
             onSaveTemp={() => postBlog(false)}
