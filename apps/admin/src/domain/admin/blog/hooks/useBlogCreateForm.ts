@@ -5,6 +5,7 @@ import {
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
 import { Dayjs } from 'dayjs';
@@ -24,7 +25,8 @@ const RECOMMEND_SLOT_COUNT = 4;
 
 const initialBlog: CreateBlog = {
   title: '',
-  category: '',
+  // 운영 블로그 대부분이 취준 TIP 이라 미리 골라 둔다
+  category: 'JOB_PREPARATION_TIPS',
   thumbnail: '',
   description: '',
   ctaLink: '',
@@ -42,7 +44,7 @@ export const useBlogCreateForm = () => {
   const createBlogMutation = usePostBlogMutation();
 
   const [editingValue, setEditingValue] = useState<CreateBlog>(initialBlog);
-  const [dateTime, setDateTime] = useState<Dayjs | null>(null);
+  const [dateTime, setDateTime] = useState<Dayjs | null>(() => dayjs());
   const [content, setContent] = useState<BlogContent>(initialContent);
   // 생성 화면에서 고른 노출 분류. 블로그가 만들어진 뒤 새 id 로 저장한다
   const [programCategoryIds, setProgramCategoryIds] = useState<number[]>([]);
@@ -86,6 +88,10 @@ export const useBlogCreateForm = () => {
 
     const res = await createBlogMutation.mutateAsync({
       ...editingValue,
+      description: resolveBlogDescription(
+        editingValue.description,
+        content.lexical,
+      ),
       content: JSON.stringify(content),
       isDisplayed: isPublish,
       tagList: editingValue.tagList.map((tag) => tag.id),
