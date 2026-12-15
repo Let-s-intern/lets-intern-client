@@ -20,10 +20,21 @@ export interface ProgramRecommendItem {
   ctaLink?: string;
 }
 
+/**
+ * 자동 썸네일을 사람이 고친 설정. 어드민만 읽고 웹은 쓰지 않는다.
+ * lines·label 이 null 이면 제목에서 만든다
+ */
+export interface AutoThumbnailSettings {
+  color: string;
+  lines: string[] | null;
+  label: string | null;
+}
+
 export interface BlogContent {
   lexical?: string;
   programRecommend?: ProgramRecommendItem[];
   blogRecommend?: (number | null)[]; // 블로그 id 배열,
+  autoThumbnail?: AutoThumbnailSettings;
 }
 
 export interface PatchBlogReqBody {
