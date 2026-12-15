@@ -1,5 +1,5 @@
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
-import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
+import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
 import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
@@ -72,20 +72,22 @@ const BlogCreatePage = () => {
             />
           </BlogCreateBasicSection>
 
-          <div className="flex items-start gap-4">
-            {/* 에디터 기본 위 여백(20px)을 없앤다 */}
-            <div className="min-w-0 flex-1 [&_.editor-shell]:mt-0">
-              <Suspense fallback={null}>
-                <EditorApp onChange={onChangeEditor} />
-              </Suspense>
-            </div>
+          {/* 에디터 기본 위 여백(20px)을 없앤다 */}
+          <div className="[&_.editor-shell]:mt-0">
+            <Suspense fallback={null}>
+              <EditorApp onChange={onChangeEditor} />
+            </Suspense>
+          </div>
 
-            <aside className="sticky top-4 flex w-80 shrink-0 flex-col gap-4">
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
               <BlogDescriptionSection
                 description={editingValue.description}
                 lexical={content.lexical}
                 onChange={onChangeDescription}
               />
+            </div>
+            <div className="w-96 shrink-0">
               <BlogSharePreview
                 title={editingValue.title}
                 description={resolveBlogDescription(
@@ -94,7 +96,7 @@ const BlogCreatePage = () => {
                 )}
                 thumbnail={editingValue.thumbnail}
               />
-            </aside>
+            </div>
           </div>
         </div>
 
@@ -121,14 +123,11 @@ const BlogCreatePage = () => {
           </div>
         </div>
 
-        <div className="mt-6">
-          <BlogActionButtons
-            onCancel={() => navigate('/blog/list')}
-            onSaveTemp={() => postBlog(false)}
-            onPublish={() => postBlog(true)}
-            helperText="*발행: 블로그가 바로 게시됩니다."
-          />
-        </div>
+        <BlogFloatingActions
+          onCancel={() => navigate('/blog/list')}
+          onSaveTemp={() => postBlog(false)}
+          onPublish={() => postBlog(true)}
+        />
       </main>
     </div>
   );
