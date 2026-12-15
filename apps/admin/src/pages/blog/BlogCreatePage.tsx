@@ -70,8 +70,8 @@ const BlogCreatePage = () => {
         >
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
           <div className="flex items-start gap-4">
-            {/* 칸은 글 높이만큼 늘이고, 기호 카드는 그 안에서 화면 세로 가운데에 붙는다 */}
-            <div className="w-24 shrink-0 self-stretch">
+            {/* 칸은 글 높이만큼 늘이고, 기호 카드는 그 아래쪽에서 화면 아래에 붙는다 */}
+            <div className="flex w-24 shrink-0 flex-col justify-end self-stretch">
               <BlogSymbolPanel />
             </div>
             <BlogWebFrame path={'/blog/새-글'}>
