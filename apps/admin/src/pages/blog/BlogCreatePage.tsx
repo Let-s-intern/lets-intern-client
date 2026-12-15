@@ -1,6 +1,7 @@
 import '@/domain/admin/blog/blogWebTypography.css';
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
+import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
@@ -58,26 +59,28 @@ const BlogCreatePage = () => {
         >
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
           <div className="flex items-start gap-6">
-            <article className="w-[714px] shrink-0">
-              <div className="px-[11px]">
-                <BlogArticleHeader
-                  category={editingValue.category}
-                  title={editingValue.title}
-                  thumbnail={editingValue.thumbnail}
-                  dateTime={dateTime}
-                  onChangeCategory={onChangeCategory}
-                  onChangeField={onChangeField}
-                  onChangeThumbnail={onChangeThumbnail}
-                  onChangeDateTime={setDateTime}
-                />
-              </div>
-              {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
-              <div className="blog-web-typography">
-                <Suspense fallback={null}>
-                  <EditorApp onChange={onChangeEditor} />
-                </Suspense>
-              </div>
-            </article>
+            <BlogWebFrame path={'/blog/새-글'}>
+              <article className="w-[714px]">
+                <div className="px-[11px]">
+                  <BlogArticleHeader
+                    category={editingValue.category}
+                    title={editingValue.title}
+                    thumbnail={editingValue.thumbnail}
+                    dateTime={dateTime}
+                    onChangeCategory={onChangeCategory}
+                    onChangeField={onChangeField}
+                    onChangeThumbnail={onChangeThumbnail}
+                    onChangeDateTime={setDateTime}
+                  />
+                </div>
+                {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
+                <div className="blog-web-typography">
+                  <Suspense fallback={null}>
+                    <EditorApp onChange={onChangeEditor} />
+                  </Suspense>
+                </div>
+              </article>
+            </BlogWebFrame>
 
             <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
               <BlogProgramCategoryField
@@ -109,35 +112,37 @@ const BlogCreatePage = () => {
         </div>
 
         <div
-          className={`mt-4 flex flex-col gap-6 ${tab === 'detail' ? '' : 'hidden'}`}
+          className={`mt-4 flex items-start gap-6 ${tab === 'detail' ? '' : 'hidden'}`}
         >
-          <p className="text-xsmall14 text-neutral-40">
-            비워 두면 블로그 상세의 프로그램 추천·블로그 추천은 자동 목록으로
-            채워집니다.
-          </p>
-          <BlogTagSection
-            tagList={editingValue.tagList}
-            onChangeTagList={onChangeTagList}
-          />
-          <div className="flex gap-5">
-            <BlogProgramRecommendSection
-              programRecommend={content.programRecommend!}
-              onChangeProgramRecommend={onChangeProgramRecommend}
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            <p className="text-xsmall14 text-neutral-40">
+              비워 두면 블로그 상세의 프로그램 추천·블로그 추천은 자동 목록으로
+              채워집니다.
+            </p>
+            <BlogTagSection
+              tagList={editingValue.tagList}
+              onChangeTagList={onChangeTagList}
             />
-            <BlogRecommendSection
-              blogRecommend={content.blogRecommend!}
-              onChangeBlogRecommend={onChangeBlogRecommend}
-            />
+            <div className="flex gap-5">
+              <BlogProgramRecommendSection
+                programRecommend={content.programRecommend!}
+                onChangeProgramRecommend={onChangeProgramRecommend}
+              />
+              <BlogRecommendSection
+                blogRecommend={content.blogRecommend!}
+                onChangeBlogRecommend={onChangeBlogRecommend}
+              />
+            </div>
           </div>
+          <aside className="sticky top-4 w-80 shrink-0">
+            <BlogFloatingActions
+              onCancel={() => navigate('/blog/list')}
+              onSaveTemp={() => postBlog(false)}
+              onPublish={() => postBlog(true)}
+              className="w-full"
+            />
+          </aside>
         </div>
-
-        {tab === 'detail' && (
-          <BlogFloatingActions
-            onCancel={() => navigate('/blog/list')}
-            onSaveTemp={() => postBlog(false)}
-            onPublish={() => postBlog(true)}
-          />
-        )}
       </main>
     </div>
   );

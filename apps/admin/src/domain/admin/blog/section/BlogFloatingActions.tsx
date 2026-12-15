@@ -27,7 +27,7 @@ interface BlogFloatingActionsProps {
   onCancel: () => void;
   onSaveTemp: () => void;
   onPublish: () => void;
-  /** 바의 위치. 기본은 화면 오른쪽 아래에 떠 있다 */
+  /** 바의 폭·위치. 두 탭 모두 오른쪽 고정 패널 안에 둔다 */
   className?: string;
 }
 
@@ -39,7 +39,7 @@ const BlogFloatingActions = ({
   onCancel,
   onSaveTemp,
   onPublish,
-  className = 'fixed bottom-6 right-6 z-50 w-80 rounded-md border border-neutral-80 bg-white p-2 shadow-md',
+  className = '',
 }: BlogFloatingActionsProps) => {
   const [confirm, setConfirm] = useState<keyof typeof CONFIRM | null>(null);
   const close = () => setConfirm(null);
