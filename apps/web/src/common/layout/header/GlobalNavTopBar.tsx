@@ -128,11 +128,11 @@ function GlobalNavTopBar({
             href={membershipNav.href}
             isNew
             // DROPDOWN 으로 패스를 2개 이상 골랐으면 무료 세미나/자료집처럼 hover 드롭다운으로 연다.
-            // 패스 제목이 드롭다운 폭보다 길 수 있어 줄바꿈을 허용한다
+            // 패스 제목은 한 줄로 두고, 드롭다운 폭을 가장 긴 제목에 맞춘다
             subNavList={membershipNav.items?.map((item) => ({
               children: item.title,
               href: item.href,
-              className: 'h-auto whitespace-normal',
+              className: 'w-auto min-w-[184px]',
             }))}
             showDropdownIcon={!!membershipNav.items}
           >
