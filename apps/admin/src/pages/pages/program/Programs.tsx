@@ -204,6 +204,15 @@ const Programs = () => {
           `${row.programInfo.currentCount ?? 0} / ${row.programInfo.participationCount ?? '∞'}`,
       },
       {
+        field: 'netPaymentAmount',
+        headerName: '결제액',
+        description: '환불·페이백을 뺀 금액',
+        type: 'number',
+        width: 120,
+        valueGetter: (_, row) => row.programInfo.netPaymentAmount ?? 0,
+        valueFormatter: (value: number) => `${value.toLocaleString()}원`,
+      },
+      {
         field: 'deadline',
         headerName: '모집기간',
         type: 'dateTime',

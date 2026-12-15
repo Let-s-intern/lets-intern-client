@@ -2300,6 +2300,8 @@ export const programAdminItemSchema = z.object({
     beginning: z.string().nullable().optional(),
     deadline: z.string().nullable().optional(),
     currentCount: z.number().nullable().optional(),
+    /** 환불·페이백을 뺀 결제액 합계 */
+    netPaymentAmount: z.number().nullable().optional(),
     participationCount: z.number().nullable().optional(),
     zoomLink: z.string().nullable().optional(),
     zoomPassword: z.string().nullable().optional(),
