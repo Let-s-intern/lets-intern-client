@@ -1,11 +1,13 @@
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
 import ProgramCategoryDraftField from '@/domain/admin/program/category/ProgramCategoryDraftField';
+import TextFieldLimit from '@/domain/admin/blog/TextFieldLimit';
 import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
-import BlogBasicInfoSection from '@/domain/admin/blog/section/BlogBasicInfoSection';
+import BlogAdvancedSettings from '@/domain/admin/blog/section/BlogAdvancedSettings';
+import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
-import BlogPublishDateSection from '@/domain/admin/blog/section/BlogPublishDateSection';
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
+import { DESCRIPTION_MAX_LENGTH } from '@/domain/admin/blog/utils/blogDescription';
 import { lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -37,19 +39,15 @@ const BlogCreatePage = () => {
       </header>
       <main className="max-w-screen-xl">
         <div className="mt-4 flex flex-col gap-4">
-          <BlogBasicInfoSection
+          <BlogCreateBasicSection
             category={editingValue.category}
             title={editingValue.title}
-            description={editingValue.description}
             thumbnail={editingValue.thumbnail}
+            dateTime={dateTime}
             onChangeCategory={onChangeCategory}
             onChangeField={onChangeField}
             onChangeThumbnail={onChangeThumbnail}
-          />
-
-          <BlogTagSection
-            tagList={editingValue.tagList}
-            onChangeTagList={onChangeTagList}
+            onChangeDateTime={setDateTime}
           />
 
           <ProgramCategoryDraftField
@@ -63,20 +61,42 @@ const BlogCreatePage = () => {
             }}
           />
 
-          <div className="flex gap-5">
-            <BlogProgramRecommendSection
-              programRecommend={content.programRecommend!}
-              onChangeProgramRecommend={onChangeProgramRecommend}
+          <BlogAdvancedSettings summary="메타 디스크립션 · 태그 · 프로그램 추천 · 블로그 추천">
+            <TextFieldLimit
+              type="text"
+              label="메타 디스크립션"
+              placeholder="검색 결과·공유 미리보기에 나오는 설명"
+              helperText="비워 두면 본문 앞 100자가 자동으로 들어갑니다."
+              name="description"
+              value={editingValue.description}
+              onChange={onChangeField}
+              multiline
+              minRows={2}
+              autoComplete="off"
+              fullWidth
+              maxLength={DESCRIPTION_MAX_LENGTH}
             />
-            <BlogRecommendSection
-              blogRecommend={content.blogRecommend!}
-              onChangeBlogRecommend={onChangeBlogRecommend}
+
+            <BlogTagSection
+              tagList={editingValue.tagList}
+              onChangeTagList={onChangeTagList}
             />
-          </div>
 
-          <BlogPublishDateSection dateTime={dateTime} onChange={setDateTime} />
+            <div className="flex gap-5">
+              <BlogProgramRecommendSection
+                programRecommend={content.programRecommend!}
+                onChangeProgramRecommend={onChangeProgramRecommend}
+              />
+              <BlogRecommendSection
+                blogRecommend={content.blogRecommend!}
+                onChangeBlogRecommend={onChangeBlogRecommend}
+              />
+            </div>
+          </BlogAdvancedSettings>
 
-          <h2 className="mt-10">콘텐츠 편집</h2>
+          <h2 className="mt-4 text-xsmall14 font-semibold text-neutral-0">
+            본문
+          </h2>
 
           <Suspense fallback={null}>
             <EditorApp onChange={onChangeEditor} />
