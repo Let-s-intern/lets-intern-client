@@ -8,7 +8,7 @@ const KST = 'Asia/Seoul';
  */
 export function getPassUsagePeriod(
   periodDays: number,
-  now: dayjs.ConfigType = undefined,
+  now?: string | Date,
 ): { startDate: string; endDate: string } {
   const start = dayjs(now).tz(KST).startOf('day');
   return {

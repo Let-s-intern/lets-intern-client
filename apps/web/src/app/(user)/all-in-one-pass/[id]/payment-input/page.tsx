@@ -9,6 +9,7 @@ import LoadingContainer from '@/common/loading/LoadingContainer';
 import useMembershipOrderStore, {
   type MembershipOrderData,
 } from '@/domain/all-in-one-pass/store/useMembershipOrderStore';
+import { getPassUsagePeriod } from '@/domain/all-in-one-pass/utils/usagePeriod';
 import {
   getMembershipOrderTotal,
   getMembershipOrderTotals,
@@ -82,6 +83,14 @@ export default function MembershipPaymentInputPage() {
   };
 
   const totalPrice = getMembershipOrderTotal(data);
+  // 구매는 구매일부터 periodDays 일. beginning~deadline 은 판매 기간이라 마감 카운트다운에만 쓴다
+  const usagePeriod =
+    data.orderType === 'PURCHASE' && data.periodDays
+      ? getPassUsagePeriod(data.periodDays)
+      : {
+          startDate: data.beginning ?? undefined,
+          endDate: data.deadline ?? undefined,
+        };
   const buttonText = data.isFree ? '0원 결제하기' : '결제하기';
   const isFormValid =
     userInfo.initialized && isValidEmail(data.contactEmail ?? '');
@@ -128,8 +137,8 @@ export default function MembershipPaymentInputPage() {
           thumbnail={data.thumbnail ?? ''}
           title={data.passTitle ?? '올인원패스'}
           programType="membership"
-          startDate={data.beginning ?? undefined}
-          endDate={data.deadline ?? undefined}
+          startDate={usagePeriod.startDate}
+          endDate={usagePeriod.endDate}
         />
         {data.orderType !== 'EXTENSION' && data.deadline ? (
           <div className="-mx-5 mb-10 mt-8 flex items-center justify-center gap-2 bg-primary-10 px-2.5 py-5 text-xsmall14 lg:mx-0 lg:rounded-sm">
