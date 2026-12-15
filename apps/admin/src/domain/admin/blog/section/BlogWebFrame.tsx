@@ -8,8 +8,8 @@ interface BlogWebFrameProps {
 
 /** 편집 영역을 브라우저 창처럼 감싸, 이 안이 실제 웹 블로그 화면이라는 걸 보여 준다 */
 const BlogWebFrame = ({ path, children }: BlogWebFrameProps) => (
-  <div className="shrink-0 overflow-hidden rounded-md border border-neutral-80 bg-white shadow-sm">
-    <div className="flex items-center gap-3 border-b border-neutral-80 bg-neutral-95 px-4 py-2.5">
+  <div className="shrink-0 rounded-md border border-neutral-80 bg-white shadow-sm">
+    <div className="flex items-center gap-3 rounded-t-md border-b border-neutral-80 bg-neutral-95 px-4 py-2.5">
       <div className="flex gap-1.5" aria-hidden>
         <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
         <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />

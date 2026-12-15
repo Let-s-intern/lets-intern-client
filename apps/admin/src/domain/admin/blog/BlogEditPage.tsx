@@ -1,6 +1,7 @@
 import '@/domain/admin/blog/blogWebTypography.css';
 import { BlogSchema } from '@/api/blog/blogSchema';
 import { useBlogEditForm } from '@/domain/admin/blog/hooks/useBlogEditForm';
+import BlogDraftRestoreDialog from '@/domain/admin/blog/section/BlogDraftRestoreDialog';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
 import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
@@ -27,7 +28,11 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     editingValue,
     dateTime,
     content,
-    initialEditorStateJsonString,
+    editorSeed,
+    pendingDraft,
+    restoreDraft,
+    discardDraft,
+    clearDraft,
     onChangeField,
     onChangeDescription,
     onChangeCategory,
@@ -79,7 +84,8 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                 {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
                 <div className="blog-web-typography">
                   <EditorApp
-                    initialEditorStateJsonString={initialEditorStateJsonString}
+                    key={editorSeed.key}
+                    initialEditorStateJsonString={editorSeed.lexical}
                     onChange={onChangeEditor}
                   />
                 </div>
@@ -102,7 +108,10 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                 thumbnail={editingValue.thumbnail}
               />
               <BlogFloatingActions
-                onCancel={() => navigate('/blog/list')}
+                onCancel={() => {
+                  clearDraft();
+                  navigate('/blog/list');
+                }}
                 onSaveTemp={() => patchBlog(false)}
                 onPublish={() => patchBlog(true)}
                 className="w-full"
@@ -136,13 +145,21 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
           </div>
           <aside className="sticky top-4 w-80 shrink-0">
             <BlogFloatingActions
-              onCancel={() => navigate('/blog/list')}
+              onCancel={() => {
+                clearDraft();
+                navigate('/blog/list');
+              }}
               onSaveTemp={() => patchBlog(false)}
               onPublish={() => patchBlog(true)}
               className="w-full"
             />
           </aside>
         </div>
+        <BlogDraftRestoreDialog
+          savedAt={pendingDraft?.savedAt ?? null}
+          onRestore={restoreDraft}
+          onDiscard={discardDraft}
+        />
       </main>
     </div>
   );

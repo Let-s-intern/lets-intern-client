@@ -1,5 +1,6 @@
 import '@/domain/admin/blog/blogWebTypography.css';
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
+import BlogDraftRestoreDialog from '@/domain/admin/blog/section/BlogDraftRestoreDialog';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
 import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
@@ -35,6 +36,11 @@ const BlogCreatePage = () => {
     programCategoryIds,
     setProgramCategoryIds,
     isCategoryAuto,
+    pendingDraft,
+    restoreDraft,
+    discardDraft,
+    clearDraft,
+    editorSeed,
   } = useBlogCreateForm();
   const [tab, setTab] = useState<'write' | 'detail'>('write');
 
@@ -76,7 +82,11 @@ const BlogCreatePage = () => {
                 {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
                 <div className="blog-web-typography">
                   <Suspense fallback={null}>
-                    <EditorApp onChange={onChangeEditor} />
+                    <EditorApp
+                      key={editorSeed.key}
+                      initialEditorStateJsonString={editorSeed.lexical}
+                      onChange={onChangeEditor}
+                    />
                   </Suspense>
                 </div>
               </article>
@@ -102,7 +112,10 @@ const BlogCreatePage = () => {
                 thumbnail={editingValue.thumbnail}
               />
               <BlogFloatingActions
-                onCancel={() => navigate('/blog/list')}
+                onCancel={() => {
+                  clearDraft();
+                  navigate('/blog/list');
+                }}
                 onSaveTemp={() => postBlog(false)}
                 onPublish={() => postBlog(true)}
                 className="w-full"
@@ -136,13 +149,21 @@ const BlogCreatePage = () => {
           </div>
           <aside className="sticky top-4 w-80 shrink-0">
             <BlogFloatingActions
-              onCancel={() => navigate('/blog/list')}
+              onCancel={() => {
+                clearDraft();
+                navigate('/blog/list');
+              }}
               onSaveTemp={() => postBlog(false)}
               onPublish={() => postBlog(true)}
               className="w-full"
             />
           </aside>
         </div>
+        <BlogDraftRestoreDialog
+          savedAt={pendingDraft?.savedAt ?? null}
+          onRestore={restoreDraft}
+          onDiscard={discardDraft}
+        />
       </main>
     </div>
   );

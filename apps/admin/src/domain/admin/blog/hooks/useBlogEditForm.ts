@@ -5,6 +5,7 @@ import {
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { useBlogDraft } from '@/domain/admin/blog/hooks/useBlogDraft';
 import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
@@ -112,6 +113,34 @@ export const useBlogEditForm = ({
   );
   const [content, setContent] = useState<BlogContent>(initialContent);
 
+  // 새로고침해도 남도록 글마다 따로 브라우저에 보관한다
+  const draft = useBlogDraft(`admin-blog-draft:edit:${blogId}`, {
+    editingValue,
+    content,
+    dateTime: dateTime?.toISOString() ?? null,
+  });
+  // 보관본을 불러오면 에디터를 그 본문으로 다시 띄운다
+  const [editorSeed, setEditorSeed] = useState({
+    key: 0,
+    lexical: initialContent.lexical,
+  });
+
+  const restoreDraft = () => {
+    const saved = draft.acceptDraft();
+    if (!saved) return;
+    // 게시 일자는 dateTime 으로 따로 되돌리고, 문자열이 된 displayDate 는 쓰지 않는다
+    setEditingValue((prev) => ({
+      ...saved.editingValue,
+      displayDate: prev.displayDate,
+    }));
+    setContent(saved.content);
+    setDateTime(saved.dateTime ? dayjs(saved.dateTime) : null);
+    setEditorSeed((prev) => ({
+      key: prev.key + 1,
+      lexical: saved.content.lexical,
+    }));
+  };
+
   // 공통 핸들러
   const onChangeField = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -163,6 +192,7 @@ export const useBlogEditForm = ({
       tagList: editingValue.tagList.map((tag) => tag.id),
       displayDate: dateTime?.format('YYYY-MM-DDTHH:mm'),
     });
+    draft.clearDraft();
 
     setSnackbar('블로그가 수정되었습니다.');
   };
@@ -171,7 +201,13 @@ export const useBlogEditForm = ({
     editingValue,
     dateTime,
     content,
+    // 라우터에 연결되지 않은 pages/blog/BlogEditPage.tsx 복본이 아직 읽는다
     initialEditorStateJsonString: initialContent.lexical,
+    editorSeed,
+    pendingDraft: draft.pendingDraft,
+    restoreDraft,
+    discardDraft: draft.discardDraft,
+    clearDraft: draft.clearDraft,
     onChangeField,
     onChangeDescription,
     onChangeCategory,
