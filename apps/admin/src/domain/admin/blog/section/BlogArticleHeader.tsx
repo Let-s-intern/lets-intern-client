@@ -1,0 +1,163 @@
+import { uploadFile } from '@/api/file';
+import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
+import dayjs from '@/lib/dayjs';
+import { blogCategory } from '@/utils/convert';
+import { MenuItem, Select } from '@mui/material';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { Dayjs } from 'dayjs';
+import { ChangeEvent } from 'react';
+
+const MAX_TITLE_LENGTH = 49;
+
+interface BlogArticleHeaderProps {
+  category: string;
+  title: string;
+  thumbnail: string;
+  dateTime: Dayjs | null;
+  onChangeCategory: (category: string) => void;
+  onChangeField: (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => void;
+  onChangeThumbnail: (url: string) => void;
+  onChangeDateTime: (value: Dayjs | null) => void;
+}
+
+/**
+ * 블로그 상세(web BlogArticle) 상단과 같은 모양으로 바로 고치는 머리 부분.
+ * 썸네일 4:3 contain, 카테고리(20px primary), 제목(28px bold), 작성자·게시 일자 줄
+ */
+const BlogArticleHeader = ({
+  category,
+  title,
+  thumbnail,
+  dateTime,
+  onChangeCategory,
+  onChangeField,
+  onChangeThumbnail,
+  onChangeDateTime,
+}: BlogArticleHeaderProps) => {
+  const { snackbar: setSnackbar } = useAdminSnackbar();
+  const willBePublished = !!dateTime && dateTime.isAfter(dayjs());
+
+  const handleChangeThumbnail = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.item(0);
+    if (!file) {
+      setSnackbar('파일이 없습니다.');
+      return;
+    }
+    const url = await uploadFile({ file, type: 'BLOG' });
+    onChangeThumbnail(url);
+  };
+
+  return (
+    <header>
+      {/* 썸네일: 누르면 이미지를 올린다 */}
+      <label
+        htmlFor="blog-thumbnail"
+        className="group relative mb-8 flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-md bg-neutral-95"
+      >
+        {thumbnail ? (
+          <>
+            <img
+              src={thumbnail}
+              alt="블로그 썸네일"
+              className="h-full w-full object-contain"
+            />
+            <span className="absolute inset-0 hidden items-center justify-center bg-black/40 text-xsmall16 font-semibold text-white group-hover:flex">
+              썸네일 바꾸기
+            </span>
+          </>
+        ) : (
+          <span className="text-xsmall16 text-neutral-40">
+            눌러서 썸네일을 올리세요 (4:3)
+          </span>
+        )}
+        <input
+          id="blog-thumbnail"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleChangeThumbnail}
+        />
+      </label>
+
+      <div className="mb-7 flex flex-col gap-y-4">
+        <div>
+          <Select
+            variant="standard"
+            disableUnderline
+            value={category}
+            onChange={(e) => onChangeCategory(e.target.value)}
+            displayEmpty
+            renderValue={(value) =>
+              value ? blogCategory[value].trim() : '카테고리 선택'
+            }
+            sx={{
+              mb: 0.75,
+              fontSize: 20,
+              fontWeight: 600,
+              color: 'primary.main',
+              '& .MuiSelect-select': { py: 0 },
+            }}
+          >
+            {Object.entries(blogCategory).map(([key, label]) => (
+              <MenuItem key={key} value={key}>
+                {label.trim()}
+              </MenuItem>
+            ))}
+          </Select>
+          <textarea
+            name="title"
+            value={title}
+            onChange={onChangeField}
+            maxLength={MAX_TITLE_LENGTH}
+            rows={1}
+            placeholder="제목을 입력하세요"
+            aria-label="제목"
+            autoFocus
+            className="block w-full resize-none bg-transparent text-xlarge28 font-bold text-neutral-0 outline-none [field-sizing:content] placeholder:text-neutral-70"
+          />
+          <p className="text-right text-xxsmall12 text-neutral-50">
+            {title.length} / {MAX_TITLE_LENGTH}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 justify-center overflow-hidden rounded-full">
+              <img
+                className="h-5 w-5"
+                src="/logo/logo-gradient.svg"
+                alt="렛츠커리어 프로필 사진"
+              />
+            </div>
+            <span className="text-xsmall14 font-semibold text-neutral-0">
+              렛츠커리어
+            </span>
+          </div>
+          <div className="flex items-center gap-1 text-xsmall16 text-neutral-35">
+            <DateTimePicker
+              value={dateTime}
+              onChange={onChangeDateTime}
+              format="YYYY.MM.DD HH:mm"
+              slotProps={{
+                textField: {
+                  variant: 'standard',
+                  size: 'small',
+                  InputProps: { disableUnderline: true },
+                  sx: {
+                    width: 170,
+                    '& input': { fontSize: 16, color: '#5c5f66', p: 0 },
+                  },
+                },
+              }}
+            />
+            <span>{willBePublished ? '공개 예정' : '작성'}</span>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+export default BlogArticleHeader;

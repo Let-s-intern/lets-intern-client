@@ -113,7 +113,9 @@ export const useBlogEditForm = ({
   const [content, setContent] = useState<BlogContent>(initialContent);
 
   // 공통 핸들러
-  const onChangeField = (event: ChangeEvent<HTMLInputElement>) => {
+  const onChangeField = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     setEditingValue((prev) => ({
       ...prev,
       [event.target.name]: event.target.value,

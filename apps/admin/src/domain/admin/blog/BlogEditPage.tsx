@@ -1,7 +1,7 @@
 import { BlogSchema } from '@/api/blog/blogSchema';
 import { useBlogEditForm } from '@/domain/admin/blog/hooks/useBlogEditForm';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
-import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
+import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogEditProgramCategoryField from '@/domain/admin/blog/section/BlogEditProgramCategoryField';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
@@ -58,37 +58,37 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
         <div
           className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
         >
-          <BlogCreateBasicSection
-            category={editingValue.category}
-            title={editingValue.title}
-            thumbnail={editingValue.thumbnail}
-            dateTime={dateTime}
-            onChangeCategory={onChangeCategory}
-            onChangeField={onChangeField}
-            onChangeThumbnail={onChangeThumbnail}
-            onChangeDateTime={setDateTime}
-            dateHint="미래로 두면 그때까지 '공개 예정'으로 보입니다."
-          >
-            <BlogEditProgramCategoryField blogId={Number(blogId)} />
-          </BlogCreateBasicSection>
+          {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
+          <div className="flex items-start gap-6">
+            <article className="w-[714px] shrink-0">
+              <div className="px-[11px]">
+                <BlogArticleHeader
+                  category={editingValue.category}
+                  title={editingValue.title}
+                  thumbnail={editingValue.thumbnail}
+                  dateTime={dateTime}
+                  onChangeCategory={onChangeCategory}
+                  onChangeField={onChangeField}
+                  onChangeThumbnail={onChangeThumbnail}
+                  onChangeDateTime={setDateTime}
+                />
+              </div>
+              {/* 웹 본문과 같은 줄바꿈(break-all)으로 보이게 하고, 에디터 위 여백은 없앤다 */}
+              <div className="[&_.editor-shell]:mt-0 [&_[contenteditable]]:!break-all">
+                <EditorApp
+                  initialEditorStateJsonString={initialEditorStateJsonString}
+                  onChange={onChangeEditor}
+                />
+              </div>
+            </article>
 
-          {/* 에디터 기본 위 여백(20px)을 없앤다 */}
-          <div className="[&_.editor-shell]:mt-0">
-            <EditorApp
-              initialEditorStateJsonString={initialEditorStateJsonString}
-              onChange={onChangeEditor}
-            />
-          </div>
-
-          <div className="flex items-start gap-4">
-            <div className="min-w-0 flex-1">
+            <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+              <BlogEditProgramCategoryField blogId={Number(blogId)} />
               <BlogDescriptionSection
                 description={editingValue.description}
                 lexical={content.lexical}
                 onChange={onChangeDescription}
               />
-            </div>
-            <div className="w-96 shrink-0">
               <BlogSharePreview
                 title={editingValue.title}
                 description={resolveBlogDescription(
@@ -97,7 +97,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                 )}
                 thumbnail={editingValue.thumbnail}
               />
-            </div>
+            </aside>
           </div>
         </div>
 
