@@ -15,11 +15,11 @@ const BlogSharePreview = ({
   description,
   thumbnail,
 }: BlogSharePreviewProps) => (
-  <div className="flex flex-col gap-1.5">
+  <div className="rounded-md border border-neutral-80 bg-white px-4 py-3">
     <span className="text-xsmall14 font-semibold text-neutral-0">
       링크 공유 미리보기
     </span>
-    <div className="overflow-hidden rounded-xs border border-neutral-80 bg-white">
+    <div className="mt-2 overflow-hidden rounded-xs border border-neutral-90">
       {thumbnail ? (
         <img
           src={thumbnail}

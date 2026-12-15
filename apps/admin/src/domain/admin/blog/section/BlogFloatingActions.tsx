@@ -4,13 +4,10 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
-  Tooltip,
 } from '@mui/material';
 import { useState } from 'react';
-import { FaArrowLeft } from 'react-icons/fa';
 
-/** 확인 창 종류. 발행은 바로 노출, 나가기는 작성 내용이 사라진다 */
+/** 확인 창 종류. 발행은 바로 노출, 취소는 작성 내용이 사라진다 */
 const CONFIRM = {
   publish: {
     title: '블로그를 발행할까요?',
@@ -19,10 +16,10 @@ const CONFIRM = {
     ok: '발행',
   },
   leave: {
-    title: '리스트로 돌아갈까요?',
-    body: '저장하지 않은 내용은 사라집니다.',
+    title: '작성을 취소할까요?',
+    body: '저장하지 않은 내용은 사라지고 블로그 목록으로 돌아갑니다.',
     back: '계속 작성',
-    ok: '나가기',
+    ok: '취소하고 나가기',
   },
 } as const;
 
@@ -30,17 +27,19 @@ interface BlogFloatingActionsProps {
   onCancel: () => void;
   onSaveTemp: () => void;
   onPublish: () => void;
+  /** 바의 폭·위치. 두 탭 모두 오른쪽 고정 패널 안에 둔다 */
+  className?: string;
 }
 
 /**
- * 블로그 등록·수정 화면 하단 가운데에 떠 있는 바.
- * 챌린지 개설 화면의 ChallengeEditorActionBar 와 같은 모양으로, 왼쪽 사이드바(w-48)를 뺀 본문 가운데에 둔다.
- * 발행과 나가기는 되돌리기 어려워 한 번 더 확인한다
+ * 블로그 등록·수정 화면의 임시 저장·발행·취소 버튼. 글 작성 탭에서는 오른쪽 고정 패널 맨 아래에 둔다.
+ * 발행과 취소는 되돌리기 어려워 한 번 더 확인한다
  */
 const BlogFloatingActions = ({
   onCancel,
   onSaveTemp,
   onPublish,
+  className = '',
 }: BlogFloatingActionsProps) => {
   const [confirm, setConfirm] = useState<keyof typeof CONFIRM | null>(null);
   const close = () => setConfirm(null);
@@ -53,33 +52,28 @@ const BlogFloatingActions = ({
 
   return (
     <>
-      <div className="fixed bottom-6 left-[calc(50%+6rem)] z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 shadow-xl backdrop-blur">
-        <Tooltip title="리스트로 돌아가기">
-          <IconButton
-            aria-label="리스트로 돌아가기"
-            size="small"
-            onClick={() => setConfirm('leave')}
-          >
-            <FaArrowLeft size={14} />
-          </IconButton>
-        </Tooltip>
-        <span className="h-6 w-px bg-gray-200" aria-hidden />
-        <Button
-          variant="outlined"
-          color="primary"
+      <div className={`flex items-center gap-2 ${className}`}>
+        <button
+          type="button"
+          onClick={() => setConfirm('leave')}
+          className="h-11 shrink-0 rounded-xs px-3 text-xsmall14 font-medium text-neutral-40 hover:bg-neutral-95 hover:text-neutral-0"
+        >
+          취소
+        </button>
+        <button
+          type="button"
           onClick={onSaveTemp}
-          sx={{ borderRadius: '8px', px: 3, boxShadow: 'none' }}
+          className="h-11 flex-1 rounded-xs border border-neutral-80 bg-white text-xsmall16 font-semibold text-neutral-0 hover:bg-neutral-95"
         >
           임시 저장
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
+        </button>
+        <button
+          type="button"
           onClick={() => setConfirm('publish')}
-          sx={{ borderRadius: '8px', px: 3, boxShadow: 'none' }}
+          className="h-11 flex-1 rounded-xs bg-primary text-xsmall16 font-semibold text-white hover:bg-primary-hover"
         >
           발행
-        </Button>
+        </button>
       </div>
 
       <Dialog open={confirm !== null} onClose={close} maxWidth="xs" fullWidth>

@@ -70,7 +70,9 @@ export const useBlogCreateForm = () => {
     ).map((s) => s.tagId);
   const setProgramCategoryIds = (ids: number[]) => setPickedCategoryIds(ids);
 
-  const onChangeField = (event: ChangeEvent<HTMLInputElement>) => {
+  const onChangeField = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     setEditingValue((prev) => ({
       ...prev,
       [event.target.name]: event.target.value,
