@@ -30,6 +30,7 @@ import { Dayjs } from 'dayjs';
 import { josa } from 'es-hangul';
 import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const ChallengePointView = ({
   point,
@@ -104,6 +105,8 @@ const ChallengePointView = ({
       content: '100% 온라인(챌린지 대시보드, 슬랙 채널)',
     },
   ];
+
+  const etcPalette = useEtcPalette();
 
   const recommendLogoSrc = useMemo(() => {
     switch (challengeType) {
@@ -205,6 +208,15 @@ const ChallengePointView = ({
           buttonBgColor: challengeColors.F26646,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            primaryColor: etcPalette.primary,
+            introHeadingColor: etcPalette.primary,
+            darkColor: etcPalette.dark,
+            recommendBgColor: etcPalette.light,
+            primaryLightColor: etcPalette.light,
+            buttonBgColor: etcPalette.primary,
+          };
         return {
           primaryColor: challengeColors.F26646,
           introHeadingColor: challengeColors.F26646,
@@ -224,7 +236,7 @@ const ChallengePointView = ({
           buttonBgColor: challengeColors._14BCFF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   const weekText = point?.weekText ?? '2주';
 
@@ -294,12 +306,28 @@ const ChallengePointView = ({
             <HoleIcon className="hidden h-auto w-4 md:block md:w-5" />
             <HoleIcon className="hidden h-auto w-4 md:block md:w-5" />
           </div>
-          {recommendLogoSrc && (
-            <img
-              className="absolute -right-14 top-8 h-auto w-[362px] md:-top-12 md:w-[838px] lg:right-48"
-              src={recommendLogoSrc}
-              alt=""
+          {/* 배경 로고 SVG 는 색이 파일에 박혀 있어, 포인트 컬러를 지정하면 같은 모양을 mask 로 칠한다 */}
+          {etcPalette && recommendLogoSrc ? (
+            <div
+              className="absolute -right-14 top-8 aspect-square w-[362px] md:-top-12 md:w-[838px] lg:right-48"
+              style={{
+                backgroundColor: etcPalette.lightStrong,
+                maskImage: `url(${recommendLogoSrc})`,
+                maskSize: 'contain',
+                maskRepeat: 'no-repeat',
+                WebkitMaskImage: `url(${recommendLogoSrc})`,
+                WebkitMaskSize: 'contain',
+                WebkitMaskRepeat: 'no-repeat',
+              }}
             />
+          ) : (
+            recommendLogoSrc && (
+              <img
+                className="absolute -right-14 top-8 h-auto w-[362px] md:-top-12 md:w-[838px] lg:right-48"
+                src={recommendLogoSrc}
+                alt=""
+              />
+            )
           )}
 
           {/* 본문 */}
@@ -402,6 +430,7 @@ const ChallengePointView = ({
                       deposit={deposit}
                       challengeType={challengeType}
                       accentColor={styles.primaryColor}
+                      backgroundColor={etcPalette?.lightStrong}
                       className="absolute bottom-0 right-0 h-auto w-44 md:w-48"
                     />
                   )

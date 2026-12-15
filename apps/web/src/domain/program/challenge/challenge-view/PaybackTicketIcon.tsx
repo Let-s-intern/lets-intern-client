@@ -24,6 +24,8 @@ interface PaybackTicketIconProps {
   challengeType: keyof typeof TICKET_BACKGROUND_COLOR;
   /** "Pay back" 라벨·금액 텍스트 색상 (챌린지 타입별 primaryColor) */
   accentColor: string;
+  /** 티켓 바탕 색상. 기타 유형에서 포인트 컬러를 지정했을 때만 넘긴다 */
+  backgroundColor?: string;
   className?: string;
 }
 
@@ -38,9 +40,11 @@ const PaybackTicketIcon = ({
   deposit,
   challengeType,
   accentColor,
+  backgroundColor: backgroundColorProp,
   className,
 }: PaybackTicketIconProps) => {
-  const backgroundColor = TICKET_BACKGROUND_COLOR[challengeType];
+  const backgroundColor =
+    backgroundColorProp ?? TICKET_BACKGROUND_COLOR[challengeType];
 
   return (
     <svg

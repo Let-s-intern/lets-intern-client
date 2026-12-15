@@ -7,6 +7,7 @@ import { ChallengeType, challengeTypeSchema } from '@/schema';
 import { ProgramType } from '@/types/common';
 import { useMemo } from 'react';
 import { challengeColors } from './challenge/challengeColors';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const { CAREER_START, PORTFOLIO, EXPERIENCE_SUMMARY, ETC } =
   challengeTypeSchema.enum;
@@ -69,6 +70,7 @@ const ProgramDetailNavigation = ({
 
   const scrollStyleClassName = useProgramScrollDirectionStyle();
 
+  const etcPalette = useEtcPalette();
   const primaryColor = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -78,11 +80,12 @@ const ProgramDetailNavigation = ({
       case EXPERIENCE_SUMMARY:
         return challengeColors.F26646;
       case ETC:
+        if (etcPalette) return etcPalette.primary;
         return challengeColors.F26646;
       default:
         return challengeColors._14BCFF;
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   return (
     <nav

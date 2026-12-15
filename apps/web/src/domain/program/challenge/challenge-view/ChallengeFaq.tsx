@@ -7,6 +7,7 @@ import { twMerge } from '@/lib/twMerge';
 import { ChallengeType, challengeTypeSchema, faqSchemaType } from '@/schema';
 import { CSSProperties, ReactNode, useMemo, useState } from 'react';
 import { PROGRAM_FAQ_ID } from '../../ProgramDetailNavigation';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const superTitle = '자주 묻는 질문';
 const title = '궁금한 점이 있으신가요?';
@@ -44,6 +45,7 @@ function ChallengeFaq({
     ].sort((a, b) => weight(a) - weight(b));
   }, [faqList]);
 
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -77,6 +79,12 @@ function ChallengeFaq({
           borderColor: challengeColors._1BC47D,
         };
       case ETC:
+        if (etcPalette)
+          return {
+            primaryColor: etcPalette.primary,
+            primaryLightColor: etcPalette.light,
+            borderColor: etcPalette.border,
+          };
         return {
           primaryColor: challengeColors.F26646,
           primaryLightColor: challengeColors.FFF6F4,
@@ -90,7 +98,7 @@ function ChallengeFaq({
           borderColor: challengeColors.A8E6FF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   const headerColor = headerColorOverride ?? styles.primaryColor;
 

@@ -1,6 +1,7 @@
 import { challengeColors } from '@/domain/program/challenge/challengeColors';
 import { ChallengeType, challengeTypeSchema } from '@/schema';
 import { useMemo } from 'react';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const brandInfo = {
   totalParticipants: '2000+',
@@ -22,6 +23,7 @@ interface Props {
 }
 
 const ChallengeBrand = ({ challengeType }: Props) => {
+  const etcPalette = useEtcPalette();
   const primaryColor = useMemo(() => {
     switch (challengeType) {
       case CAREER_START:
@@ -33,12 +35,13 @@ const ChallengeBrand = ({ challengeType }: Props) => {
       case EXPERIENCE_SUMMARY:
         return challengeColors.F26646;
       case ETC:
+        if (etcPalette) return etcPalette.primary;
         return challengeColors.F26646;
       // 자소서
       default:
         return challengeColors._14BCFF;
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   return (
     <section className="flex w-full flex-col gap-y-8 py-8 md:gap-y-20 md:pb-32 md:pt-10">

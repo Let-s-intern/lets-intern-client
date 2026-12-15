@@ -12,12 +12,14 @@ import SectionSubHeader from '@/common/header/SectionSubHeader';
 import PriceSummary from '@/common/price/PriceSummary';
 import FeedbackMentoringLink from '../ui/FeedbackMentoringLink';
 import { CSSProperties, memo, useMemo } from 'react';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   PORTFOLIO,
   CAREER_START,
   PERSONAL_STATEMENT_LARGE_CORP,
   EXPERIENCE_SUMMARY,
+  ETC,
 } = challengeTypeSchema.enum;
 
 interface CardProps {
@@ -58,7 +60,14 @@ interface Props {
 }
 
 function ChallengePricePlanSection({ challengeType, priceInfoList }: Props) {
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
+    // 기타는 포인트 컬러를 지정했을 때만 그 색을 쓰고, 아니면 기존처럼 default 를 따른다
+    if (challengeType === ETC && etcPalette)
+      return {
+        primaryColor: etcPalette.primary,
+        primaryLightColor: etcPalette.light,
+      };
     switch (challengeType) {
       case CAREER_START:
         return {
@@ -87,7 +96,7 @@ function ChallengePricePlanSection({ challengeType, priceInfoList }: Props) {
           primaryLightColor: challengeColors.EEFAFF,
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   const paragraphStyle = { backgroundColor: styles.primaryLightColor };
   const subHeaderStyle = { color: styles.primaryColor };

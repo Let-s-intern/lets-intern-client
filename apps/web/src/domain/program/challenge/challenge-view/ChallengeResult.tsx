@@ -17,6 +17,8 @@ import {
   superTitle,
 } from './challenge-result/constants';
 import ResultImg from './challenge-result/ResultImg';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
+import { etcResultArrowIconSrc } from '@/domain/program/challenge/etc-theme/etcIcons';
 
 const {
   PORTFOLIO,
@@ -61,6 +63,7 @@ function ChallengeResult({
     }
   }, [challengeType, isResumeTemplate]);
 
+  const etcPalette = useEtcPalette();
   const iconName = (() => {
     switch (challengeType) {
       case PORTFOLIO:
@@ -76,6 +79,9 @@ function ChallengeResult({
         return 'result-arrow-icon-personal-statement.svg';
     }
   })();
+  const iconSrc = etcPalette
+    ? etcResultArrowIconSrc(etcPalette)
+    : `/icons/${iconName}`;
 
   const styles = useMemo(() => {
     switch (challengeType) {
@@ -128,6 +134,16 @@ function ChallengeResult({
           },
         };
       case ETC:
+        if (etcPalette)
+          return {
+            superTitleStyle: { color: etcPalette.primary },
+            sectionStyle: { background: etcPalette.dark },
+            checkIconColor: etcPalette.primary,
+            badgeStyle: {
+              backgroundColor: etcPalette.primary,
+              background: `linear-gradient(90deg, ${etcPalette.primary} 0%, ${etcPalette.soft} 100%)`,
+            },
+          };
         return {
           superTitleStyle: { color: challengeColors.F26646 },
           sectionStyle: {
@@ -157,7 +173,7 @@ function ChallengeResult({
           },
         };
     }
-  }, [challengeType]);
+  }, [challengeType, etcPalette]);
 
   return (
     <section
@@ -179,7 +195,7 @@ function ChallengeResult({
                 나만의 강점을{' '}
                 <img
                   className="mb-1 inline-block h-auto w-7 md:mb-2 md:w-10"
-                  src={`/icons/${iconName}`}
+                  src={iconSrc}
                   alt=""
                 />{' '}
                 파악하게 해줄
@@ -190,7 +206,7 @@ function ChallengeResult({
                 채용 담당자가{' '}
                 <img
                   className="mb-1 inline-block h-auto w-7 md:mb-2 md:w-10"
-                  src={`/icons/${iconName}`}
+                  src={iconSrc}
                   alt=""
                 />{' '}
                 <br className="md:hidden" />
@@ -206,7 +222,7 @@ function ChallengeResult({
                 서류 합격률을 <span className="text-[#FFCE5B]">300%</span>
                 <img
                   className="mb-1 inline-block h-auto w-7 md:mb-2 md:w-10"
-                  src={`/icons/${iconName}`}
+                  src={iconSrc}
                   alt=""
                 />{' '}
                 높일 수 있어요

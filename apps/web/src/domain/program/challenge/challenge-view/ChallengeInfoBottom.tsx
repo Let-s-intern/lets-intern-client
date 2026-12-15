@@ -16,6 +16,7 @@ import {
 import { useMediaQuery } from '@mui/material';
 import { useMemo } from 'react';
 import { LuCalendarDays } from 'react-icons/lu';
+import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
   PORTFOLIO,
@@ -61,6 +62,7 @@ const ChallengeInfoBottom = ({
     (isLoading || !!installmentMonths);
   const regularPrice = (priceInfo?.price ?? 0) + (priceInfo?.refund ?? 0); // 정가
 
+  const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
     switch (challenge.challengeType) {
       case CAREER_START:
@@ -76,6 +78,7 @@ const ChallengeInfoBottom = ({
           primaryColor: challengeColors.F26646,
         };
       case ETC:
+        if (etcPalette) return { primaryColor: etcPalette.primary };
         return {
           primaryColor: challengeColors.F26646,
         };
@@ -85,7 +88,7 @@ const ChallengeInfoBottom = ({
           primaryColor: challengeColors._14BCFF,
         };
     }
-  }, [challenge.challengeType]);
+  }, [challenge.challengeType, etcPalette]);
 
   const priceReason = (() => {
     switch (challenge.challengeType) {

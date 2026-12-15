@@ -4,6 +4,7 @@ import useScrollDirection from '@/hooks/useScrollDirection';
 import { twMerge } from '@/lib/twMerge';
 import type { ActiveChallengeType, ChallengeIdSchema } from '@/schema';
 import { useChallengeApplyPanel } from '../../hooks/useChallengeApplyPanel';
+import { useEtcPalette } from '../../etc-theme/EtcPaletteContext';
 import TemplateApplyButton from '../../template-guidebook/TemplateApplyButton';
 import { getApplyAccentStyle } from './applyAccent';
 import PlanSelectCard from './PlanSelectCard';
@@ -24,6 +25,7 @@ const FollowApplyPanel = ({
   activeChallengeList: ActiveChallengeType[] | undefined;
 }) => {
   const scrollDirection = useScrollDirection();
+  const etcPalette = useEtcPalette();
   const {
     openApply,
     guidebook,
@@ -42,7 +44,7 @@ const FollowApplyPanel = ({
 
   return (
     <aside
-      style={getApplyAccentStyle(challenge.challengeType)}
+      style={getApplyAccentStyle(challenge.challengeType, etcPalette)}
       className={twMerge(
         'challenge_follow_panel sticky flex max-h-[calc(100vh-72px)] flex-col gap-4 overflow-y-auto rounded-md border border-neutral-85 bg-white p-5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[top]',
         scrollDirection === 'UP'
