@@ -5,14 +5,15 @@ import BlogFloatingActions from './BlogFloatingActions';
 
 const setup = () => {
   const onPublish = vi.fn();
+  const onCancel = vi.fn();
   render(
     <BlogFloatingActions
-      onCancel={vi.fn()}
+      onCancel={onCancel}
       onSaveTemp={vi.fn()}
       onPublish={onPublish}
     />,
   );
-  return { onPublish };
+  return { onPublish, onCancel };
 };
 
 describe('BlogFloatingActions', () => {
@@ -48,5 +49,16 @@ describe('BlogFloatingActions', () => {
     fireEvent.click(screen.getByRole('button', { name: '뒤로가기' }));
 
     expect(onPublish).not.toHaveBeenCalled();
+  });
+
+  it('돌아가기 아이콘은 확인을 받은 뒤에만 리스트로 보낸다', () => {
+    const { onCancel } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: '리스트로 돌아가기' }));
+    expect(screen.getByText('저장하지 않은 내용은 사라집니다.')).toBeTruthy();
+    expect(onCancel).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: '나가기' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
