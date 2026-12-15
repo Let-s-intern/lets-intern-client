@@ -51,7 +51,7 @@ const BlogCreatePage = () => {
 
         {/* 탭을 바꿔도 에디터 내용이 사라지지 않게 숨기기만 한다 */}
         <div
-          className={`mt-4 flex flex-col gap-4 ${tab === 'write' ? '' : 'hidden'}`}
+          className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
         >
           <BlogCreateBasicSection
             category={editingValue.category}
@@ -62,29 +62,25 @@ const BlogCreatePage = () => {
             onChangeField={onChangeField}
             onChangeThumbnail={onChangeThumbnail}
             onChangeDateTime={setDateTime}
-          />
-
-          <div className="flex flex-col gap-1">
-            <ProgramCategoryDraftField
-              value={programCategoryIds}
-              onChange={setProgramCategoryIds}
-              autoTagInput={{
-                title: editingValue.title ?? '',
-                blogTagNames: editingValue.tagList.flatMap((t) =>
-                  t.title ? [t.title] : [],
-                ),
-              }}
-            />
-            {isCategoryAuto && (
-              <span className="text-xxsmall12 text-neutral-40">
-                제목·태그로 자동 선택됩니다. 직접 바꾸려면 수정을 누르세요.
-              </span>
-            )}
-          </div>
-
-          <h2 className="mt-4 text-xsmall14 font-semibold text-neutral-0">
-            본문
-          </h2>
+          >
+            <div className="flex flex-col gap-1">
+              <ProgramCategoryDraftField
+                value={programCategoryIds}
+                onChange={setProgramCategoryIds}
+                autoTagInput={{
+                  title: editingValue.title ?? '',
+                  blogTagNames: editingValue.tagList.flatMap((t) =>
+                    t.title ? [t.title] : [],
+                  ),
+                }}
+              />
+              {isCategoryAuto && (
+                <span className="text-xxsmall12 text-neutral-40">
+                  제목·태그로 자동 선택됩니다. 직접 바꾸려면 수정을 누르세요.
+                </span>
+              )}
+            </div>
+          </BlogCreateBasicSection>
 
           <Suspense fallback={null}>
             <EditorApp onChange={onChangeEditor} />

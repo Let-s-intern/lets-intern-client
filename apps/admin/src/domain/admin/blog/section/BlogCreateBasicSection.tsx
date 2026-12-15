@@ -6,7 +6,7 @@ import { blogCategory } from '@/utils/convert';
 import { FormControl, InputLabel, MenuItem, Select } from '@mui/material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { Dayjs } from 'dayjs';
-import { ChangeEvent } from 'react';
+import { ChangeEvent, ReactNode } from 'react';
 
 const MAX_TITLE_LENGTH = 49;
 
@@ -19,6 +19,8 @@ interface BlogCreateBasicSectionProps {
   onChangeField: (e: ChangeEvent<HTMLInputElement>) => void;
   onChangeThumbnail: (url: string) => void;
   onChangeDateTime: (value: Dayjs | null) => void;
+  /** 오른쪽 열 맨 아래에 붙는 입력 (노출 분류) */
+  children?: ReactNode;
 }
 
 /** 등록 화면 상단. 썸네일 왼쪽, 카테고리·제목·게시 일자를 오른쪽에 모은다 */
@@ -31,6 +33,7 @@ const BlogCreateBasicSection = ({
   onChangeField,
   onChangeThumbnail,
   onChangeDateTime,
+  children,
 }: BlogCreateBasicSectionProps) => {
   const { snackbar: setSnackbar } = useAdminSnackbar();
 
@@ -45,11 +48,8 @@ const BlogCreateBasicSection = ({
   };
 
   return (
-    <section className="flex gap-5">
-      <div className="flex w-60 shrink-0 flex-col gap-1">
-        <span className="text-xsmall14 font-semibold text-neutral-0">
-          썸네일
-        </span>
+    <section className="flex gap-4">
+      <div className="flex w-96 shrink-0 flex-col gap-1">
         <div className="aspect-video w-full overflow-hidden rounded-xs">
           <ImageUpload
             label="블로그 썸네일"
@@ -60,11 +60,11 @@ const BlogCreateBasicSection = ({
           />
         </div>
         <span className="text-xxsmall12 text-neutral-40">
-          누르면 이미지를 올립니다
+          썸네일 · 누르면 이미지를 올립니다
         </span>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-3 pt-6">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex gap-3">
           <FormControl size="small" className="w-44 shrink-0">
             <InputLabel id="category-label">카테고리</InputLabel>
@@ -112,6 +112,8 @@ const BlogCreateBasicSection = ({
             기본은 지금 시각. 미래로 두면 그때까지 '공개 예정'으로 보입니다.
           </span>
         </div>
+
+        {children}
       </div>
     </section>
   );
