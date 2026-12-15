@@ -5,7 +5,7 @@ import { blogCategory } from '@/utils/convert';
 import { MenuItem, Select } from '@mui/material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { Dayjs } from 'dayjs';
-import { ChangeEvent } from 'react';
+import { ChangeEvent, useState } from 'react';
 
 const MAX_TITLE_LENGTH = 49;
 
@@ -39,14 +39,24 @@ const BlogArticleHeader = ({
   const { snackbar: setSnackbar } = useAdminSnackbar();
   const willBePublished = !!dateTime && dateTime.isAfter(dayjs());
 
+  const [uploading, setUploading] = useState(false);
+
   const handleChangeThumbnail = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.item(0);
-    if (!file) {
-      setSnackbar('파일이 없습니다.');
-      return;
+    const input = e.target;
+    const file = input.files?.item(0);
+    // 같은 파일을 다시 골라도 onChange 가 오도록 비운다
+    input.value = '';
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const url = await uploadFile({ file, type: 'BLOG' });
+      onChangeThumbnail(url);
+    } catch {
+      setSnackbar('썸네일을 올리지 못했습니다. 다시 시도해 주세요.');
+    } finally {
+      setUploading(false);
     }
-    const url = await uploadFile({ file, type: 'BLOG' });
-    onChangeThumbnail(url);
   };
 
   return (
@@ -70,6 +80,11 @@ const BlogArticleHeader = ({
         ) : (
           <span className="text-xsmall16 text-neutral-40">
             눌러서 썸네일을 올리세요 (4:3)
+          </span>
+        )}
+        {uploading && (
+          <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-xsmall16 font-semibold text-neutral-0">
+            올리는 중…
           </span>
         )}
         <input
