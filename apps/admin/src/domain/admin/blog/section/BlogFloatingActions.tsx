@@ -7,53 +7,45 @@ interface BlogFloatingActionsProps {
 }
 
 /**
- * 블로그 등록·수정 화면 아래에 떠 있는 버튼 줄. 스크롤과 상관없이 보인다.
- * 왼쪽 메뉴(w-48)를 뺀 영역의 가운데에 놓고, 안내는 버튼 밑에 작게 단다
+ * 블로그 등록·수정 화면 하단 가운데에 떠 있는 바.
+ * 챌린지 개설 화면의 ChallengeEditorActionBar 와 같은 모양으로, 왼쪽 사이드바(w-48)를 뺀 본문 가운데에 둔다.
+ * 안내 문구는 버튼 밑에 작게 단다
  */
 const BlogFloatingActions = ({
   onCancel,
   onSaveTemp,
   onPublish,
 }: BlogFloatingActionsProps) => (
-  <div className="pointer-events-none fixed bottom-4 left-48 right-0 z-40 flex justify-center">
-    <div className="pointer-events-auto flex flex-col items-center gap-1 rounded-xl bg-neutral-0 px-5 pb-1.5 pt-2.5 shadow-2xl ring-1 ring-black/10">
-      <div className="flex items-center gap-3">
-        <Button
-          variant="text"
-          type="button"
-          onClick={onCancel}
-          sx={{ color: 'rgba(255,255,255,0.7)' }}
-        >
-          취소
-        </Button>
-        <Button
-          variant="outlined"
-          type="button"
-          onClick={onSaveTemp}
-          sx={{
-            color: '#fff',
-            borderColor: 'rgba(255,255,255,0.6)',
-            '&:hover': {
-              borderColor: '#fff',
-              bgcolor: 'rgba(255,255,255,0.08)',
-            },
-          }}
-        >
-          임시 저장
-        </Button>
-        <Button
-          variant="contained"
-          type="button"
-          onClick={onPublish}
-          sx={{ px: 3, fontWeight: 700 }}
-        >
-          발행
-        </Button>
-      </div>
-      <span className="whitespace-nowrap text-xxsmall12 text-neutral-60">
-        임시 저장은 숨김, 발행은 바로 게시
-      </span>
+  <div className="fixed bottom-6 left-[calc(50%+6rem)] z-50 flex -translate-x-1/2 flex-col items-center gap-1 rounded-xl border border-gray-200 bg-white/95 px-3 pb-1.5 pt-2 shadow-xl backdrop-blur">
+    <div className="flex items-center gap-4">
+      <button
+        type="button"
+        className="rounded-md px-2 py-1 text-xs text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+        onClick={onCancel}
+      >
+        취소 (리스트로)
+      </button>
+      <span className="h-6 w-px bg-gray-200" aria-hidden />
+      <Button
+        variant="outlined"
+        color="primary"
+        onClick={onSaveTemp}
+        sx={{ borderRadius: '8px', px: 3, boxShadow: 'none' }}
+      >
+        임시 저장
+      </Button>
+      <Button
+        variant="contained"
+        color="primary"
+        onClick={onPublish}
+        sx={{ borderRadius: '8px', px: 3, boxShadow: 'none' }}
+      >
+        발행
+      </Button>
     </div>
+    <span className="whitespace-nowrap text-[11px] text-gray-500">
+      임시 저장은 숨김, 발행은 바로 게시
+    </span>
   </div>
 );
 
