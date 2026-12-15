@@ -2,7 +2,9 @@ import '@/domain/admin/blog/blogWebTypography.css';
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
 import BlogDraftRestoreDialog from '@/domain/admin/blog/section/BlogDraftRestoreDialog';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
+import BlogSymbolPanel from '@/domain/admin/blog/section/BlogSymbolPanel';
 import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
+import { insertTextAtCursor } from '@/domain/admin/blog/utils/editorInsert';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
@@ -12,6 +14,7 @@ import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgram
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
 import { Tab, Tabs } from '@mui/material';
+import { LexicalEditor } from 'lexical';
 import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -47,6 +50,8 @@ const BlogCreatePage = () => {
     editorSeed,
   } = useBlogCreateForm();
   const [tab, setTab] = useState<'write' | 'detail'>('write');
+  // 기호 넣기 패널이 커서 위치에 글자를 넣을 수 있게 에디터를 받아 둔다
+  const [editor, setEditor] = useState<LexicalEditor | null>(null);
 
   return (
     <div className="mx-3 mb-40 mt-3">
@@ -68,7 +73,10 @@ const BlogCreatePage = () => {
           className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
         >
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
-          <div className="flex items-start gap-6">
+          <div className="flex items-start gap-4">
+            <BlogSymbolPanel
+              onInsert={(text) => insertTextAtCursor(editor, text)}
+            />
             <BlogWebFrame path={'/blog/새-글'}>
               <article className="w-[714px]">
                 <div className="px-[11px]">
@@ -93,13 +101,14 @@ const BlogCreatePage = () => {
                       key={editorSeed.key}
                       initialEditorStateJsonString={editorSeed.lexical}
                       onChange={onChangeEditor}
+                      onEditorReady={setEditor}
                     />
                   </Suspense>
                 </div>
               </article>
             </BlogWebFrame>
 
-            <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+            <aside className="sticky top-4 flex min-w-[18.5rem] max-w-[20.5rem] flex-1 flex-col gap-4">
               <BlogProgramCategoryField
                 selectedIds={programCategoryIds}
                 isAuto={isCategoryAuto}
