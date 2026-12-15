@@ -94,6 +94,7 @@ const MembershipPlanBottomSheet = ({
       orderId: generateOrderId(),
       beginning: form.beginning ?? null,
       deadline: form.deadline ?? null,
+      periodDays: form.periodDays ?? null,
       ...vodPass,
       ...getMembershipOrderTotals({
         price,

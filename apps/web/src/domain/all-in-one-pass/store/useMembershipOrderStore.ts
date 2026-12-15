@@ -25,6 +25,8 @@ export interface MembershipOrderData {
   isFree: boolean | null;
   beginning: string | null;
   deadline: string | null;
+  // 구매 주문의 이용 일수. 이용 기간은 이 값으로 계산한다 (beginning~deadline 은 판매 기간). 연장 주문은 null
+  periodDays: number | null;
   // 함께 결제하는 VOD 이용권 (LC-3533). 가격·일수는 선택한 개월 수 기준 총액·총일수다
   vodPassProductId: number | null;
   vodPassPrice: number | null;
@@ -70,6 +72,7 @@ const EMPTY: MembershipOrderData = {
   isFree: null,
   beginning: null,
   deadline: null,
+  periodDays: null,
   ...EMPTY_VOD_PASS_SELECTION,
 };
 

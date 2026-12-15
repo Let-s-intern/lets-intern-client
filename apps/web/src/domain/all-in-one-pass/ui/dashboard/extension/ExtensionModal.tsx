@@ -78,6 +78,7 @@ export default function ExtensionModal({ applicationId, onClose }: Props) {
       isFree: price === 0,
       beginning: base.endDate ?? null,
       deadline: extendedEnd ? extendedEnd.toISOString() : null,
+      periodDays: null,
       ...EMPTY_VOD_PASS_SELECTION,
     });
     onClose();

@@ -32,6 +32,9 @@ const formWith = (vodPassProduct: unknown) => ({
   email: 'a@b.com',
   name: '홍길동',
   phoneNumber: '010',
+  beginning: '2026-12-01T15:00:00Z',
+  deadline: '2027-02-01T15:00:00Z',
+  periodDays: 90,
   planList: [
     { membershipPlanId: 11, title: '기본 플랜', price: 100000, discount: 0 },
   ],
@@ -59,6 +62,7 @@ describe('MembershipPlanBottomSheet', () => {
     fireEvent.click(screen.getByText('신청하기'));
     expect(useMembershipOrderStore.getState().data).toMatchObject({
       membershipPlanId: 11,
+      periodDays: 90,
       vodPassProductId: 7,
       vodPassPrice: 20000,
       vodPassMonths: 1,
