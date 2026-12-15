@@ -109,7 +109,7 @@ export default function BlogTable() {
       ) : data?.blogInfos.length === 0 ? (
         <div className="py-6 text-center">개설된 블로그가 없습니다.</div>
       ) : (
-        <div className="mb-16 mt-3 flex flex-col gap-2">
+        <div className="mb-8 mt-3 flex flex-col gap-2">
           {data?.blogInfos.map((blogInfo) => (
             <div
               key={blogInfo.blogThumbnailInfo.id}
@@ -175,7 +175,8 @@ export default function BlogTable() {
         </div>
       )}
 
-      <div className="flex">
+      {/* 화면 맨 아래에 붙으면 누르기 어려워 아래 여백을 둔다 */}
+      <div className="flex pb-24">
         <MuiPagination
           page={pageable.page}
           pageInfo={data?.pageInfo ?? EMPTY_PAGE_INFO}
