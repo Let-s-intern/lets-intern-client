@@ -1,8 +1,8 @@
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
-import ProgramCategoryDraftField from '@/domain/admin/program/category/ProgramCategoryDraftField';
 import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
 import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
+import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
@@ -63,23 +63,11 @@ const BlogCreatePage = () => {
             onChangeThumbnail={onChangeThumbnail}
             onChangeDateTime={setDateTime}
           >
-            <div className="flex flex-col gap-1">
-              <ProgramCategoryDraftField
-                value={programCategoryIds}
-                onChange={setProgramCategoryIds}
-                autoTagInput={{
-                  title: editingValue.title ?? '',
-                  blogTagNames: editingValue.tagList.flatMap((t) =>
-                    t.title ? [t.title] : [],
-                  ),
-                }}
-              />
-              {isCategoryAuto && (
-                <span className="text-xxsmall12 text-neutral-40">
-                  제목·태그로 자동 선택됩니다. 직접 바꾸려면 수정을 누르세요.
-                </span>
-              )}
-            </div>
+            <BlogProgramCategoryField
+              selectedIds={programCategoryIds}
+              isAuto={isCategoryAuto}
+              onChange={setProgramCategoryIds}
+            />
           </BlogCreateBasicSection>
 
           <Suspense fallback={null}>
