@@ -35,7 +35,7 @@ function createEmptyRecommend(): Pick<
       ctaTitle: undefined,
       ctaLink: undefined,
     }),
-    blogRecommend: new Array(RECOMMEND_SLOT_COUNT),
+    blogRecommend: new Array(RECOMMEND_SLOT_COUNT).fill(null),
   };
 }
 

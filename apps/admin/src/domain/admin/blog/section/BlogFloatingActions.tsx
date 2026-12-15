@@ -39,7 +39,7 @@ const BlogFloatingActions = ({
   onCancel,
   onSaveTemp,
   onPublish,
-  className = 'fixed bottom-6 right-6 z-50 w-72 rounded-md border border-neutral-80 bg-white p-3 shadow-md',
+  className = 'fixed bottom-6 right-6 z-50 w-80 rounded-md border border-neutral-80 bg-white p-2 shadow-md',
 }: BlogFloatingActionsProps) => {
   const [confirm, setConfirm] = useState<keyof typeof CONFIRM | null>(null);
   const close = () => setConfirm(null);
@@ -52,29 +52,27 @@ const BlogFloatingActions = ({
 
   return (
     <>
-      <div className={`flex flex-col gap-2 ${className}`}>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={onSaveTemp}
-            className="h-11 rounded-xs border border-neutral-80 bg-white text-xsmall16 font-semibold text-neutral-0 hover:bg-neutral-95"
-          >
-            임시 저장
-          </button>
-          <button
-            type="button"
-            onClick={() => setConfirm('publish')}
-            className="h-11 rounded-xs bg-primary text-xsmall16 font-semibold text-white hover:bg-primary-hover"
-          >
-            발행
-          </button>
-        </div>
+      <div className={`flex items-center gap-2 ${className}`}>
         <button
           type="button"
           onClick={() => setConfirm('leave')}
-          className="h-10 rounded-xs text-xsmall14 font-medium text-neutral-40 hover:bg-neutral-95 hover:text-neutral-0"
+          className="h-11 shrink-0 rounded-xs px-3 text-xsmall14 font-medium text-neutral-40 hover:bg-neutral-95 hover:text-neutral-0"
         >
           취소
+        </button>
+        <button
+          type="button"
+          onClick={onSaveTemp}
+          className="h-11 flex-1 rounded-xs border border-neutral-80 bg-white text-xsmall16 font-semibold text-neutral-0 hover:bg-neutral-95"
+        >
+          임시 저장
+        </button>
+        <button
+          type="button"
+          onClick={() => setConfirm('publish')}
+          className="h-11 flex-1 rounded-xs bg-primary text-xsmall16 font-semibold text-white hover:bg-primary-hover"
+        >
+          발행
         </button>
       </div>
 
