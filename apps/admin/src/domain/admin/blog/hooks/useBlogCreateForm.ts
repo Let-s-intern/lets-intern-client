@@ -10,6 +10,7 @@ import {
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { useBlogDraft } from '@/domain/admin/blog/hooks/useBlogDraft';
 import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
@@ -38,6 +39,16 @@ const initialBlog: CreateBlog = {
   ctaText: '',
   tagList: [],
 };
+
+/** 새로고침해도 남도록 브라우저에 보관하는 키. 새 글은 하나만 보관한다 */
+const DRAFT_KEY = 'admin-blog-draft:create';
+
+interface CreateBlogDraft {
+  editingValue: CreateBlog;
+  content: BlogContent;
+  dateTime: string | null;
+  pickedCategoryIds: number[] | null;
+}
 
 const initialContent: BlogContent = {
   programRecommend: Array(RECOMMEND_SLOT_COUNT).fill({ id: null }),
@@ -69,6 +80,31 @@ export const useBlogCreateForm = () => {
       autoTagRulesOf(categoryGroups),
     ).map((s) => s.tagId);
   const setProgramCategoryIds = (ids: number[]) => setPickedCategoryIds(ids);
+
+  const draft = useBlogDraft<CreateBlogDraft>(DRAFT_KEY, {
+    editingValue,
+    content,
+    dateTime: dateTime?.toISOString() ?? null,
+    pickedCategoryIds,
+  });
+  // 보관본을 불러오면 에디터를 그 본문으로 다시 띄운다
+  const [editorSeed, setEditorSeed] = useState<{
+    key: number;
+    lexical?: string;
+  }>({ key: 0 });
+
+  const restoreDraft = () => {
+    const saved = draft.acceptDraft();
+    if (!saved) return;
+    setEditingValue(saved.editingValue);
+    setContent(saved.content);
+    setDateTime(saved.dateTime ? dayjs(saved.dateTime) : null);
+    setPickedCategoryIds(saved.pickedCategoryIds);
+    setEditorSeed((prev) => ({
+      key: prev.key + 1,
+      lexical: saved.content.lexical,
+    }));
+  };
 
   const onChangeField = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -124,6 +160,7 @@ export const useBlogCreateForm = () => {
       tagList: editingValue.tagList.map((tag) => tag.id),
       displayDate,
     });
+    draft.clearDraft();
 
     const newBlogId: number | undefined = res?.data?.data?.blogId;
     if (newBlogId && programCategoryIds.length > 0) {
@@ -159,5 +196,10 @@ export const useBlogCreateForm = () => {
     programCategoryIds,
     setProgramCategoryIds,
     isCategoryAuto: pickedCategoryIds === null,
+    pendingDraft: draft.pendingDraft,
+    restoreDraft,
+    discardDraft: draft.discardDraft,
+    clearDraft: draft.clearDraft,
+    editorSeed,
   };
 };
