@@ -3,6 +3,8 @@ import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
 import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogProgramCategoryField from '@/domain/admin/blog/section/BlogProgramCategoryField';
+import BlogSharePreview from '@/domain/admin/blog/section/BlogSharePreview';
+import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
@@ -39,7 +41,7 @@ const BlogCreatePage = () => {
       <header>
         <h1 className="text-2xl font-semibold">블로그 등록</h1>
       </header>
-      <main className="max-w-screen-xl">
+      <main>
         <Tabs
           value={tab}
           onChange={(_, value) => setTab(value)}
@@ -70,15 +72,30 @@ const BlogCreatePage = () => {
             />
           </BlogCreateBasicSection>
 
-          <Suspense fallback={null}>
-            <EditorApp onChange={onChangeEditor} />
-          </Suspense>
+          <div className="flex items-start gap-4">
+            {/* 에디터 기본 위 여백(20px)을 없앤다 */}
+            <div className="min-w-0 flex-1 [&_.editor-shell]:mt-0">
+              <Suspense fallback={null}>
+                <EditorApp onChange={onChangeEditor} />
+              </Suspense>
+            </div>
 
-          <BlogDescriptionSection
-            description={editingValue.description}
-            lexical={content.lexical}
-            onChange={onChangeDescription}
-          />
+            <aside className="sticky top-4 flex w-80 shrink-0 flex-col gap-4">
+              <BlogDescriptionSection
+                description={editingValue.description}
+                lexical={content.lexical}
+                onChange={onChangeDescription}
+              />
+              <BlogSharePreview
+                title={editingValue.title}
+                description={resolveBlogDescription(
+                  editingValue.description,
+                  content.lexical,
+                )}
+                thumbnail={editingValue.thumbnail}
+              />
+            </aside>
+          </div>
         </div>
 
         <div
