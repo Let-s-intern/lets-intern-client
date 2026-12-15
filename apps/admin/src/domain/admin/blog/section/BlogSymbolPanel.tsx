@@ -15,7 +15,7 @@ interface BlogSymbolPanelProps {
 const keepEditorFocus = (e: MouseEvent) => e.preventDefault();
 
 /**
- * 오른쪽 고정 패널 맨 위의 기호 카드. 직접 등록한 기호만 보이고, 누르면 커서 위치에 들어간다.
+ * 에디터 왼쪽의 기호 카드. 화면 세로 가운데에 붙어 있다. 직접 등록한 기호만 보이고, 누르면 커서 위치에 들어간다.
  * 등록한 기호는 이 브라우저에 보관한다
  */
 const BlogSymbolPanel = ({ onInsert }: BlogSymbolPanelProps) => {
@@ -35,7 +35,7 @@ const BlogSymbolPanel = ({ onInsert }: BlogSymbolPanelProps) => {
   };
 
   return (
-    <section className="rounded-md border border-neutral-80 bg-white px-4 py-3">
+    <section className="sticky top-[50vh] -translate-y-1/2 rounded-md border border-neutral-80 bg-white px-3 py-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-xsmall14 font-semibold text-neutral-0">기호</span>
         {favorites.length > 0 && (
@@ -79,20 +79,23 @@ const BlogSymbolPanel = ({ onInsert }: BlogSymbolPanelProps) => {
         </p>
       )}
 
-      <form onSubmit={handleAdd} className="mt-2 flex gap-1">
+      <form onSubmit={handleAdd} className="mt-3 flex flex-col gap-1">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="➊ ➋ ✅ 띄어 써서 여러 개"
+          placeholder="➊ ➋ ✅"
           aria-label="등록할 기호"
-          className="min-w-0 flex-1 rounded-xs border border-neutral-80 px-2 py-1 text-xsmall14 outline-none focus:border-primary"
+          className="w-full rounded-xs border border-neutral-80 px-2 py-1 text-xsmall14 outline-none focus:border-primary"
         />
         <button
           type="submit"
-          className="shrink-0 rounded-xs bg-primary px-3 text-xsmall14 text-white"
+          className="rounded-xs bg-primary py-1 text-xsmall14 text-white"
         >
           등록
         </button>
+        <p className="text-xxsmall12 text-neutral-50">
+          띄어 쓰면 여러 개를 한 번에 등록합니다.
+        </p>
       </form>
     </section>
   );
