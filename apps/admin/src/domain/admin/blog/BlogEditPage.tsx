@@ -75,10 +75,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
           className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
         >
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
-          <div className="flex items-start gap-4">
-            <BlogSymbolPanel
-              onInsert={(text) => insertTextAtCursor(editor, text)}
-            />
+          <div className="flex items-start gap-6">
             <BlogWebFrame path={`/blog/${blogId}`}>
               <article className="w-[714px]">
                 <div className="px-[11px]">
@@ -108,7 +105,10 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
               </article>
             </BlogWebFrame>
 
-            <aside className="sticky top-4 flex min-w-[18.5rem] max-w-[20.5rem] flex-1 flex-col gap-4">
+            <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+              <BlogSymbolPanel
+                onInsert={(text) => insertTextAtCursor(editor, text)}
+              />
               <BlogEditProgramCategoryField blogId={Number(blogId)} />
               <BlogDescriptionSection
                 description={editingValue.description}
