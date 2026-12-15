@@ -80,12 +80,6 @@ const BlogCreatePage = () => {
             </article>
 
             <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
-              <BlogFloatingActions
-                onCancel={() => navigate('/blog/list')}
-                onSaveTemp={() => postBlog(false)}
-                onPublish={() => postBlog(true)}
-                className="w-full"
-              />
               <BlogProgramCategoryField
                 selectedIds={programCategoryIds}
                 isAuto={isCategoryAuto}
@@ -103,6 +97,12 @@ const BlogCreatePage = () => {
                   content.lexical,
                 )}
                 thumbnail={editingValue.thumbnail}
+              />
+              <BlogFloatingActions
+                onCancel={() => navigate('/blog/list')}
+                onSaveTemp={() => postBlog(false)}
+                onPublish={() => postBlog(true)}
+                className="w-full"
               />
             </aside>
           </div>

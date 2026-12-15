@@ -51,14 +51,27 @@ describe('BlogFloatingActions', () => {
     expect(onPublish).not.toHaveBeenCalled();
   });
 
-  it('돌아가기 아이콘은 확인을 받은 뒤에만 리스트로 보낸다', () => {
+  it('취소는 확인을 받은 뒤에만 목록으로 보낸다', () => {
     const { onCancel } = setup();
 
-    fireEvent.click(screen.getByRole('button', { name: '리스트로 돌아가기' }));
-    expect(screen.getByText('저장하지 않은 내용은 사라집니다.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '취소' }));
+    expect(
+      screen.getByText(
+        '저장하지 않은 내용은 사라지고 블로그 목록으로 돌아갑니다.',
+      ),
+    ).toBeTruthy();
     expect(onCancel).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: '나가기' }));
+    fireEvent.click(screen.getByRole('button', { name: '취소하고 나가기' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('계속 작성을 누르면 머문다', () => {
+    const { onCancel } = setup();
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }));
+    fireEvent.click(screen.getByRole('button', { name: '계속 작성' }));
+
+    expect(onCancel).not.toHaveBeenCalled();
   });
 });

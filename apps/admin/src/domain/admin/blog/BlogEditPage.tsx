@@ -84,12 +84,6 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
             </article>
 
             <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
-              <BlogFloatingActions
-                onCancel={() => navigate('/blog/list')}
-                onSaveTemp={() => patchBlog(false)}
-                onPublish={() => patchBlog(true)}
-                className="w-full"
-              />
               <BlogEditProgramCategoryField blogId={Number(blogId)} />
               <BlogDescriptionSection
                 description={editingValue.description}
@@ -103,6 +97,12 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                   content.lexical,
                 )}
                 thumbnail={editingValue.thumbnail}
+              />
+              <BlogFloatingActions
+                onCancel={() => navigate('/blog/list')}
+                onSaveTemp={() => patchBlog(false)}
+                onPublish={() => patchBlog(true)}
+                className="w-full"
               />
             </aside>
           </div>
