@@ -1,13 +1,17 @@
 import { BlogSchema } from '@/api/blog/blogSchema';
 import { useBlogEditForm } from '@/domain/admin/blog/hooks/useBlogEditForm';
-import BlogActionButtons from '@/domain/admin/blog/section/BlogActionButtons';
-import BlogBasicInfoSection from '@/domain/admin/blog/section/BlogBasicInfoSection';
+import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
+import BlogCreateBasicSection from '@/domain/admin/blog/section/BlogCreateBasicSection';
+import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
+import BlogEditProgramCategoryField from '@/domain/admin/blog/section/BlogEditProgramCategoryField';
 import BlogProgramRecommendSection from '@/domain/admin/blog/section/BlogProgramRecommendSection';
-import BlogPublishDateSection from '@/domain/admin/blog/section/BlogPublishDateSection';
 import BlogRecommendSection from '@/domain/admin/blog/section/BlogRecommendSection';
+import BlogSharePreview from '@/domain/admin/blog/section/BlogSharePreview';
 import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
+import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import EditorApp from '@/common/lexical/EditorApp';
-import ProgramCategoryField from '@/domain/admin/program/category/ProgramCategoryField';
+import { Tab, Tabs } from '@mui/material';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface BlogEditPageProps {
@@ -23,6 +27,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     content,
     initialEditorStateJsonString,
     onChangeField,
+    onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
     onChangeTagList,
@@ -32,40 +37,81 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     setDateTime,
     patchBlog,
   } = useBlogEditForm({ blogId, initialBlogData });
+  const [tab, setTab] = useState<'write' | 'detail'>('write');
 
   return (
     <div className="mx-3 mb-40 mt-3">
       <header>
         <h1 className="text-2xl font-semibold">블로그 수정</h1>
       </header>
-      <main className="max-w-screen-xl">
-        <div className="mt-4 flex flex-col gap-4">
-          <BlogBasicInfoSection
+      <main>
+        <Tabs
+          value={tab}
+          onChange={(_, value) => setTab(value)}
+          sx={{ mt: 1, borderBottom: 1, borderColor: 'divider' }}
+        >
+          <Tab label="글 작성" value="write" />
+          <Tab label="상세 설정" value="detail" />
+        </Tabs>
+
+        {/* 탭을 바꿔도 에디터 내용이 사라지지 않게 숨기기만 한다 */}
+        <div
+          className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
+        >
+          <BlogCreateBasicSection
             category={editingValue.category}
             title={editingValue.title}
-            description={editingValue.description}
             thumbnail={editingValue.thumbnail}
+            dateTime={dateTime}
             onChangeCategory={onChangeCategory}
             onChangeField={onChangeField}
             onChangeThumbnail={onChangeThumbnail}
-          />
+            onChangeDateTime={setDateTime}
+            dateHint="미래로 두면 그때까지 '공개 예정'으로 보입니다."
+          >
+            <BlogEditProgramCategoryField blogId={Number(blogId)} />
+          </BlogCreateBasicSection>
 
+          {/* 에디터 기본 위 여백(20px)을 없앤다 */}
+          <div className="[&_.editor-shell]:mt-0">
+            <EditorApp
+              initialEditorStateJsonString={initialEditorStateJsonString}
+              onChange={onChangeEditor}
+            />
+          </div>
+
+          <div className="flex items-start gap-4">
+            <div className="min-w-0 flex-1">
+              <BlogDescriptionSection
+                description={editingValue.description}
+                lexical={content.lexical}
+                onChange={onChangeDescription}
+              />
+            </div>
+            <div className="w-96 shrink-0">
+              <BlogSharePreview
+                title={editingValue.title}
+                description={resolveBlogDescription(
+                  editingValue.description,
+                  content.lexical,
+                )}
+                thumbnail={editingValue.thumbnail}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`mt-4 flex flex-col gap-6 ${tab === 'detail' ? '' : 'hidden'}`}
+        >
+          <p className="text-xsmall14 text-neutral-40">
+            비워 두면 블로그 상세의 프로그램 추천·블로그 추천은 자동 목록으로
+            채워집니다.
+          </p>
           <BlogTagSection
             tagList={editingValue.tagList}
             onChangeTagList={onChangeTagList}
           />
-
-          <ProgramCategoryField
-            targetType="BLOG"
-            targetId={Number(blogId)}
-            autoTagInput={{
-              title: editingValue.title ?? '',
-              blogTagNames: editingValue.tagList.flatMap((t) =>
-                t.title ? [t.title] : [],
-              ),
-            }}
-          />
-
           <div className="flex gap-5">
             <BlogProgramRecommendSection
               programRecommend={content.programRecommend!}
@@ -76,21 +122,13 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
               onChangeBlogRecommend={onChangeBlogRecommend}
             />
           </div>
-
-          <BlogPublishDateSection dateTime={dateTime} onChange={setDateTime} />
-
-          <h2 className="mt-10">콘텐츠 편집</h2>
-          <EditorApp
-            initialEditorStateJsonString={initialEditorStateJsonString}
-            onChange={onChangeEditor}
-          />
-
-          <BlogActionButtons
-            onCancel={() => navigate('/blog/list')}
-            onSaveTemp={() => patchBlog(false)}
-            onPublish={() => patchBlog(true)}
-          />
         </div>
+
+        <BlogFloatingActions
+          onCancel={() => navigate('/blog/list')}
+          onSaveTemp={() => patchBlog(false)}
+          onPublish={() => patchBlog(true)}
+        />
       </main>
     </div>
   );
