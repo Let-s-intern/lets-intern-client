@@ -19,6 +19,8 @@ interface BlogProgramCategoryFieldProps {
   /** 아직 직접 고르지 않아 제목·태그 추천을 그대로 쓰는 중 */
   isAuto: boolean;
   onChange: (ids: number[]) => void;
+  /** 저장된 값을 아직 못 받았다. 빈 목록으로 덮어쓰지 않게 수정을 막는다 */
+  disabled?: boolean;
 }
 
 /** 고른 프로그램 분류를 태그처럼 보여 주고, 수정은 모달에서 한다 */
@@ -26,6 +28,7 @@ const BlogProgramCategoryField = ({
   selectedIds,
   isAuto,
   onChange,
+  disabled = false,
 }: BlogProgramCategoryFieldProps) => {
   const { data: groups = [] } = useAdminProgramCategoryGroupsQuery();
   const [draft, setDraft] = useState<number[] | null>(null);
@@ -81,6 +84,7 @@ const BlogProgramCategoryField = ({
       <Button
         size="small"
         sx={{ ml: 'auto' }}
+        disabled={disabled}
         onClick={() => setDraft(selectedIds)}
       >
         수정

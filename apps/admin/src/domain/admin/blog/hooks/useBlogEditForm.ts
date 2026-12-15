@@ -5,6 +5,7 @@ import {
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
 import { Dayjs } from 'dayjs';
@@ -119,6 +120,10 @@ export const useBlogEditForm = ({
     }));
   };
 
+  const onChangeDescription = (description: string) => {
+    setEditingValue((prev) => ({ ...prev, description }));
+  };
+
   const onChangeCategory = (category: string) => {
     setEditingValue((prev) => ({ ...prev, category }));
   };
@@ -146,6 +151,10 @@ export const useBlogEditForm = ({
   const patchBlog = async (isPublish: boolean) => {
     await patchBlogMutation.mutateAsync({
       ...editingValue,
+      description: resolveBlogDescription(
+        editingValue.description,
+        content.lexical,
+      ),
       content: JSON.stringify(content),
       id: Number(blogId),
       isDisplayed: isPublish,
@@ -162,6 +171,7 @@ export const useBlogEditForm = ({
     content,
     initialEditorStateJsonString: initialContent.lexical,
     onChangeField,
+    onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
     onChangeTagList,

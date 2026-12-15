@@ -19,11 +19,13 @@ interface BlogCreateBasicSectionProps {
   onChangeField: (e: ChangeEvent<HTMLInputElement>) => void;
   onChangeThumbnail: (url: string) => void;
   onChangeDateTime: (value: Dayjs | null) => void;
+  /** 게시 일자 옆 안내 */
+  dateHint?: string;
   /** 게시 일자 밑에 붙는 입력 (프로그램 분류) */
   children?: ReactNode;
 }
 
-/** 등록 화면 상단. 썸네일 왼쪽, 카테고리·제목·게시 일자를 오른쪽에 모은다 */
+/** 등록·수정 화면 상단. 썸네일 왼쪽, 카테고리·제목·게시 일자를 오른쪽에 모은다 */
 const BlogCreateBasicSection = ({
   category,
   title,
@@ -33,6 +35,7 @@ const BlogCreateBasicSection = ({
   onChangeField,
   onChangeThumbnail,
   onChangeDateTime,
+  dateHint = "기본은 지금 시각. 미래로 두면 그때까지 '공개 예정'으로 보입니다.",
   children,
 }: BlogCreateBasicSectionProps) => {
   const { snackbar: setSnackbar } = useAdminSnackbar();
@@ -108,9 +111,7 @@ const BlogCreateBasicSection = ({
             onChange={onChangeDateTime}
             slotProps={{ textField: { size: 'small', className: 'w-60' } }}
           />
-          <span className="text-xsmall14 text-neutral-40">
-            기본은 지금 시각. 미래로 두면 그때까지 '공개 예정'으로 보입니다.
-          </span>
+          <span className="text-xsmall14 text-neutral-40">{dateHint}</span>
         </div>
 
         {children}
