@@ -25,7 +25,11 @@ const pass = (membershipId: number, title: string) => ({
 
 const mockServer = (
   displayMode: 'LIST' | 'DROPDOWN' | 'SEPARATE',
-  headerItems: { membershipId: number; title: string }[] = [],
+  headerItems: {
+    membershipId: number;
+    title: string;
+    displayName?: string | null;
+  }[] = [],
 ) =>
   get.mockImplementation((url: string) =>
     Promise.resolve({
@@ -158,10 +162,47 @@ describe('올인원패스 헤더 설정 다이얼로그', () => {
         expect(put).toHaveBeenCalledWith('/admin/membership/header', {
           displayMode,
           membershipIdList: [6, 5],
+          displayNameList: [null, null],
         }),
       );
     },
   );
+
+  it('저장된 헤더 이름으로 채워 열리고, 고친 이름을 고른 순서대로 보낸다', async () => {
+    const user = userEvent.setup();
+    mockServer('DROPDOWN', [
+      { membershipId: 6, title: '상반기 패스', displayName: '취업 패스' },
+      { membershipId: 5, title: '하반기 패스', displayName: null },
+    ]);
+
+    renderDialog();
+    const first = await screen.findByRole('textbox', {
+      name: '상반기 패스 헤더 이름',
+    });
+    expect(first).toHaveValue('취업 패스');
+    expect(
+      screen.getByRole('textbox', { name: '하반기 패스 헤더 이름' }),
+    ).toHaveValue('');
+    expect(
+      screen.queryByRole('textbox', { name: '지난 패스 헤더 이름' }),
+    ).not.toBeInTheDocument();
+
+    await user.clear(first);
+    await user.type(first, '  ');
+    await user.type(
+      screen.getByRole('textbox', { name: '하반기 패스 헤더 이름' }),
+      ' 이직 패스 ',
+    );
+    await user.click(saveButton());
+
+    await waitFor(() =>
+      expect(put).toHaveBeenCalledWith('/admin/membership/header', {
+        displayMode: 'DROPDOWN',
+        membershipIdList: [6, 5],
+        displayNameList: [null, '이직 패스'],
+      }),
+    );
+  });
 
   it.each(['드롭다운으로 노출', '헤더에 각각 노출'])(
     '%s 인데 하나도 고르지 않으면 저장할 수 없다',
