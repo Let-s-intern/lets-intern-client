@@ -19,7 +19,7 @@ interface BlogCreateBasicSectionProps {
   onChangeField: (e: ChangeEvent<HTMLInputElement>) => void;
   onChangeThumbnail: (url: string) => void;
   onChangeDateTime: (value: Dayjs | null) => void;
-  /** 제목 바로 밑에 붙는 입력 (프로그램 분류) */
+  /** 게시 일자 밑에 붙는 입력 (프로그램 분류) */
   children?: ReactNode;
 }
 
@@ -101,8 +101,6 @@ const BlogCreateBasicSection = ({
           </div>
         </div>
 
-        {children}
-
         <div className="flex items-center gap-3">
           <DateTimePicker
             label="게시 일자"
@@ -114,6 +112,8 @@ const BlogCreateBasicSection = ({
             기본은 지금 시각. 미래로 두면 그때까지 '공개 예정'으로 보입니다.
           </span>
         </div>
+
+        {children}
       </div>
     </section>
   );
