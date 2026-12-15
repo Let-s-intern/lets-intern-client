@@ -5,7 +5,7 @@ import { blogCategory } from '@/utils/convert';
 import { MenuItem, Select } from '@mui/material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { Dayjs } from 'dayjs';
-import { ChangeEvent, useState } from 'react';
+import { ChangeEvent, useRef, useState } from 'react';
 
 const MAX_TITLE_LENGTH = 49;
 
@@ -40,6 +40,7 @@ const BlogArticleHeader = ({
   const willBePublished = !!dateTime && dateTime.isAfter(dayjs());
 
   const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleChangeThumbnail = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -62,9 +63,12 @@ const BlogArticleHeader = ({
   return (
     <header>
       {/* 썸네일: 누르면 이미지를 올린다 */}
-      <label
-        htmlFor="blog-thumbnail"
-        className="group relative mb-8 flex aspect-[4/3] cursor-pointer items-center justify-center overflow-hidden rounded-md bg-neutral-95"
+      <button
+        type="button"
+        aria-label="썸네일 올리기"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={uploading}
+        className="group relative mb-8 flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-neutral-95"
       >
         {thumbnail ? (
           <>
@@ -87,14 +91,16 @@ const BlogArticleHeader = ({
             올리는 중…
           </span>
         )}
-        <input
-          id="blog-thumbnail"
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleChangeThumbnail}
-        />
-      </label>
+      </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={handleChangeThumbnail}
+      />
 
       <div className="mb-7 flex flex-col gap-y-4">
         <div>
