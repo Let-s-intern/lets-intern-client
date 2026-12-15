@@ -5,7 +5,6 @@ import BlogDraftRestoreDialog from '@/domain/admin/blog/section/BlogDraftRestore
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
 import BlogSymbolPanel from '@/domain/admin/blog/section/BlogSymbolPanel';
 import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
-import { insertTextAtCursor } from '@/domain/admin/blog/utils/editorInsert';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
 import BlogEditProgramCategoryField from '@/domain/admin/blog/section/BlogEditProgramCategoryField';
@@ -16,7 +15,6 @@ import BlogTagSection from '@/domain/admin/blog/section/BlogTagSection';
 import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
 import EditorApp from '@/common/lexical/EditorApp';
 import { Tab, Tabs } from '@mui/material';
-import { LexicalEditor } from 'lexical';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -52,8 +50,6 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     patchBlog,
   } = useBlogEditForm({ blogId, initialBlogData });
   const [tab, setTab] = useState<'write' | 'detail'>('write');
-  // 기호 넣기 패널이 커서 위치에 글자를 넣을 수 있게 에디터를 받아 둔다
-  const [editor, setEditor] = useState<LexicalEditor | null>(null);
 
   return (
     <div className="mx-3 mb-40 mt-3">
@@ -77,10 +73,8 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
           <div className="flex items-start gap-4">
             {/* 칸은 글 높이만큼 늘이고, 기호 카드는 그 안에서 화면 세로 가운데에 붙는다 */}
-            <div className="w-36 shrink-0 self-stretch">
-              <BlogSymbolPanel
-                onInsert={(text) => insertTextAtCursor(editor, text)}
-              />
+            <div className="w-24 shrink-0 self-stretch">
+              <BlogSymbolPanel />
             </div>
             <BlogWebFrame path={`/blog/${blogId}`}>
               <article className="w-[714px]">
@@ -105,7 +99,6 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                     key={editorSeed.key}
                     initialEditorStateJsonString={editorSeed.lexical}
                     onChange={onChangeEditor}
-                    onEditorReady={setEditor}
                   />
                 </div>
               </article>

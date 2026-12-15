@@ -12,7 +12,6 @@ import {
   InitialConfigType,
   LexicalComposer,
 } from '@lexical/react/LexicalComposer';
-import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin';
 import { $createHeadingNode, $createQuoteNode } from '@lexical/rich-text';
 import {
@@ -20,7 +19,6 @@ import {
   $createTextNode,
   $getRoot,
   EditorState,
-  LexicalEditor,
   SerializedEditorState,
 } from 'lexical';
 import { useCallback, useEffect } from 'react';
@@ -158,29 +156,14 @@ function $prepopulatedRichText() {
   }
 }
 
-/** 바깥(예: 기호 넣기 패널)에서 에디터에 글자를 넣을 수 있게 에디터 인스턴스를 넘긴다 */
-function EditorReadyPlugin({
-  onReady,
-}: {
-  onReady: (editor: LexicalEditor) => void;
-}): null {
-  const [editor] = useLexicalComposerContext();
-  useEffect(() => {
-    onReady(editor);
-  }, [editor, onReady]);
-  return null;
-}
-
 function App({
   initialEditorStateJsonString,
   onChange,
   onChangeSerializedEditorState,
-  onEditorReady,
 }: {
   initialEditorStateJsonString: string;
   onChange: (jsonString: string) => void;
   onChangeSerializedEditorState?: (serialized: SerializedEditorState) => void;
-  onEditorReady?: (editor: LexicalEditor) => void;
 }): JSX.Element {
   useEffect(() => {
     const handleError = (error: Event) => {
@@ -291,9 +274,6 @@ function App({
             {/* {isDevPlayground ? <TestRecorderPlugin /> : null} */}
             {measureTypingPerf ? <TypingPerfPlugin /> : null}
             <OnChangePlugin onChange={handleChange} />
-            {onEditorReady ? (
-              <EditorReadyPlugin onReady={onEditorReady} />
-            ) : null}
           </SharedAutocompleteContext>
         </TableContext>
       </SharedHistoryContext>
@@ -305,12 +285,10 @@ export default function EditorApp({
   initialEditorStateJsonString = emptyEditorState,
   onChange = () => {},
   onChangeSerializedEditorState,
-  onEditorReady,
 }: {
   initialEditorStateJsonString?: string;
   onChange?: (jsonString: string) => void;
   onChangeSerializedEditorState?: (serialized: SerializedEditorState) => void;
-  onEditorReady?: (editor: LexicalEditor) => void;
 }): JSX.Element {
   return (
     <SettingsContext>
@@ -319,7 +297,6 @@ export default function EditorApp({
           initialEditorStateJsonString={initialEditorStateJsonString}
           onChangeSerializedEditorState={onChangeSerializedEditorState}
           onChange={onChange}
-          onEditorReady={onEditorReady}
         />
       </FlashMessageContext>
     </SettingsContext>
