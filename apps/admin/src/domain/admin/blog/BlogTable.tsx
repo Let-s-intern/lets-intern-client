@@ -18,14 +18,15 @@ import MuiPagination from '@/domain/program/pagination/MuiPagination';
 // VITE_WEB_URL 미설정 시 admin 자기 자신의 root 로 fallback (안전장치).
 const WEB_URL = import.meta.env.VITE_WEB_URL ?? '/';
 
+// 제목이 남는 폭을 다 쓰도록 나머지 칸은 내용만큼만 잡는다
 const blogColumnWidth = {
-  id: 'w-20',
-  displayDate: 'w-40',
-  category: 'w-40',
-  title: 'flex-1',
-  isVisible: 'w-32',
-  management: 'w-52',
-  status: 'w-40',
+  id: 'w-16 shrink-0',
+  displayDate: 'w-36 shrink-0',
+  category: 'w-32 shrink-0',
+  title: 'min-w-0 flex-1',
+  isVisible: 'w-20 shrink-0',
+  management: 'w-28 shrink-0',
+  status: 'w-20 shrink-0',
 };
 const EMPTY_PAGE_INFO = { totalPages: 0 };
 
@@ -109,7 +110,7 @@ export default function BlogTable() {
       ) : data?.blogInfos.length === 0 ? (
         <div className="py-6 text-center">개설된 블로그가 없습니다.</div>
       ) : (
-        <div className="mb-16 mt-3 flex flex-col gap-2">
+        <div className="mb-8 mt-3 flex flex-col gap-2">
           {data?.blogInfos.map((blogInfo) => (
             <div
               key={blogInfo.blogThumbnailInfo.id}
@@ -136,7 +137,12 @@ export default function BlogTable() {
                 {blogCategory[blogInfo.blogThumbnailInfo.category!]}
               </TableBodyCell>
               <TableBodyCell widthClassName={blogColumnWidth.title}>
-                {blogInfo.blogThumbnailInfo.title}
+                <span
+                  className="w-full truncate px-3 text-left"
+                  title={blogInfo.blogThumbnailInfo.title ?? undefined}
+                >
+                  {blogInfo.blogThumbnailInfo.title}
+                </span>
               </TableBodyCell>
               <TableBodyCell widthClassName={blogColumnWidth.isVisible}>
                 <input
@@ -175,7 +181,8 @@ export default function BlogTable() {
         </div>
       )}
 
-      <div className="flex">
+      {/* 화면 맨 아래에 붙으면 누르기 어려워 아래 여백을 둔다 */}
+      <div className="flex pb-24">
         <MuiPagination
           page={pageable.page}
           pageInfo={data?.pageInfo ?? EMPTY_PAGE_INFO}
