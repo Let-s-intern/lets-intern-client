@@ -27,6 +27,10 @@ const BlogCreatePage = () => {
     onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
+    autoThumbnail,
+    autoThumbnailUrl,
+    shownThumbnail,
+    onChangeAutoThumbnail,
     onChangeTagList,
     onChangeProgramRecommend,
     onChangeBlogRecommend,
@@ -72,10 +76,13 @@ const BlogCreatePage = () => {
                     category={editingValue.category}
                     title={editingValue.title}
                     thumbnail={editingValue.thumbnail}
+                    autoThumbnail={autoThumbnail}
+                    autoThumbnailUrl={autoThumbnailUrl}
                     dateTime={dateTime}
                     onChangeCategory={onChangeCategory}
                     onChangeField={onChangeField}
                     onChangeThumbnail={onChangeThumbnail}
+                    onChangeAutoThumbnail={onChangeAutoThumbnail}
                     onChangeDateTime={setDateTime}
                   />
                 </div>
@@ -109,7 +116,7 @@ const BlogCreatePage = () => {
                   editingValue.description,
                   content.lexical,
                 )}
-                thumbnail={editingValue.thumbnail}
+                thumbnail={shownThumbnail}
               />
               <BlogFloatingActions
                 onCancel={() => {

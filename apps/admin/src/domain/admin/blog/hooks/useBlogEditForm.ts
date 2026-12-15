@@ -1,12 +1,22 @@
 import { usePatchBlogMutation } from '@/api/blog/blog';
 import {
+  AutoThumbnailSettings,
   BlogContent,
   BlogSchema,
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { useAutoThumbnailPreview } from '@/domain/admin/blog/hooks/useAutoThumbnailPreview';
 import { useBlogDraft } from '@/domain/admin/blog/hooks/useBlogDraft';
+import {
+  AutoThumbnailSpec,
+  createAutoThumbnailSettings,
+  isAutoThumbnail,
+  resolveAutoThumbnail,
+  uploadAutoThumbnail,
+} from '@/domain/admin/blog/utils/autoThumbnail';
 import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
+import { blogCategory } from '@/utils/convert';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
 import { Dayjs } from 'dayjs';
@@ -112,6 +122,36 @@ export const useBlogEditForm = ({
     initialEditingValue.displayDate,
   );
   const [content, setContent] = useState<BlogContent>(initialContent);
+  // 자동 썸네일 설정이 없는 글은 글 번호로 배경색을 정한다
+  const autoThumbnail =
+    content.autoThumbnail ?? createAutoThumbnailSettings(Number(blogId));
+  const autoSpecOf = (
+    settings: AutoThumbnailSettings,
+    title: string,
+    category: string,
+  ): AutoThumbnailSpec =>
+    resolveAutoThumbnail(settings, title, blogCategory[category]?.trim() ?? '');
+  // 이미 올라가 있는 자동 썸네일이 그려진 값. 같으면 다시 올리지 않는다
+  const [uploadedAutoSpec] = useState(() =>
+    initialEditingValue.thumbnail &&
+    isAutoThumbnail(initialEditingValue.thumbnail)
+      ? JSON.stringify(
+          autoSpecOf(
+            initialContent.autoThumbnail ??
+              createAutoThumbnailSettings(Number(blogId)),
+            initialEditingValue.title,
+            initialEditingValue.category,
+          ),
+        )
+      : null,
+  );
+  const autoSpec = autoSpecOf(
+    autoThumbnail,
+    editingValue.title,
+    editingValue.category,
+  );
+  const isAuto = isAutoThumbnail(editingValue.thumbnail);
+  const autoThumbnailUrl = useAutoThumbnailPreview(isAuto ? autoSpec : null);
 
   // 새로고침해도 남도록 글마다 따로 브라우저에 보관한다
   const draft = useBlogDraft(`admin-blog-draft:edit:${blogId}`, {
@@ -179,14 +219,34 @@ export const useBlogEditForm = ({
     setContent((prev) => ({ ...prev, lexical: jsonString }));
   };
 
+  const onChangeAutoThumbnail = (settings: AutoThumbnailSettings) => {
+    setContent((prev) => ({ ...prev, autoThumbnail: settings }));
+  };
+
   const patchBlog = async (isPublish: boolean) => {
+    // 자동 썸네일이면 제목·문구·색이 바뀌었을 때만 다시 그려 올린다
+    let thumbnail = editingValue.thumbnail;
+    if (
+      isAuto &&
+      autoSpec.lines.length > 0 &&
+      (thumbnail === '' || JSON.stringify(autoSpec) !== uploadedAutoSpec)
+    ) {
+      try {
+        thumbnail = await uploadAutoThumbnail(autoSpec);
+      } catch {
+        setSnackbar('자동 썸네일을 올리지 못했습니다. 다시 시도해 주세요.');
+        return;
+      }
+    }
+
     await patchBlogMutation.mutateAsync({
       ...editingValue,
+      thumbnail,
       description: resolveBlogDescription(
         editingValue.description,
         content.lexical,
       ),
-      content: JSON.stringify(content),
+      content: JSON.stringify({ ...content, autoThumbnail }),
       id: Number(blogId),
       isDisplayed: isPublish,
       tagList: editingValue.tagList.map((tag) => tag.id),
@@ -212,6 +272,13 @@ export const useBlogEditForm = ({
     onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
+    autoThumbnail,
+    autoThumbnailUrl,
+    /** 화면과 공유 미리보기에 보일 썸네일 */
+    shownThumbnail: isAuto
+      ? (autoThumbnailUrl ?? editingValue.thumbnail)
+      : editingValue.thumbnail,
+    onChangeAutoThumbnail,
     onChangeTagList,
     onChangeProgramRecommend,
     onChangeBlogRecommend,

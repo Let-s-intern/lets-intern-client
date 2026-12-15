@@ -6,12 +6,22 @@ import {
 import { suggestTags } from '@/domain/admin/program/category/utils/autoTag';
 import { autoTagRulesOf } from '@/domain/admin/program/category/utils/tagUtils';
 import {
+  AutoThumbnailSettings,
   BlogContent,
   ProgramRecommendItem,
   TagDetail,
 } from '@/api/blog/blogSchema';
+import { useAutoThumbnailPreview } from '@/domain/admin/blog/hooks/useAutoThumbnailPreview';
 import { useBlogDraft } from '@/domain/admin/blog/hooks/useBlogDraft';
+import {
+  createAutoThumbnailSettings,
+  isAutoThumbnail,
+  randomAutoThumbnailColor,
+  resolveAutoThumbnail,
+  uploadAutoThumbnail,
+} from '@/domain/admin/blog/utils/autoThumbnail';
 import { resolveBlogDescription } from '@/domain/admin/blog/utils/blogDescription';
+import { blogCategory } from '@/utils/convert';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
 import { Dayjs } from 'dayjs';
@@ -61,7 +71,22 @@ export const useBlogCreateForm = () => {
 
   const [editingValue, setEditingValue] = useState<CreateBlog>(initialBlog);
   const [dateTime, setDateTime] = useState<Dayjs | null>(() => dayjs());
-  const [content, setContent] = useState<BlogContent>(initialContent);
+  // 새 글은 자동 썸네일 배경색을 무작위로 고른다
+  const [content, setContent] = useState<BlogContent>(() => ({
+    ...initialContent,
+    autoThumbnail: {
+      ...createAutoThumbnailSettings(0),
+      color: randomAutoThumbnailColor(),
+    },
+  }));
+  const autoThumbnail = content.autoThumbnail ?? createAutoThumbnailSettings(0);
+  const autoSpec = resolveAutoThumbnail(
+    autoThumbnail,
+    editingValue.title,
+    blogCategory[editingValue.category]?.trim() ?? '',
+  );
+  const isAuto = isAutoThumbnail(editingValue.thumbnail);
+  const autoThumbnailUrl = useAutoThumbnailPreview(isAuto ? autoSpec : null);
   // 생성 화면에서 고른 노출 분류. 블로그가 만들어진 뒤 새 id 로 저장한다.
   // 직접 고르기 전에는 제목·태그로 추천된 분류를 그대로 쓴다
   const { data: categoryGroups = [] } = useAdminProgramCategoryGroupsQuery();
@@ -127,6 +152,10 @@ export const useBlogCreateForm = () => {
     setEditingValue((prev) => ({ ...prev, thumbnail: url }));
   };
 
+  const onChangeAutoThumbnail = (settings: AutoThumbnailSettings) => {
+    setContent((prev) => ({ ...prev, autoThumbnail: settings }));
+  };
+
   const onChangeTagList = (tagList: TagDetail[]) => {
     setEditingValue((prev) => ({ ...prev, tagList }));
   };
@@ -149,8 +178,20 @@ export const useBlogCreateForm = () => {
         ? dayjs().format('YYYY-MM-DDTHH:mm')
         : (dateTime?.format('YYYY-MM-DDTHH:mm') ?? '');
 
+    // 썸네일을 직접 올리지 않았으면 자동 썸네일을 그려 올린다
+    let thumbnail = editingValue.thumbnail;
+    if (isAuto && autoSpec.lines.length > 0) {
+      try {
+        thumbnail = await uploadAutoThumbnail(autoSpec);
+      } catch {
+        setSnackbar('자동 썸네일을 올리지 못했습니다. 다시 시도해 주세요.');
+        return;
+      }
+    }
+
     const res = await createBlogMutation.mutateAsync({
       ...editingValue,
+      thumbnail,
       description: resolveBlogDescription(
         editingValue.description,
         content.lexical,
@@ -187,6 +228,13 @@ export const useBlogCreateForm = () => {
     onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
+    autoThumbnail,
+    autoThumbnailUrl,
+    /** 화면과 공유 미리보기에 보일 썸네일 */
+    shownThumbnail: isAuto
+      ? (autoThumbnailUrl ?? editingValue.thumbnail)
+      : editingValue.thumbnail,
+    onChangeAutoThumbnail,
     onChangeTagList,
     onChangeProgramRecommend,
     onChangeBlogRecommend,

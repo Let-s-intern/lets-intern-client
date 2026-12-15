@@ -1,4 +1,10 @@
+import { AutoThumbnailSettings } from '@/api/blog/blogSchema';
 import { uploadFile } from '@/api/file';
+import BlogAutoThumbnailDialog from '@/domain/admin/blog/section/BlogAutoThumbnailDialog';
+import {
+  isAutoThumbnail,
+  resolveAutoThumbnail,
+} from '@/domain/admin/blog/utils/autoThumbnail';
 import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import dayjs from '@/lib/dayjs';
 import { blogCategory } from '@/utils/convert';
@@ -13,12 +19,16 @@ interface BlogArticleHeaderProps {
   category: string;
   title: string;
   thumbnail: string;
+  /** 자동 썸네일 설정과 미리보기 이미지 주소 */
+  autoThumbnail: AutoThumbnailSettings;
+  autoThumbnailUrl: string | null;
   dateTime: Dayjs | null;
   onChangeCategory: (category: string) => void;
   onChangeField: (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => void;
   onChangeThumbnail: (url: string) => void;
+  onChangeAutoThumbnail: (settings: AutoThumbnailSettings) => void;
   onChangeDateTime: (value: Dayjs | null) => void;
 }
 
@@ -30,10 +40,13 @@ const BlogArticleHeader = ({
   category,
   title,
   thumbnail,
+  autoThumbnail,
+  autoThumbnailUrl,
   dateTime,
   onChangeCategory,
   onChangeField,
   onChangeThumbnail,
+  onChangeAutoThumbnail,
   onChangeDateTime,
 }: BlogArticleHeaderProps) => {
   const { snackbar: setSnackbar } = useAdminSnackbar();
@@ -41,6 +54,19 @@ const BlogArticleHeader = ({
 
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editingAuto, setEditingAuto] = useState(false);
+
+  // 비어 있거나 자동으로 만든 썸네일이면 제목 카드 미리보기를 보여 준다
+  const auto = isAutoThumbnail(thumbnail);
+  const shownThumbnail = auto ? (autoThumbnailUrl ?? thumbnail) : thumbnail;
+  const categoryLabel = blogCategory[category]?.trim() ?? '';
+  const autoSpec = resolveAutoThumbnail(autoThumbnail, title, categoryLabel);
+  const autoFromTitle = resolveAutoThumbnail(
+    { ...autoThumbnail, lines: null, label: null },
+    title,
+    categoryLabel,
+  );
+  const openFileChooser = () => fileInputRef.current?.click();
 
   const handleChangeThumbnail = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
@@ -62,28 +88,33 @@ const BlogArticleHeader = ({
 
   return (
     <header>
-      {/* 썸네일: 누르면 이미지를 올린다 */}
+      {/* 썸네일: 자동이면 누를 때 문구·색을 고치고, 직접 올린 것이면 다른 이미지로 바꾼다 */}
       <button
         type="button"
-        aria-label="썸네일 올리기"
-        onClick={() => fileInputRef.current?.click()}
+        aria-label={auto ? '자동 썸네일 수정' : '썸네일 바꾸기'}
+        onClick={auto ? () => setEditingAuto(true) : openFileChooser}
         disabled={uploading}
-        className="group relative mb-8 flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-neutral-95"
+        className="group relative flex aspect-[4/3] w-full cursor-pointer items-center justify-center overflow-hidden rounded-md bg-neutral-95"
       >
-        {thumbnail ? (
+        {shownThumbnail ? (
           <>
             <img
-              src={thumbnail}
+              src={shownThumbnail}
               alt="블로그 썸네일"
               className="h-full w-full object-contain"
             />
+            {auto && (
+              <span className="absolute left-3 top-3 rounded-xs bg-black/60 px-2 py-1 text-xxsmall12 font-semibold text-white">
+                자동 썸네일
+              </span>
+            )}
             <span className="absolute inset-0 hidden items-center justify-center bg-black/40 text-xsmall16 font-semibold text-white group-hover:flex">
-              썸네일 바꾸기
+              {auto ? '문구·색 수정' : '썸네일 바꾸기'}
             </span>
           </>
         ) : (
           <span className="text-xsmall16 text-neutral-40">
-            눌러서 썸네일을 올리세요 (4:3)
+            제목을 입력하면 썸네일이 자동으로 만들어집니다
           </span>
         )}
         {uploading && (
@@ -101,6 +132,34 @@ const BlogArticleHeader = ({
         aria-hidden
         onChange={handleChangeThumbnail}
       />
+      <div className="mb-8 mt-2 flex justify-end">
+        {auto ? (
+          <button
+            type="button"
+            onClick={openFileChooser}
+            disabled={uploading}
+            className="text-xsmall14 text-neutral-30 underline"
+          >
+            이미지 직접 올리기
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onChangeThumbnail('')}
+            className="text-xsmall14 text-neutral-30 underline"
+          >
+            자동 썸네일로 되돌리기
+          </button>
+        )}
+      </div>
+      {editingAuto && (
+        <BlogAutoThumbnailDialog
+          spec={autoSpec}
+          fromTitle={autoFromTitle}
+          onClose={() => setEditingAuto(false)}
+          onSave={onChangeAutoThumbnail}
+        />
+      )}
 
       <div className="mb-7 flex flex-col gap-y-4">
         <div>

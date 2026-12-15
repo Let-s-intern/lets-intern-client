@@ -4,6 +4,7 @@ import {
   AUTO_THUMBNAIL_PALETTE,
   isAutoThumbnail,
   pickAutoThumbnailColor,
+  randomAutoThumbnailColor,
   resolveAutoThumbnail,
   splitCaption,
   splitTitleSuffix,
@@ -126,5 +127,15 @@ describe('toAutoThumbnailSettings', () => {
         fromTitle,
       ),
     ).toEqual({ color: '#A3A3A3', lines: ['새 첫 줄'], label: '무료 특강' });
+  });
+});
+
+describe('randomAutoThumbnailColor', () => {
+  it('팔레트 안에서 고르고, 뺄 색은 고르지 않는다', () => {
+    for (let i = 0; i < 50; i++) {
+      const color = randomAutoThumbnailColor('#FF6B6B');
+      expect(AUTO_THUMBNAIL_PALETTE).toContain(color);
+      expect(color).not.toBe('#FF6B6B');
+    }
   });
 });

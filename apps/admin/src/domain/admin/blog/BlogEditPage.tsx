@@ -37,6 +37,10 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
+    autoThumbnail,
+    autoThumbnailUrl,
+    shownThumbnail,
+    onChangeAutoThumbnail,
     onChangeTagList,
     onChangeProgramRecommend,
     onChangeBlogRecommend,
@@ -74,10 +78,13 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                     category={editingValue.category}
                     title={editingValue.title}
                     thumbnail={editingValue.thumbnail}
+                    autoThumbnail={autoThumbnail}
+                    autoThumbnailUrl={autoThumbnailUrl}
                     dateTime={dateTime}
                     onChangeCategory={onChangeCategory}
                     onChangeField={onChangeField}
                     onChangeThumbnail={onChangeThumbnail}
+                    onChangeAutoThumbnail={onChangeAutoThumbnail}
                     onChangeDateTime={setDateTime}
                   />
                 </div>
@@ -105,7 +112,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                   editingValue.description,
                   content.lexical,
                 )}
-                thumbnail={editingValue.thumbnail}
+                thumbnail={shownThumbnail}
               />
               <BlogFloatingActions
                 onCancel={() => {

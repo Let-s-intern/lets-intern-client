@@ -34,6 +34,12 @@ export const pickAutoThumbnailColor = (seed: number) =>
     Math.abs(Math.trunc(seed)) % AUTO_THUMBNAIL_PALETTE.length
   ];
 
+/** 팔레트에서 무작위로 고른다. except 를 주면 그 색은 빼고 고른다 */
+export const randomAutoThumbnailColor = (except?: string) => {
+  const candidates = AUTO_THUMBNAIL_PALETTE.filter((color) => color !== except);
+  return candidates[Math.floor(Math.random() * candidates.length)];
+};
+
 export const createAutoThumbnailSettings = (
   seed: number,
 ): AutoThumbnailSettings => ({
@@ -129,13 +135,31 @@ export const toAutoThumbnailSettings = (
   };
 };
 
+// 운영 썸네일(4096×3072)을 1200×900 으로 줄여 잰 값
 const WIDTH = 1200;
 const HEIGHT = 900;
-const MARGIN_X = 80;
-const CAPTION_MAX_WIDTH = WIDTH - MARGIN_X * 2;
-const CAPTION_PADDING_X = 32;
 const FONT_FAMILY = '"Pretendard Variable", Pretendard, sans-serif';
 const INK = '#111111';
+
+const LOGO = { width: 200, height: 58, right: 56, top: 70 };
+const LABEL = {
+  top: 182,
+  height: 108,
+  paddingX: 48,
+  fontSize: 46,
+  maxWidth: 760,
+};
+const CAPTION = {
+  left: 100,
+  right: 56,
+  bottom: 820,
+  height: 106,
+  gap: 20,
+  paddingX: 52,
+  fontSize: 72,
+  minFontSize: 48,
+};
+const CAPTION_MAX_WIDTH = WIDTH - CAPTION.left - CAPTION.right;
 
 let whiteLogo: Promise<HTMLImageElement> | null = null;
 
@@ -179,8 +203,8 @@ export const drawAutoThumbnail = async (
   spec: AutoThumbnailSpec,
 ): Promise<Blob> => {
   await Promise.all([
-    document.fonts.load(`700 68px ${FONT_FAMILY}`),
-    document.fonts.load(`600 44px ${FONT_FAMILY}`),
+    document.fonts.load(`700 ${CAPTION.fontSize}px ${FONT_FAMILY}`),
+    document.fonts.load(`700 ${LABEL.fontSize}px ${FONT_FAMILY}`),
   ]);
   const logo = await loadWhiteLogo();
 
@@ -192,49 +216,62 @@ export const drawAutoThumbnail = async (
 
   ctx.fillStyle = spec.color;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.drawImage(logo, WIDTH - 72 - 230, 56, 230, 67);
+  ctx.drawImage(
+    logo,
+    WIDTH - LOGO.right - LOGO.width,
+    LOGO.top,
+    LOGO.width,
+    LOGO.height,
+  );
+  ctx.textBaseline = 'middle';
+  ctx.letterSpacing = '-1.5px';
 
   // 오른쪽 끝에 붙는 [ 라벨 ] 상자
   if (spec.label) {
-    ctx.font = `600 44px ${FONT_FAMILY}`;
-    ctx.textBaseline = 'middle';
-    const label = `[ ${fitText(ctx, spec.label, WIDTH - 340)} ]`;
-    const boxWidth = ctx.measureText(label).width + 72;
+    ctx.font = `700 ${LABEL.fontSize}px ${FONT_FAMILY}`;
+    const label = `[ ${fitText(ctx, spec.label, LABEL.maxWidth)} ]`;
+    const boxLeft = WIDTH - ctx.measureText(label).width - LABEL.paddingX * 2;
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(WIDTH - boxWidth, 188, boxWidth, 96);
+    ctx.fillRect(boxLeft, LABEL.top, WIDTH - boxLeft, LABEL.height);
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(WIDTH - boxWidth, 188, boxWidth + 10, 96);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(boxLeft, LABEL.top, WIDTH - boxLeft + 4, LABEL.height);
     ctx.fillStyle = INK;
-    ctx.fillText(label, WIDTH - boxWidth + 36, 238);
+    ctx.fillText(
+      label,
+      boxLeft + LABEL.paddingX,
+      LABEL.top + LABEL.height / 2 + 2,
+    );
   }
 
-  // 왼쪽 아래 자막: 첫 줄 검정 상자, 둘째 줄 흰 상자
+  // 왼쪽 아래 자막: 첫 줄 검정 상자, 둘째 줄 흰 상자. 아래를 맞춘다
   const lines = spec.lines.slice(0, 2);
-  let fontSize = 68;
+  const textMaxWidth = CAPTION_MAX_WIDTH - CAPTION.paddingX * 2;
+  let fontSize = CAPTION.fontSize;
   const fits = () => {
     ctx.font = `700 ${fontSize}px ${FONT_FAMILY}`;
-    return lines.every(
-      (line) =>
-        ctx.measureText(line).width + CAPTION_PADDING_X * 2 <=
-        CAPTION_MAX_WIDTH,
-    );
+    return lines.every((line) => ctx.measureText(line).width <= textMaxWidth);
   };
-  while (fontSize > 44 && !fits()) fontSize -= 2;
+  while (fontSize > CAPTION.minFontSize && !fits()) fontSize -= 2;
 
-  const boxHeight = Math.round(fontSize * 1.62);
-  const gap = 20;
-  const top = 800 - lines.length * boxHeight - (lines.length - 1) * gap;
-  ctx.textBaseline = 'middle';
+  const top =
+    CAPTION.bottom -
+    lines.length * CAPTION.height -
+    (lines.length - 1) * CAPTION.gap;
+  ctx.letterSpacing = '-2px';
   lines.forEach((line, i) => {
-    const text = fitText(ctx, line, CAPTION_MAX_WIDTH - CAPTION_PADDING_X * 2);
-    const boxWidth = ctx.measureText(text).width + CAPTION_PADDING_X * 2;
-    const y = top + i * (boxHeight + gap);
+    const text = fitText(ctx, line, textMaxWidth);
+    const boxWidth = ctx.measureText(text).width + CAPTION.paddingX * 2;
+    const y = top + i * (CAPTION.height + CAPTION.gap);
     const dark = i === 0;
-    ctx.fillStyle = dark ? INK : '#FFFFFF';
-    ctx.fillRect(MARGIN_X, y, boxWidth, boxHeight);
+    ctx.fillStyle = dark ? '#000000' : '#FFFFFF';
+    ctx.fillRect(CAPTION.left, y, boxWidth, CAPTION.height);
     ctx.fillStyle = dark ? '#FFFFFF' : INK;
-    ctx.fillText(text, MARGIN_X + CAPTION_PADDING_X, y + boxHeight / 2 + 2);
+    ctx.fillText(
+      text,
+      CAPTION.left + CAPTION.paddingX,
+      y + CAPTION.height / 2 + 3,
+    );
   });
 
   return new Promise((resolve, reject) => {
