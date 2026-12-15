@@ -54,7 +54,7 @@ const BlogProgramCategoryField = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 py-1">
+    <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xs border border-neutral-80 py-1 pl-3 pr-1">
       <span className="text-xsmall14 font-semibold text-neutral-0">
         프로그램 분류
       </span>
