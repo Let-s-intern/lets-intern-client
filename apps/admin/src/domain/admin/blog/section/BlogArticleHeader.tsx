@@ -94,9 +94,11 @@ const BlogArticleHeader = ({
             }
             sx={{
               mb: 0.75,
+              fontFamily: 'inherit',
               fontSize: 20,
               fontWeight: 600,
-              color: 'primary.main',
+              lineHeight: '28px',
+              color: '#4D55F5',
               '& .MuiSelect-select': { py: 0 },
             }}
           >
@@ -147,7 +149,13 @@ const BlogArticleHeader = ({
                   InputProps: { disableUnderline: true },
                   sx: {
                     width: 170,
-                    '& input': { fontSize: 16, color: '#5c5f66', p: 0 },
+                    '& .MuiInputBase-root': { fontFamily: 'inherit' },
+                    '& input': {
+                      fontSize: 16,
+                      lineHeight: '24px',
+                      color: '#5c5f66',
+                      p: 0,
+                    },
                   },
                 },
               }}

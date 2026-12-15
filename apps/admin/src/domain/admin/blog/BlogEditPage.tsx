@@ -1,3 +1,4 @@
+import '@/domain/admin/blog/blogWebTypography.css';
 import { BlogSchema } from '@/api/blog/blogSchema';
 import { useBlogEditForm } from '@/domain/admin/blog/hooks/useBlogEditForm';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
@@ -73,8 +74,8 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                   onChangeDateTime={setDateTime}
                 />
               </div>
-              {/* 웹 본문과 같은 줄바꿈(break-all)으로 보이게 하고, 에디터 위 여백은 없앤다 */}
-              <div className="[&_.editor-shell]:mt-0 [&_[contenteditable]]:!break-all">
+              {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
+              <div className="blog-web-typography">
                 <EditorApp
                   initialEditorStateJsonString={initialEditorStateJsonString}
                   onChange={onChangeEditor}
@@ -83,6 +84,12 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
             </article>
 
             <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+              <BlogFloatingActions
+                onCancel={() => navigate('/blog/list')}
+                onSaveTemp={() => patchBlog(false)}
+                onPublish={() => patchBlog(true)}
+                className="w-full"
+              />
               <BlogEditProgramCategoryField blogId={Number(blogId)} />
               <BlogDescriptionSection
                 description={editingValue.description}
@@ -124,11 +131,13 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
           </div>
         </div>
 
-        <BlogFloatingActions
-          onCancel={() => navigate('/blog/list')}
-          onSaveTemp={() => patchBlog(false)}
-          onPublish={() => patchBlog(true)}
-        />
+        {tab === 'detail' && (
+          <BlogFloatingActions
+            onCancel={() => navigate('/blog/list')}
+            onSaveTemp={() => patchBlog(false)}
+            onPublish={() => patchBlog(true)}
+          />
+        )}
       </main>
     </div>
   );

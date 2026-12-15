@@ -30,17 +30,20 @@ interface BlogFloatingActionsProps {
   onCancel: () => void;
   onSaveTemp: () => void;
   onPublish: () => void;
+  /** 바의 위치. 기본은 화면 오른쪽 아래에 떠 있다 */
+  className?: string;
 }
 
 /**
- * 블로그 등록·수정 화면 하단 가운데에 떠 있는 바.
- * 챌린지 개설 화면의 ChallengeEditorActionBar 와 같은 모양으로, 왼쪽 사이드바(w-48)를 뺀 본문 가운데에 둔다.
+ * 블로그 등록·수정 화면의 돌아가기·임시 저장·발행 바.
+ * 챌린지 개설 화면의 ChallengeEditorActionBar 와 같은 모양. 글 작성 탭에서는 오른쪽 고정 패널 맨 위에 둔다.
  * 발행과 나가기는 되돌리기 어려워 한 번 더 확인한다
  */
 const BlogFloatingActions = ({
   onCancel,
   onSaveTemp,
   onPublish,
+  className = 'fixed bottom-6 right-6 z-50',
 }: BlogFloatingActionsProps) => {
   const [confirm, setConfirm] = useState<keyof typeof CONFIRM | null>(null);
   const close = () => setConfirm(null);
@@ -53,17 +56,19 @@ const BlogFloatingActions = ({
 
   return (
     <>
-      <div className="fixed bottom-6 left-[calc(50%+6rem)] z-50 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-gray-200 bg-white/95 px-3 py-2 shadow-xl backdrop-blur">
+      <div
+        className={`flex items-center gap-2 rounded-md border border-neutral-80 bg-white/95 px-2 py-2 shadow-md backdrop-blur ${className}`}
+      >
         <Tooltip title="리스트로 돌아가기">
           <IconButton
             aria-label="리스트로 돌아가기"
             size="small"
+            sx={{ mr: 'auto' }}
             onClick={() => setConfirm('leave')}
           >
             <FaArrowLeft size={14} />
           </IconButton>
         </Tooltip>
-        <span className="h-6 w-px bg-gray-200" aria-hidden />
         <Button
           variant="outlined"
           color="primary"

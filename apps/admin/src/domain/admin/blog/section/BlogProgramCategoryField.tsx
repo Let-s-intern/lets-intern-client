@@ -57,38 +57,42 @@ const BlogProgramCategoryField = ({
   };
 
   return (
-    <div className="flex min-h-10 flex-wrap items-center gap-1.5 rounded-xs border border-neutral-80 py-1 pl-3 pr-1">
-      <span className="text-xsmall14 font-semibold text-neutral-0">
-        프로그램 분류
-      </span>
-      {selected.length === 0 ? (
-        <span className="text-xsmall14 text-neutral-40">
-          {isAuto ? '제목을 입력하면 자동으로 골라집니다' : '지정 안 됨'}
+    <div className="rounded-md border border-neutral-80 bg-white px-4 py-3">
+      <div className="flex items-center gap-2">
+        <span className="text-xsmall14 font-semibold text-neutral-0">
+          프로그램 분류
         </span>
-      ) : (
-        selected.map(({ tag, row }) => (
-          <span
-            key={tag.id}
-            title={`${row.title} > ${tag.title}`}
-            className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xsmall14 text-primary"
-          >
-            #{tag.title}
+        {isAuto && selected.length > 0 && (
+          <span className="rounded-xs bg-neutral-95 px-2 py-0.5 text-xxsmall12 text-neutral-30">
+            제목으로 자동 선택
           </span>
-        ))
-      )}
-      {isAuto && selected.length > 0 && (
-        <span className="text-xxsmall12 text-neutral-40">
-          제목으로 자동 선택
-        </span>
-      )}
-      <Button
-        size="small"
-        sx={{ ml: 'auto' }}
-        disabled={disabled}
-        onClick={() => setDraft(selectedIds)}
-      >
-        수정
-      </Button>
+        )}
+        <Button
+          size="small"
+          sx={{ ml: 'auto', minWidth: 0, px: 1, py: 0 }}
+          disabled={disabled}
+          onClick={() => setDraft(selectedIds)}
+        >
+          수정
+        </Button>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {selected.length === 0 ? (
+          <span className="text-xsmall14 text-neutral-40">
+            {isAuto ? '제목을 입력하면 자동으로 골라집니다' : '지정 안 됨'}
+          </span>
+        ) : (
+          selected.map(({ tag, row }) => (
+            <span
+              key={tag.id}
+              title={`${row.title} > ${tag.title}`}
+              className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xsmall14 text-primary"
+            >
+              #{tag.title}
+            </span>
+          ))
+        )}
+      </div>
 
       <Dialog
         open={draft !== null}

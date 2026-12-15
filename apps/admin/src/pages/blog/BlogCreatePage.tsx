@@ -1,3 +1,4 @@
+import '@/domain/admin/blog/blogWebTypography.css';
 import { useBlogCreateForm } from '@/domain/admin/blog/hooks/useBlogCreateForm';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
@@ -70,8 +71,8 @@ const BlogCreatePage = () => {
                   onChangeDateTime={setDateTime}
                 />
               </div>
-              {/* 웹 본문과 같은 줄바꿈(break-all)으로 보이게 하고, 에디터 위 여백은 없앤다 */}
-              <div className="[&_.editor-shell]:mt-0 [&_[contenteditable]]:!break-all">
+              {/* 웹 본문과 같은 글꼴·크기·색·줄바꿈으로 보이게 한다 (blogWebTypography.css) */}
+              <div className="blog-web-typography">
                 <Suspense fallback={null}>
                   <EditorApp onChange={onChangeEditor} />
                 </Suspense>
@@ -79,6 +80,12 @@ const BlogCreatePage = () => {
             </article>
 
             <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+              <BlogFloatingActions
+                onCancel={() => navigate('/blog/list')}
+                onSaveTemp={() => postBlog(false)}
+                onPublish={() => postBlog(true)}
+                className="w-full"
+              />
               <BlogProgramCategoryField
                 selectedIds={programCategoryIds}
                 isAuto={isCategoryAuto}
@@ -124,11 +131,13 @@ const BlogCreatePage = () => {
           </div>
         </div>
 
-        <BlogFloatingActions
-          onCancel={() => navigate('/blog/list')}
-          onSaveTemp={() => postBlog(false)}
-          onPublish={() => postBlog(true)}
-        />
+        {tab === 'detail' && (
+          <BlogFloatingActions
+            onCancel={() => navigate('/blog/list')}
+            onSaveTemp={() => postBlog(false)}
+            onPublish={() => postBlog(true)}
+          />
+        )}
       </main>
     </div>
   );

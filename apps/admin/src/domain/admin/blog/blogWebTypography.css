@@ -1,0 +1,70 @@
+/*
+ * 블로그 등록·수정 에디터를 웹 블로그 상세(apps/web LexicalContent)와 같은 글꼴·크기·색·간격으로 보이게 한다.
+ * .blog-web-typography 안에서만 적용해 다른 화면의 에디터는 그대로 둔다.
+ * 값은 운영 블로그 상세에서 잰 계산값 (본문 692px, 16px/24px, 글자 줄 높이 25px)
+ */
+.blog-web-typography .editor-shell {
+  margin-top: 0;
+}
+
+.blog-web-typography [contenteditable] {
+  color: #000;
+  font-size: 16px;
+  line-height: 24px;
+  /* 에디터 기본 CSS(break-word)보다 앞서야 웹과 같은 자리에서 줄이 바뀐다 */
+  word-break: break-all !important;
+}
+
+/* 웹은 문단을 여백 없는 div 로 그리고, 글자 span 의 줄 높이가 25px 이다 */
+.blog-web-typography .PlaygroundEditorTheme__paragraph {
+  margin: 0;
+  font-weight: 400;
+}
+.blog-web-typography .PlaygroundEditorTheme__paragraph span,
+.blog-web-typography .PlaygroundEditorTheme__listItem span {
+  line-height: 25px;
+}
+
+.blog-web-typography .PlaygroundEditorTheme__h1,
+.blog-web-typography .PlaygroundEditorTheme__h2,
+.blog-web-typography .PlaygroundEditorTheme__h3 {
+  margin: 24px 0 12px;
+  color: #000;
+  font-weight: 700;
+}
+.blog-web-typography .PlaygroundEditorTheme__h1 {
+  font-size: 28px;
+  line-height: 38px;
+}
+.blog-web-typography .PlaygroundEditorTheme__h2 {
+  font-size: 24px;
+  line-height: 32px;
+}
+.blog-web-typography .PlaygroundEditorTheme__h3 {
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.blog-web-typography .PlaygroundEditorTheme__link {
+  color: #5177ff;
+}
+
+.blog-web-typography .PlaygroundEditorTheme__ul,
+.blog-web-typography .PlaygroundEditorTheme__ol1 {
+  padding-left: 4px;
+}
+.blog-web-typography .PlaygroundEditorTheme__listItem {
+  margin: 0 0 0 16px;
+}
+
+.blog-web-typography .PlaygroundEditorTheme__quote {
+  margin: 0 0 16px;
+  border-left: 2px solid #e7e7e7;
+  padding-left: 16px;
+  color: #7a7d84;
+  font-size: 16px;
+}
+
+.blog-web-typography hr {
+  margin: 16px 0;
+}

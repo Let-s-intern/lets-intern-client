@@ -37,7 +37,7 @@ const BlogDescriptionSection = ({
   };
 
   return (
-    <div className="rounded-xs border border-neutral-80 px-3 py-2">
+    <div className="rounded-md border border-neutral-80 bg-white px-4 py-3">
       <div className="flex items-center gap-2">
         <span className="text-xsmall14 font-semibold text-neutral-0">
           메타 디스크립션
@@ -47,13 +47,13 @@ const BlogDescriptionSection = ({
         </span>
         <Button
           size="small"
-          sx={{ ml: 'auto' }}
+          sx={{ ml: 'auto', minWidth: 0, px: 1, py: 0 }}
           onClick={() => setDraft(description)}
         >
           수정
         </Button>
       </div>
-      <p className="mt-1 text-xsmall14 text-neutral-20">
+      <p className="mt-2 text-xsmall14 text-neutral-20">
         {shown || (
           <span className="text-neutral-40">
             본문을 쓰면 앞 100자가 여기 들어갑니다.
