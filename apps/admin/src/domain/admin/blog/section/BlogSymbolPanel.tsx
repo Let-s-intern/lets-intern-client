@@ -45,13 +45,13 @@ const BlogSymbolPanel = () => {
   };
 
   return (
-    <section className="sticky top-[50vh] flex max-h-[80vh] -translate-y-1/2 flex-col rounded-md border border-neutral-80 bg-white px-2 py-3">
+    <section className="sticky top-[50vh] flex max-h-[60vh] -translate-y-1/2 flex-col rounded-md border border-neutral-80 bg-white px-2 py-3">
       <span className="mb-2 px-1 text-xsmall14 font-semibold text-neutral-0">
         기호
       </span>
 
       {favorites.length > 0 ? (
-        <div className="grid grid-cols-2 gap-1 overflow-y-auto">
+        <div className="custom-scrollbar grid min-h-0 grid-cols-2 gap-1 overflow-y-auto">
           {favorites.map((symbol) => (
             <button
               key={symbol}
