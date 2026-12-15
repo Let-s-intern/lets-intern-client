@@ -145,7 +145,7 @@ const ChallengeBasicInfo = ({
   return (
     <div
       className="flex w-full flex-col"
-      style={getApplyAccentStyle(challenge.challengeType)}
+      style={getApplyAccentStyle(challenge.challengeType, etcPalette)}
     >
       {passHref && (
         <PassPromoStrip

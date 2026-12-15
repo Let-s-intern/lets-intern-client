@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { EtcPalette } from '../../etc-theme/etcPalette';
 
 interface ApplyAccent {
   /** 선택한 항목의 테두리 */
@@ -16,6 +17,8 @@ const ACCENT_BY_TYPE: Record<string, ApplyAccent> = {
   PORTFOLIO: { accent: '#F8AE00', tint: '#FFF9EC' },
   CAREER_START: { accent: '#4D55F5', tint: '#F5F6FF' },
   EXPERIENCE_SUMMARY: { accent: '#F26646', tint: '#FFF6F3' },
+  // 기타 유형 상세의 기본 코랄과 맞춘다. 포인트 컬러를 지정하면 그 색을 쓴다
+  ETC: { accent: '#F26646', tint: '#FFF6F3' },
   APTITUDE: { accent: '#FF8E36', tint: '#FFF7F0' },
   SNS_CONTENT: { accent: '#4D55F5', tint: '#F5F6FF' },
   MEETING_PREPARATION: { accent: '#32B750', tint: '#F2FBF4' },
@@ -30,9 +33,11 @@ const ACCENT_BY_TYPE: Record<string, ApplyAccent> = {
  */
 export const getApplyAccentStyle = (
   challengeType?: string | null,
+  etcPalette?: EtcPalette | null,
 ): CSSProperties => {
-  const { accent, tint } =
-    (challengeType && ACCENT_BY_TYPE[challengeType]) || DEFAULT_ACCENT;
+  const { accent, tint } = etcPalette
+    ? { accent: etcPalette.primary, tint: etcPalette.light }
+    : (challengeType && ACCENT_BY_TYPE[challengeType]) || DEFAULT_ACCENT;
   return {
     '--apply-accent': accent,
     '--apply-tint': tint,
