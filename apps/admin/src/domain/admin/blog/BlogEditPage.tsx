@@ -3,6 +3,7 @@ import { BlogSchema } from '@/api/blog/blogSchema';
 import { useBlogEditForm } from '@/domain/admin/blog/hooks/useBlogEditForm';
 import BlogDraftRestoreDialog from '@/domain/admin/blog/section/BlogDraftRestoreDialog';
 import BlogFloatingActions from '@/domain/admin/blog/section/BlogFloatingActions';
+import BlogSymbolPanel from '@/domain/admin/blog/section/BlogSymbolPanel';
 import BlogWebFrame from '@/domain/admin/blog/section/BlogWebFrame';
 import BlogArticleHeader from '@/domain/admin/blog/section/BlogArticleHeader';
 import BlogDescriptionSection from '@/domain/admin/blog/section/BlogDescriptionSection';
@@ -37,6 +38,10 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
     onChangeDescription,
     onChangeCategory,
     onChangeThumbnail,
+    autoThumbnail,
+    autoThumbnailUrl,
+    shownThumbnail,
+    onChangeAutoThumbnail,
     onChangeTagList,
     onChangeProgramRecommend,
     onChangeBlogRecommend,
@@ -66,7 +71,11 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
           className={`mt-3 flex flex-col gap-3 ${tab === 'write' ? '' : 'hidden'}`}
         >
           {/* 왼쪽은 실제 블로그 상세와 같은 폭(본문 692px)·모양으로 고치고, 오른쪽에 설정을 둔다 */}
-          <div className="flex items-start gap-6">
+          <div className="flex items-start gap-4">
+            {/* 칸은 글 높이만큼 늘이고, 기호 카드는 그 아래쪽에서 화면 아래에 붙는다 */}
+            <div className="flex w-24 shrink-0 flex-col justify-end self-stretch">
+              <BlogSymbolPanel />
+            </div>
             <BlogWebFrame path={`/blog/${blogId}`}>
               <article className="w-[714px]">
                 <div className="px-[11px]">
@@ -74,10 +83,13 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                     category={editingValue.category}
                     title={editingValue.title}
                     thumbnail={editingValue.thumbnail}
+                    autoThumbnail={autoThumbnail}
+                    autoThumbnailUrl={autoThumbnailUrl}
                     dateTime={dateTime}
                     onChangeCategory={onChangeCategory}
                     onChangeField={onChangeField}
                     onChangeThumbnail={onChangeThumbnail}
+                    onChangeAutoThumbnail={onChangeAutoThumbnail}
                     onChangeDateTime={setDateTime}
                   />
                 </div>
@@ -92,7 +104,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
               </article>
             </BlogWebFrame>
 
-            <aside className="sticky top-4 flex min-w-0 max-w-[20.5rem] flex-1 flex-col gap-4">
+            <aside className="sticky top-4 flex min-w-[18.5rem] max-w-[20.5rem] flex-1 flex-col gap-4">
               <BlogEditProgramCategoryField blogId={Number(blogId)} />
               <BlogDescriptionSection
                 description={editingValue.description}
@@ -105,7 +117,7 @@ const BlogEditPage = ({ blogId, initialBlogData }: BlogEditPageProps) => {
                   editingValue.description,
                   content.lexical,
                 )}
-                thumbnail={editingValue.thumbnail}
+                thumbnail={shownThumbnail}
               />
               <BlogFloatingActions
                 onCancel={() => {
