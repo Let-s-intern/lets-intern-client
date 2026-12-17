@@ -142,7 +142,7 @@ describe('AdminLiveMentoringPage', () => {
   it('탭마다 설명 문구가 바뀐다', () => {
     renderPage();
     expect(
-      screen.getByText(/개설은 멘토가 직접 열고 닫으며/),
+      screen.getByText(/멘토 대신 상품을 만들거나 설정을 고치고/),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '참여자' }));
     expect(screen.getByText(/조작은 환불뿐입니다/)).toBeInTheDocument();

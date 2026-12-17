@@ -52,7 +52,8 @@ interface AdminLiveMentoringTableProps {
  * 관리자 라이브 멘토링 상품 목록.
  *
  * 승인은 멘토가 검토 제출 시 자가승인으로 처리되고, 서버가 같은 트랜잭션에서
- * 개설까지 만든다. 관리자는 별도로 승인·반려하지 않고 조회와 강제 종료만 한다.
+ * 개설까지 만든다. 관리자는 승인·반려하지 않는다. 대신 멘토를 대신해 상품 설정·개설·
+ * 일정 열기/삭제를 하고, 열린 개설을 강제 종료할 수 있다(LC-3757).
  */
 const AdminLiveMentoringTable = ({
   onSelectMentor,
