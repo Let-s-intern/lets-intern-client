@@ -12,6 +12,7 @@ export interface MentorSlots {
 const SLOT_STATUS_LABEL: Record<FeedbackSlotVo['status'], string> = {
   OPEN: '오픈',
   RESERVED: '예약',
+  HELD: '결제 대기',
 };
 
 /**
@@ -23,6 +24,8 @@ const SLOT_STATUS_CLASS: Record<FeedbackSlotVo['status'], string> = {
   RESERVED: 'border-indigo-600 bg-indigo-500 text-white shadow-sm',
   // 오픈: 가용 시간 표시. 강조하지 않도록 아주 연한 회색.
   OPEN: 'border-neutral-80 bg-neutral-95 text-neutral-40',
+  // 결제 대기(1대1 임시 선점): 예약보다 옅게. 결제가 끝나면 예약으로 바뀐다.
+  HELD: 'border-indigo-300 bg-indigo-100 text-indigo-700',
 };
 
 /**
