@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { FeedbackSlotVo } from '@/api/feedback/feedbackSchema';
 
 const slotsQuery = vi.fn();
+const refetchMock = vi.fn();
 const createSlotsMock = vi.fn();
 const deleteSlotsMock = vi.fn();
 const snackbarMock = vi.fn();
@@ -15,12 +16,10 @@ vi.mock('@/api/feedback/feedback', () => ({
 
 vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   useCreateAdminLiveMentoringSlotsMutation: () => ({
-    mutate: createSlotsMock,
-    isPending: false,
+    mutateAsync: createSlotsMock,
   }),
   useDeleteAdminLiveMentoringSlotsMutation: () => ({
-    mutate: deleteSlotsMock,
-    isPending: false,
+    mutateAsync: deleteSlotsMock,
   }),
 }));
 
@@ -32,131 +31,220 @@ import AdminLiveMentoringSlotDialog from './AdminLiveMentoringSlotDialog';
 
 const slots: FeedbackSlotVo[] = [
   {
+    feedbackSlotId: 1,
+    startDate: '2026-12-18T10:00:00',
+    endDate: '2026-12-18T10:30:00',
+    status: 'OPEN',
+  },
+  {
     feedbackSlotId: 2,
-    startDate: '2026-12-21T10:00:00',
-    endDate: '2026-12-21T10:30:00',
+    startDate: '2026-12-18T11:00:00',
+    endDate: '2026-12-18T11:30:00',
     status: 'RESERVED',
   },
   {
-    feedbackSlotId: 1,
-    startDate: '2026-12-20T10:00:00',
-    endDate: '2026-12-20T10:30:00',
-    status: 'OPEN',
-  },
-  {
     feedbackSlotId: 3,
-    startDate: '2026-12-21T11:00:00',
-    endDate: '2026-12-21T11:30:00',
+    startDate: '2026-12-18T11:30:00',
+    endDate: '2026-12-18T12:00:00',
     status: 'HELD',
-  },
-  {
-    feedbackSlotId: 4,
-    startDate: '2026-12-21T12:00:00',
-    endDate: '2026-12-21T12:30:00',
-    status: 'OPEN',
   },
 ];
 
-const renderDialog = () => {
-  slotsQuery.mockReturnValue({ data: slots, isLoading: false });
+const queryResult = { data: slots, isError: false, refetch: refetchMock };
+
+const renderDialog = (onClose = vi.fn()) => {
   render(
     <AdminLiveMentoringSlotDialog
       mentorId={21}
       mentorLabel="렛츠멘토"
-      onClose={vi.fn()}
+      onClose={onClose}
     />,
   );
+  return onClose;
 };
 
+const cell = (label: string) => screen.getByRole('button', { name: label });
+const changedText = (count: number) => screen.getByText(`변경사항 ${count}개`);
+
+beforeEach(() => {
+  // 2026-12-17(목) 12:00. 이번 주는 12.14(월) ~ 12.20(일)
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-17T12:00:00'));
+  slotsQuery.mockReturnValue(queryResult);
+  refetchMock.mockResolvedValue({});
+  createSlotsMock.mockResolvedValue({});
+  deleteSlotsMock.mockResolvedValue({});
+});
+
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   slotsQuery.mockReset();
+  refetchMock.mockReset();
   createSlotsMock.mockReset();
   deleteSlotsMock.mockReset();
   snackbarMock.mockReset();
 });
 
 describe('AdminLiveMentoringSlotDialog', () => {
-  it('그 멘토의 앞으로 4주 슬롯을 날짜별로 상태와 함께 보여 준다', () => {
+  it('보고 있는 주(월 00:00 ~ 다음 월 00:00)만 조회하고, 이전 주로는 못 간다', () => {
     renderDialog();
 
-    const [mentorId, range] = slotsQuery.mock.calls[0];
-    expect(mentorId).toBe(21);
-    expect(range.startDate).toMatch(/T00:00:00$/);
-    expect(
-      new Date(range.endDate).getTime() - new Date(range.startDate).getTime(),
-    ).toBe(28 * 24 * 60 * 60 * 1000);
+    expect(screen.getByText('렛츠멘토 · 일정 관리')).toBeInTheDocument();
+    expect(slotsQuery).toHaveBeenLastCalledWith(21, {
+      startDate: '2026-12-14T00:00:00',
+      endDate: '2026-12-21T00:00:00',
+    });
+    expect(screen.getByRole('button', { name: '이전 주' })).toBeDisabled();
 
-    expect(screen.getByText(/2026\.12\.20/)).toBeInTheDocument();
-    expect(screen.getByText(/2026\.12\.21/)).toBeInTheDocument();
-    expect(screen.getByText('예약됨')).toBeInTheDocument();
-    expect(screen.getByText('결제 대기')).toBeInTheDocument();
-    expect(screen.getAllByText('열림')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: '다음 주' }));
+
+    expect(slotsQuery).toHaveBeenLastCalledWith(21, {
+      startDate: '2026-12-21T00:00:00',
+      endDate: '2026-12-28T00:00:00',
+    });
+    expect(screen.getByText('12.21 ~ 12.27')).toBeInTheDocument();
   });
 
-  it('OPEN 이 아닌 슬롯은 체크할 수 없다', () => {
+  it('슬롯 상태대로 칸을 그린다', () => {
     renderDialog();
 
-    const checkboxes = screen.getAllByRole('checkbox');
-    // 날짜·시각 순: 12-20 10:00 OPEN, 12-21 10:00 RESERVED, 11:00 HELD, 12:00 OPEN
-    expect(checkboxes.map((c) => (c as HTMLInputElement).disabled)).toEqual([
-      false,
-      true,
-      true,
-      false,
-    ]);
+    expect(cell('12.18 (금) 10:00')).toHaveAttribute('aria-pressed', 'true');
+    expect(cell('12.18 (금) 11:00')).toHaveTextContent('예약됨');
+    expect(cell('12.18 (금) 11:30')).toHaveTextContent('결제 대기');
+    expect(cell('12.18 (금) 09:00')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('체크한 OPEN 슬롯의 id 로 삭제를 요청한다', () => {
+  it('클릭·드래그로 고른 칸을 세고, 되돌리기로 비운다', () => {
     renderDialog();
+    expect(changedText(0)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '저장' })).toBeDisabled();
 
-    const deleteButton = screen.getByRole('button', { name: '선택 삭제 (0)' });
-    expect(deleteButton).toBeDisabled();
+    fireEvent.mouseDown(cell('12.18 (금) 10:00'));
+    fireEvent.mouseUp(window);
+    expect(cell('12.18 (금) 10:00')).toHaveAttribute('aria-pressed', 'false');
+    expect(changedText(1)).toBeInTheDocument();
 
-    const checkboxes = screen.getAllByRole('checkbox');
-    fireEvent.click(checkboxes[0]);
-    fireEvent.click(checkboxes[3]);
-    fireEvent.click(screen.getByRole('button', { name: '선택 삭제 (2)' }));
+    fireEvent.mouseDown(cell('12.19 (토) 09:00'));
+    fireEvent.mouseEnter(cell('12.19 (토) 09:30'));
+    fireEvent.mouseEnter(cell('12.19 (토) 10:00'));
+    fireEvent.mouseUp(window);
+    expect(cell('12.19 (토) 09:30')).toHaveAttribute('aria-pressed', 'true');
+    expect(changedText(4)).toBeInTheDocument();
 
-    const [variables, options] = deleteSlotsMock.mock.calls[0];
-    expect(variables).toEqual({ mentorId: 21, slotIds: [1, 4] });
-    act(() => options.onError({ message: '예약된 슬롯입니다.' }));
-    expect(snackbarMock).toHaveBeenCalledWith('예약된 슬롯입니다.');
+    fireEvent.click(screen.getByRole('button', { name: '되돌리기' }));
+    expect(changedText(0)).toBeInTheDocument();
+    expect(cell('12.18 (금) 10:00')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('날짜·시작·종료를 30분 슬롯 목록으로 바꿔 추가를 요청한다', () => {
+  it('잠긴 칸은 눌러도 바뀌지 않는다', () => {
     renderDialog();
 
-    fireEvent.change(screen.getByLabelText('날짜'), {
-      target: { value: '2026-12-22' },
-    });
-    fireEvent.change(screen.getByLabelText('시작'), {
-      target: { value: '14:00' },
-    });
-    fireEvent.change(screen.getByLabelText('종료'), {
-      target: { value: '15:00' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+    fireEvent.mouseDown(cell('12.18 (금) 11:00'));
+    fireEvent.mouseDown(cell('12.16 (수) 10:00'));
 
-    const [variables, options] = createSlotsMock.mock.calls[0];
-    expect(variables).toEqual({
+    expect(changedText(0)).toBeInTheDocument();
+  });
+
+  it('주를 옮겨도 고른 칸이 남는다', () => {
+    renderDialog();
+
+    fireEvent.mouseDown(cell('12.19 (토) 09:00'));
+    fireEvent.mouseUp(window);
+    fireEvent.click(screen.getByRole('button', { name: '다음 주' }));
+    fireEvent.mouseDown(cell('12.21 (월) 09:00'));
+    fireEvent.mouseUp(window);
+    expect(changedText(2)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '이전 주' }));
+    expect(cell('12.19 (토) 09:00')).toHaveAttribute('aria-pressed', 'true');
+    expect(changedText(2)).toBeInTheDocument();
+  });
+
+  it('추가분을 POST 한 뒤 해제분을 DELETE 하고, 성공하면 변경을 비운다', async () => {
+    renderDialog();
+
+    fireEvent.mouseDown(cell('12.19 (토) 09:00'));
+    fireEvent.mouseEnter(cell('12.19 (토) 09:30'));
+    fireEvent.mouseUp(window);
+    fireEvent.mouseDown(cell('12.18 (금) 10:00'));
+    fireEvent.mouseUp(window);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '저장' }));
+    });
+
+    expect(createSlotsMock).toHaveBeenCalledWith({
       mentorId: 21,
       slots: [
-        { startDate: '2026-12-22T14:00:00', endDate: '2026-12-22T14:30:00' },
-        { startDate: '2026-12-22T14:30:00', endDate: '2026-12-22T15:00:00' },
+        { startDate: '2026-12-19T09:00:00', endDate: '2026-12-19T09:30:00' },
+        { startDate: '2026-12-19T09:30:00', endDate: '2026-12-19T10:00:00' },
       ],
     });
-    act(() => options.onSuccess());
-    expect(snackbarMock).toHaveBeenCalledWith('일정 2개를 열었습니다.');
+    expect(deleteSlotsMock).toHaveBeenCalledWith({
+      mentorId: 21,
+      slotIds: [1],
+    });
+    expect(createSlotsMock.mock.invocationCallOrder[0]).toBeLessThan(
+      deleteSlotsMock.mock.invocationCallOrder[0],
+    );
+    expect(snackbarMock).toHaveBeenCalledWith('일정을 저장했습니다.');
+    expect(changedText(0)).toBeInTheDocument();
   });
 
-  it('입력이 맞지 않으면 요청하지 않고 이유를 보여 준다', () => {
-    renderDialog();
+  it.each([
+    [
+      'CONFLICT_FEEDBACK_SLOT',
+      '이미 열린 시간이 있습니다. 최신 일정을 다시 불러왔으니 확인 후 다시 저장해 주세요.',
+    ],
+    [
+      'RESERVED_FEEDBACK_SLOT',
+      '예약된 일정은 닫을 수 없습니다. 최신 일정을 다시 불러왔습니다.',
+    ],
+    [
+      'FEEDBACK_SLOT_NOT_FOUND',
+      '이미 삭제된 일정입니다. 최신 일정을 다시 불러왔습니다.',
+    ],
+    ['UNKNOWN', '서버가 보낸 메시지'],
+  ])(
+    '저장이 %s 로 실패하면 안내를 띄우고 다시 읽되 고른 칸은 둔다',
+    async (code, message) => {
+      createSlotsMock.mockRejectedValue({
+        code,
+        message: '서버가 보낸 메시지',
+      });
+      renderDialog();
 
-    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+      fireEvent.mouseDown(cell('12.19 (토) 09:00'));
+      fireEvent.mouseUp(window);
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: '저장' }));
+      });
 
-    expect(createSlotsMock).not.toHaveBeenCalled();
-    expect(
-      screen.getByText('날짜와 시작·종료 시각을 모두 넣어 주세요.'),
-    ).toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(message);
+      expect(refetchMock).toHaveBeenCalled();
+      expect(deleteSlotsMock).not.toHaveBeenCalled();
+      expect(cell('12.19 (토) 09:00')).toHaveAttribute('aria-pressed', 'true');
+      expect(changedText(1)).toBeInTheDocument();
+    },
+  );
+
+  it('변경이 있으면 닫기 전에 묻고, 없으면 바로 닫는다', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const onClose = renderDialog();
+
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.mouseDown(cell('12.19 (토) 09:00'));
+    fireEvent.mouseUp(window);
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    confirmSpy.mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
