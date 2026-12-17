@@ -13,6 +13,7 @@ import ConfirmActionDialog, {
 } from './ui/ConfirmActionDialog';
 import AdminLiveMentoringSettingsDialog from './settings/AdminLiveMentoringSettingsDialog';
 import MentorPickerDialog from './settings/MentorPickerDialog';
+import ForceOpenDialog from './opening/ForceOpenDialog';
 import PriceEditModal from './ui/PriceEditModal';
 import ThumbnailEditModal from './ui/ThumbnailEditModal';
 import {
@@ -69,6 +70,7 @@ const AdminLiveMentoringTable = ({
   );
   const [settingsMentorId, setSettingsMentorId] = useState<number | null>(null);
   const [isPickingMentor, setIsPickingMentor] = useState(false);
+  const [openTarget, setOpenTarget] = useState<AdminLiveMentoring | null>(null);
 
   const { data, isLoading, isError } = useAdminLiveMentoringListQuery({
     opened,
@@ -335,6 +337,15 @@ const AdminLiveMentoringTable = ({
                             후기 관리 ({row.mentorReviewCount}건)
                           </Button>
                         )}
+                        {opening?.status !== 'OPEN' && (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => setOpenTarget(row)}
+                          >
+                            개설하기
+                          </Button>
+                        )}
                         {opening?.status === 'OPEN' && (
                           <Button
                             variant="outlined"
@@ -385,6 +396,22 @@ const AdminLiveMentoringTable = ({
           onSaved={() => {
             snackbar('가격을 저장했습니다.');
             setPriceTarget(null);
+          }}
+        />
+      )}
+
+      {openTarget && (
+        <ForceOpenDialog
+          key={openTarget.liveMentoringId}
+          row={openTarget}
+          onClose={() => setOpenTarget(null)}
+          onOpened={() => {
+            snackbar('개설했습니다.');
+            setOpenTarget(null);
+          }}
+          onFailed={(message) => {
+            snackbar(message);
+            setOpenTarget(null);
           }}
         />
       )}

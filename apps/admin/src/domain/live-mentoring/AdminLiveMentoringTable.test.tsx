@@ -16,6 +16,7 @@ const updatePricesMock = vi.fn();
 const snackbarMock = vi.fn();
 const settingsQuery = vi.fn();
 const saveSettingsMock = vi.fn();
+const createOpeningMock = vi.fn();
 
 vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   useAdminLiveMentoringListQuery: (params: unknown) => listQuery(params),
@@ -35,6 +36,10 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
     settingsQuery(mentorId),
   useSaveAdminLiveMentoringSettingsMutation: () => ({
     mutate: saveSettingsMock,
+    isPending: false,
+  }),
+  useCreateAdminLiveMentoringOpeningMutation: () => ({
+    mutate: createOpeningMock,
     isPending: false,
   }),
 }));
@@ -120,6 +125,7 @@ afterEach(() => {
   snackbarMock.mockReset();
   settingsQuery.mockReset();
   saveSettingsMock.mockReset();
+  createOpeningMock.mockReset();
 });
 
 describe('AdminLiveMentoringTable — 조회', () => {
@@ -582,5 +588,69 @@ describe('AdminLiveMentoringTable — 새 상품 만들기 (LC-3757)', () => {
     expect(
       screen.getByRole('dialog', { name: '새멘토 · 새 상품 만들기' }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 개설하기 (LC-3757)', () => {
+  const openingSettings = {
+    data: {
+      liveMentoringId: 10,
+      nickname: '렛츠멘토',
+      title: '이력서 피드백',
+      thumbnail: null,
+      status: 'APPROVED',
+      categories: ['RESUME'],
+      durations: [30],
+    },
+    isLoading: false,
+    isError: false,
+  };
+
+  it('열린 개설이 없는 행에만 개설하기 버튼이 있다', () => {
+    renderTable([approvedRow, draftRow]);
+
+    const actionsOf = (nickname: string) =>
+      within(screen.getByText(nickname).closest('tr') as HTMLElement);
+
+    expect(
+      actionsOf('렛츠멘토').getByRole('button', { name: '개설하기' }),
+    ).toBeInTheDocument();
+    expect(
+      actionsOf('오픈멘토').queryByRole('button', { name: '개설하기' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('확인하면 개설하고 안내한다', () => {
+    settingsQuery.mockReturnValue(openingSettings);
+    createOpeningMock.mockImplementation((_vars, options) =>
+      options.onSuccess(),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '개설하기' }));
+    const dialog = screen.getByRole('dialog', {
+      name: '렛츠멘토 · 개설하기',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '개설하기' }));
+
+    expect(createOpeningMock.mock.calls[0][0].mentorId).toBe(21);
+    expect(snackbarMock).toHaveBeenCalledWith('개설했습니다.');
+  });
+
+  it('실패하면 서버 메시지를 알림으로 보여 준다', () => {
+    settingsQuery.mockReturnValue(openingSettings);
+    createOpeningMock.mockImplementation((_vars, options) =>
+      options.onError({ message: '이미 열려 있습니다.' }),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '개설하기' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: '개설하기',
+      }),
+    );
+
+    expect(snackbarMock).toHaveBeenCalledWith('이미 열려 있습니다.');
   });
 });
