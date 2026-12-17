@@ -12,6 +12,7 @@ import ConfirmActionDialog, {
   type PendingAction,
 } from './ui/ConfirmActionDialog';
 import AdminLiveMentoringSettingsDialog from './settings/AdminLiveMentoringSettingsDialog';
+import MentorPickerDialog from './settings/MentorPickerDialog';
 import PriceEditModal from './ui/PriceEditModal';
 import ThumbnailEditModal from './ui/ThumbnailEditModal';
 import {
@@ -67,6 +68,7 @@ const AdminLiveMentoringTable = ({
     null,
   );
   const [settingsMentorId, setSettingsMentorId] = useState<number | null>(null);
+  const [isPickingMentor, setIsPickingMentor] = useState(false);
 
   const { data, isLoading, isError } = useAdminLiveMentoringListQuery({
     opened,
@@ -102,25 +104,34 @@ const AdminLiveMentoringTable = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label="상태 필터" className="flex flex-wrap gap-2">
-        {OPENING_FILTERS.map((filter) => {
-          const active = opened === filter.value;
-          return (
-            <button
-              key={filter.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => handleFilterChange(filter.value)}
-              className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? 'border-primary bg-primary-10 text-primary'
-                  : 'border-neutral-80 text-neutral-40'
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="상태 필터"
+          className="flex flex-wrap gap-2"
+        >
+          {OPENING_FILTERS.map((filter) => {
+            const active = opened === filter.value;
+            return (
+              <button
+                key={filter.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleFilterChange(filter.value)}
+                className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'border-primary bg-primary-10 text-primary'
+                    : 'border-neutral-80 text-neutral-40'
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+        <Button variant="contained" onClick={() => setIsPickingMentor(true)}>
+          새 상품 만들기
+        </Button>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-neutral-80">
@@ -374,6 +385,16 @@ const AdminLiveMentoringTable = ({
           onSaved={() => {
             snackbar('가격을 저장했습니다.');
             setPriceTarget(null);
+          }}
+        />
+      )}
+
+      {isPickingMentor && (
+        <MentorPickerDialog
+          onClose={() => setIsPickingMentor(false)}
+          onPick={(mentorId) => {
+            setIsPickingMentor(false);
+            setSettingsMentorId(mentorId);
           }}
         />
       )}

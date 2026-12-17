@@ -39,6 +39,13 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   }),
 }));
 
+vi.mock('@/api/mentor/mentor', () => ({
+  useAdminUserMentorListQuery: () => ({
+    data: { mentorList: [{ id: 99, name: '새멘토', nickname: null }] },
+    isLoading: false,
+  }),
+}));
+
 // 업로드는 모달 테스트(`ui/ThumbnailEditModal.test.tsx`)에서 따로 검증한다.
 vi.mock('@/api/file', () => ({ uploadFile: vi.fn() }));
 
@@ -548,5 +555,32 @@ describe('AdminLiveMentoringTable — 상품 설정 (LC-3757)', () => {
     fireEvent.click(screen.getByRole('button', { name: '저장' }));
     expect(snackbarMock).toHaveBeenCalledWith('상품 설정을 저장했습니다.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 새 상품 만들기 (LC-3757)', () => {
+  it('표 위 버튼으로 멘토를 고르면 그 멘토로 상품 설정 다이얼로그가 열린다', () => {
+    settingsQuery.mockReturnValue({
+      data: {
+        liveMentoringId: null,
+        nickname: '새멘토',
+        title: null,
+        thumbnail: null,
+        status: null,
+        categories: [],
+        durations: [],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '새 상품 만들기' }));
+    fireEvent.click(screen.getByRole('button', { name: '새멘토' }));
+
+    expect(settingsQuery).toHaveBeenCalledWith(99);
+    expect(
+      screen.getByRole('dialog', { name: '새멘토 · 새 상품 만들기' }),
+    ).toBeInTheDocument();
   });
 });
