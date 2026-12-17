@@ -14,6 +14,8 @@ const closeMock = vi.fn();
 const updateThumbnailMock = vi.fn();
 const updatePricesMock = vi.fn();
 const snackbarMock = vi.fn();
+const settingsQuery = vi.fn();
+const saveSettingsMock = vi.fn();
 
 vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   useAdminLiveMentoringListQuery: (params: unknown) => listQuery(params),
@@ -27,6 +29,12 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   }),
   useUpdateAdminLiveMentoringPricesMutation: () => ({
     mutate: updatePricesMock,
+    isPending: false,
+  }),
+  useAdminLiveMentoringSettingsQuery: (mentorId: number | null) =>
+    settingsQuery(mentorId),
+  useSaveAdminLiveMentoringSettingsMutation: () => ({
+    mutate: saveSettingsMock,
     isPending: false,
   }),
 }));
@@ -103,6 +111,8 @@ afterEach(() => {
   updateThumbnailMock.mockReset();
   updatePricesMock.mockReset();
   snackbarMock.mockReset();
+  settingsQuery.mockReset();
+  saveSettingsMock.mockReset();
 });
 
 describe('AdminLiveMentoringTable — 조회', () => {
@@ -504,6 +514,39 @@ describe('AdminLiveMentoringTable — 가격 조정', () => {
       ],
     });
     expect(snackbarMock).toHaveBeenCalledWith('가격을 저장했습니다.');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 상품 설정 (LC-3757)', () => {
+  it('멘토 칸의 상품 설정을 누르면 그 멘토의 설정 다이얼로그가 열리고, 저장하면 안내 후 닫힌다', () => {
+    settingsQuery.mockReturnValue({
+      data: {
+        liveMentoringId: 10,
+        nickname: '렛츠멘토',
+        title: '이력서 피드백',
+        thumbnail: null,
+        status: 'DRAFT',
+        categories: ['RESUME'],
+        durations: [30],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    saveSettingsMock.mockImplementation((_vars, options) =>
+      options.onSuccess(),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '상품 설정' }));
+
+    expect(settingsQuery).toHaveBeenCalledWith(21);
+    expect(
+      screen.getByRole('dialog', { name: '렛츠멘토 · 상품 설정' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(snackbarMock).toHaveBeenCalledWith('상품 설정을 저장했습니다.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

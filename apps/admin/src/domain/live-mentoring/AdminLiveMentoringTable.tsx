@@ -11,6 +11,7 @@ import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import ConfirmActionDialog, {
   type PendingAction,
 } from './ui/ConfirmActionDialog';
+import AdminLiveMentoringSettingsDialog from './settings/AdminLiveMentoringSettingsDialog';
 import PriceEditModal from './ui/PriceEditModal';
 import ThumbnailEditModal from './ui/ThumbnailEditModal';
 import {
@@ -22,20 +23,13 @@ import {
   publicDetailUrl,
   OPENING_FILTERS,
 } from './constants';
+import { errorMessage } from './utils/errorMessage';
 
 const PAGE_SIZE = 20;
 
 const headerCellClass =
   'whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-neutral-40';
 const bodyCellClass = 'px-4 py-3 text-sm text-neutral-10 align-top';
-
-const errorMessage = (error: unknown): string => {
-  const apiError = error as { code?: string; message?: string } | null;
-  if (!apiError?.message) return '문제가 발생했습니다.';
-  return apiError.code
-    ? `${apiError.message} (${apiError.code})`
-    : apiError.message;
-};
 
 interface AdminLiveMentoringTableProps {
   /**
@@ -72,6 +66,7 @@ const AdminLiveMentoringTable = ({
   const [priceTarget, setPriceTarget] = useState<AdminLiveMentoring | null>(
     null,
   );
+  const [settingsMentorId, setSettingsMentorId] = useState<number | null>(null);
 
   const { data, isLoading, isError } = useAdminLiveMentoringListQuery({
     opened,
@@ -214,6 +209,13 @@ const AdminLiveMentoringTable = ({
                               상세페이지 수정
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => setSettingsMentorId(row.mentorId)}
+                            className="whitespace-nowrap text-xs text-primary underline"
+                          >
+                            상품 설정
+                          </button>
                         </div>
                       </div>
                     </td>
@@ -372,6 +374,18 @@ const AdminLiveMentoringTable = ({
           onSaved={() => {
             snackbar('가격을 저장했습니다.');
             setPriceTarget(null);
+          }}
+        />
+      )}
+
+      {settingsMentorId !== null && (
+        <AdminLiveMentoringSettingsDialog
+          key={settingsMentorId}
+          mentorId={settingsMentorId}
+          onClose={() => setSettingsMentorId(null)}
+          onSaved={() => {
+            snackbar('상품 설정을 저장했습니다.');
+            setSettingsMentorId(null);
           }}
         />
       )}
