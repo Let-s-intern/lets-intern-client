@@ -104,7 +104,7 @@ const MentorPickerDialog = ({ onClose, onPick }: MentorPickerDialogProps) => {
                         </span>
                       )}
                       {productMentorIds.has(mentor.id) && (
-                        <span className="ml-2 rounded bg-neutral-90 px-1.5 py-0.5 text-xs text-neutral-30">
+                        <span className="rounded ml-2 bg-neutral-90 px-1.5 py-0.5 text-xs text-neutral-30">
                           상품 있음
                         </span>
                       )}
