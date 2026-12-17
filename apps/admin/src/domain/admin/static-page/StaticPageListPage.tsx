@@ -8,16 +8,16 @@ import {
   GridColDef,
   GridRowParams,
 } from '@mui/x-data-grid';
-import { Trash } from 'lucide-react';
+import { Pencil, Trash } from 'lucide-react';
 import { useState } from 'react';
-import StaticPageCreateDialog from './StaticPageCreateDialog';
+import StaticPageFormDialog from './StaticPageFormDialog';
 import {
   StaticPage,
   useDeleteAdminStaticPage,
   useGetAdminStaticPageList,
   usePatchAdminStaticPage,
 } from './staticPageApi';
-import { webPathOf } from './staticPagePaths';
+import { dedicatedPageOf, webPathOf } from './staticPagePaths';
 
 const WEB_URL = import.meta.env.VITE_WEB_URL ?? 'http://localhost:3000';
 
@@ -29,10 +29,16 @@ export default function StaticPageListPage() {
   const { data = [] } = useGetAdminStaticPageList();
   const patch = usePatchAdminStaticPage();
   const remove = useDeleteAdminStaticPage();
-  const [open, setOpen] = useState(false);
+  // null: 닫힘, 'new': 등록, StaticPage: 그 행 수정
+  const [editing, setEditing] = useState<StaticPage | 'new' | null>(null);
 
   const columns: GridColDef<StaticPage>[] = [
-    { field: 'slug', headerName: '하위주소', width: 200 },
+    {
+      field: 'slug',
+      headerName: '노출 위치',
+      width: 200,
+      valueFormatter: (value: string) => dedicatedPageOf(value)?.label ?? value,
+    },
     { field: 'title', headerName: '제목', flex: 1 },
     {
       field: 'isVisible',
@@ -83,8 +89,14 @@ export default function StaticPageListPage() {
     {
       field: 'actions',
       type: 'actions',
-      width: 60,
+      width: 90,
       getActions: (params: GridRowParams<StaticPage>) => [
+        <GridActionsCellItem
+          key="edit"
+          icon={<Pencil size={18} />}
+          label="수정"
+          onClick={() => setEditing(params.row)}
+        />,
         <GridActionsCellItem
           key="delete"
           icon={<Trash color="red" size={18} />}
@@ -102,7 +114,7 @@ export default function StaticPageListPage() {
     <div className="p-5">
       <Heading>정적 페이지 관리</Heading>
       <div className="flex justify-end pb-2">
-        <Button variant="outlined" onClick={() => setOpen(true)}>
+        <Button variant="outlined" onClick={() => setEditing('new')}>
           HTML 등록
         </Button>
       </div>
@@ -113,7 +125,14 @@ export default function StaticPageListPage() {
         disableRowSelectionOnClick
         hideFooter
       />
-      <StaticPageCreateDialog open={open} onClose={() => setOpen(false)} />
+      {editing && (
+        <StaticPageFormDialog
+          key={editing === 'new' ? 'new' : editing.id}
+          open
+          page={editing === 'new' ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }

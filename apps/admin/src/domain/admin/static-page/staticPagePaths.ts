@@ -1,11 +1,17 @@
 // 서버·웹과 같은 규칙: 영문 소문자, 숫자, 하이픈 64자 이내
 export const SLUG_PATTERN = /^[a-z0-9-]{1,64}$/;
 
-// 웹이 어드민 우선으로 연결해 둔 기존 페이지. 그 밖의 하위주소는 /event/{slug} 로 열린다
-const DEDICATED_PATHS: Record<string, string> = { bigfirm: '/bigfirm' };
+/** 웹이 어드민 우선으로 연결해 둔 기존 페이지. 고르면 그 페이지를 업로드 HTML 로 바꾼다 */
+export const DEDICATED_PAGES = [
+  { slug: 'bigfirm', label: '대기업 멘토관', path: '/bigfirm' },
+] as const;
 
+export const dedicatedPageOf = (slug: string) =>
+  DEDICATED_PAGES.find((page) => page.slug === slug);
+
+/** 기존 페이지가 아니면 /event/{slug} 로 열린다 */
 export const webPathOf = (slug: string) =>
-  DEDICATED_PATHS[slug] ?? `/event/${slug}`;
+  dedicatedPageOf(slug)?.path ?? `/event/${slug}`;
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 

@@ -3,7 +3,8 @@ import type { RouteObject } from 'react-router-dom';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
-import StaticPageCreateDialog from '../domain/admin/static-page/StaticPageCreateDialog';
+import StaticPageFormDialog from '../domain/admin/static-page/StaticPageFormDialog';
+import type { StaticPage } from '../domain/admin/static-page/staticPageApi';
 import {
   randomSlug,
   SLUG_PATTERN,
@@ -64,7 +65,7 @@ describe('하위주소', () => {
   });
 
   it('규칙에 어긋난 하위주소로는 등록할 수 없고, 무작위로 만들면 웹 주소를 보여준다', () => {
-    render(<StaticPageCreateDialog open onClose={() => {}} />);
+    render(<StaticPageFormDialog open onClose={() => {}} />);
     const input = screen.getByLabelText('하위주소');
 
     fireEvent.change(input, { target: { value: 'Winter Event' } });
@@ -77,5 +78,56 @@ describe('하위주소', () => {
     expect(
       screen.getByText(new RegExp(`/event/${value}$`)),
     ).toBeInTheDocument();
+  });
+});
+
+const saved = (slug: string): StaticPage => ({
+  id: 1,
+  slug,
+  title: '윈터',
+  description: null,
+  htmlUrl: 'https://bucket/static-page/a.html',
+  isVisible: true,
+  lastModifiedDate: null,
+});
+
+describe('노출 위치와 수정', () => {
+  it('대기업 멘토관을 고르면 하위주소 없이 HTML 만 있으면 등록할 수 있다', () => {
+    render(<StaticPageFormDialog open onClose={() => {}} />);
+    fireEvent.click(screen.getByLabelText(/대기업 멘토관 페이지를 바꾼다/));
+
+    expect(screen.queryByLabelText('하위주소')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '등록' })).toBeDisabled();
+
+    const file = new File(['<html></html>'], 'a.html', { type: 'text/html' });
+    fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [file] },
+    });
+    expect(screen.getByRole('button', { name: '등록' })).toBeEnabled();
+  });
+
+  it('대기업 멘토관 항목을 수정하면 그 위치가 골라져 있고 파일 없이 저장할 수 있다', () => {
+    render(
+      <StaticPageFormDialog open onClose={() => {}} page={saved('bigfirm')} />,
+    );
+
+    expect(
+      screen.getByLabelText(/대기업 멘토관 페이지를 바꾼다/),
+    ).toBeChecked();
+    expect(screen.getByDisplayValue('윈터')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
+  });
+
+  it('이벤트 항목을 수정하면 하위주소가 채워져 있다', () => {
+    render(
+      <StaticPageFormDialog
+        open
+        onClose={() => {}}
+        page={saved('winter-k7x2')}
+      />,
+    );
+
+    expect(screen.getByLabelText(/새 이벤트 페이지/)).toBeChecked();
+    expect(screen.getByLabelText('하위주소')).toHaveValue('winter-k7x2');
   });
 });
