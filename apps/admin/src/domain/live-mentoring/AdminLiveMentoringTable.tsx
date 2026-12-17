@@ -349,7 +349,7 @@ const AdminLiveMentoringTable = ({
                         </Button>
                         {opening?.status !== 'OPEN' && (
                           <Button
-                            variant="outlined"
+                            variant="contained"
                             size="small"
                             onClick={() => setOpenTarget(row)}
                           >
