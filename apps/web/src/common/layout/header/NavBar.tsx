@@ -10,6 +10,7 @@ import useActiveLink from '@/hooks/useActiveLink';
 import { useControlScroll } from '@/hooks/useControlScroll';
 import useProgramCategoryNav from '@/hooks/useProgramCategoryNav';
 import useScrollDirection from '@/hooks/useScrollDirection';
+import { useStaticPageScrollDirection } from '@/domain/static-page/staticPageScroll';
 import { twMerge } from '@/lib/twMerge';
 import useAuthStore from '@/store/useAuthStore';
 import { buildCrossAppUrl } from '@/common/utils/crossAppUrl';
@@ -87,7 +88,10 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
   // 1:1 라이브 멘토링 상품이 이 흐름을 대체하므로 삭제 대상.
   // TODO(1:1 라이브 멘토링): 아래 서류 피드백 REPORT 메뉴 블록들과 함께 제거할 것.
   // const reportNavList = useActiveReportNav();
-  const scrollDirection = useScrollDirection(pathname);
+  // 정적 페이지는 iframe 안에서 스크롤해 창 스크롤 방향이 없다. 그 방향이 오면 그것을 쓴다
+  const staticPageScrollDirection = useStaticPageScrollDirection();
+  const windowScrollDirection = useScrollDirection(pathname);
+  const scrollDirection = staticPageScrollDirection ?? windowScrollDirection;
   const isMobile = useMediaQuery('(max-width:990px)');
   const membershipNav = useMembershipNavEntry();
 

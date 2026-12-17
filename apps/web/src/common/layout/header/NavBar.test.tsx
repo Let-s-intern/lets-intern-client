@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
+
+import { announceStaticPageScroll } from '@/domain/static-page/staticPageScroll';
 
 import NavBar from './NavBar';
 
@@ -191,5 +193,20 @@ describe('NavBar 모바일 드로어 올인원패스 메뉴', () => {
     expect(second).toHaveTextContent('하반기 패스');
     expect(second).toHaveAttribute('href', '/all-in-one-pass/5');
     expect(third).toHaveTextContent('마이페이지');
+  });
+});
+
+describe('NavBar 정적 페이지 스크롤', () => {
+  it('정적 페이지 iframe 이 아래로 스크롤했다고 알리면 헤더를 숨기고, 벗어나면 되돌린다', () => {
+    mockPathname = '/event/winter-k7x2';
+    const { container } = render(<NavBar />);
+    const bar = container.querySelector('.fixed.top-0')!;
+    expect(bar).toHaveClass('translate-y-0');
+
+    act(() => announceStaticPageScroll('DOWN'));
+    expect(bar).toHaveClass('-translate-y-full');
+
+    act(() => announceStaticPageScroll(null));
+    expect(bar).toHaveClass('translate-y-0');
   });
 });
