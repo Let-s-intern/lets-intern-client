@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 
 import StaticPageFrame from './StaticPageFrame';
 
@@ -54,5 +54,42 @@ describe('StaticPageFrame', () => {
     renderFrame();
     post(window, { __staticPage: 1, type: 'track', data: {}, href: '' });
     expect(window.dataLayer).toEqual([]);
+  });
+
+  it('iframe 안에서 아래로 스크롤하면 방향을 알리고 헤더 자리까지 올라간다', () => {
+    const announced: unknown[] = [];
+    const listen = (e: Event) => announced.push((e as CustomEvent).detail);
+    window.addEventListener('static-page:scroll', listen);
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ top: 84 } as DOMRect);
+
+    const { container, unmount } = render(
+      <StaticPageFrame slug="bigfirm" title="윈터" html="<p>본문</p>" />,
+    );
+    const frame = container.querySelector('iframe')!;
+
+    act(() =>
+      post(frame.contentWindow, {
+        __staticPage: 1,
+        type: 'scroll',
+        direction: 'DOWN',
+      }),
+    );
+    expect(frame.style.marginTop).toBe('-84px');
+
+    act(() =>
+      post(frame.contentWindow, {
+        __staticPage: 1,
+        type: 'scroll',
+        direction: 'UP',
+      }),
+    );
+    expect(frame.style.marginTop).toBe('0px');
+
+    unmount();
+    expect(announced).toEqual(['DOWN', 'UP', null]);
+    window.removeEventListener('static-page:scroll', listen);
+    jest.restoreAllMocks();
   });
 });

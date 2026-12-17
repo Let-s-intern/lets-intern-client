@@ -2,12 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-type TrackMessage = {
-  __staticPage: 1;
-  type: 'track';
-  data: Record<string, string>;
-  href: string;
-};
+import {
+  announceStaticPageScroll,
+  StaticPageScrollDirection,
+} from './staticPageScroll';
+
+type FrameMessage =
+  | {
+      __staticPage: 1;
+      type: 'track';
+      data: Record<string, string>;
+      href: string;
+    }
+  | { __staticPage: 1; type: 'scroll'; direction: StaticPageScrollDirection };
 
 interface Props {
   slug: string;
@@ -20,22 +27,34 @@ interface Props {
  * 그 HTML 의 스크립트는 렛츠커리어 쿠키·로그인 토큰에 닿지 못한다.
  * iframe 은 헤더 아래 화면 높이로 고정하고 안에서 스크롤한다. 그래야 HTML 의 position:fixed·sticky·100vh 가
  * 브라우저에서 따로 열었을 때와 같게 동작한다. 안쪽 끝까지 내리면 창이 이어서 스크롤되어 푸터가 보인다.
+ * 안쪽에서 아래로 스크롤하면 사이트 헤더가 숨고, 그동안 iframe 이 헤더 자리까지 올라가 화면을 채운다.
  */
 export default function StaticPageFrame({ slug, html, title }: Props) {
   const ref = useRef<HTMLIFrameElement>(null);
   // 헤더 높이는 화면 폭·경로마다 다르다. 처음에는 CSS 값으로 그리고, 실제 위치를 재서 맞춘다
   const [top, setTop] = useState<number | null>(null);
+  const [headerHidden, setHeaderHidden] = useState(false);
 
   useEffect(() => {
     const frame = ref.current;
     if (!frame) return;
 
+    // 헤더가 숨어 있으면 iframe 이 음수 margin 으로 올라가 있으니, 그만큼 빼서 원래 자리를 잰다
     const measure = () =>
-      setTop(frame.getBoundingClientRect().top + window.scrollY);
+      setTop(
+        frame.getBoundingClientRect().top +
+          window.scrollY -
+          (parseFloat(getComputedStyle(frame).marginTop) || 0),
+      );
 
-    const onMessage = (e: MessageEvent<TrackMessage>) => {
+    const onMessage = (e: MessageEvent<FrameMessage>) => {
       if (e.source !== frame.contentWindow || e.data?.__staticPage !== 1)
         return;
+      if (e.data.type === 'scroll') {
+        setHeaderHidden(e.data.direction === 'DOWN');
+        announceStaticPageScroll(e.data.direction);
+        return;
+      }
       if (e.data.type !== 'track') return;
       const { data, href } = e.data;
       window.dataLayer?.push({
@@ -55,6 +74,8 @@ export default function StaticPageFrame({ slug, html, title }: Props) {
     return () => {
       window.removeEventListener('resize', measure);
       window.removeEventListener('message', onMessage);
+      // 다른 페이지로 가면 헤더가 원래 창 스크롤 기준으로 돌아간다
+      announceStaticPageScroll(null);
     };
   }, [slug]);
 
@@ -64,8 +85,14 @@ export default function StaticPageFrame({ slug, html, title }: Props) {
       title={title}
       srcDoc={html}
       sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-forms"
-      className="block h-[calc(100dvh-84px)] w-full border-0 lg:h-[calc(100dvh-156px)]"
-      style={top === null ? undefined : { height: `calc(100dvh - ${top}px)` }}
+      className="block h-[calc(100dvh-84px)] w-full border-0 transition-[margin,height] duration-300 lg:h-[calc(100dvh-156px)]"
+      style={
+        top === null
+          ? undefined
+          : headerHidden
+            ? { height: '100dvh', marginTop: -top }
+            : { height: `calc(100dvh - ${top}px)`, marginTop: 0 }
+      }
     />
   );
 }
