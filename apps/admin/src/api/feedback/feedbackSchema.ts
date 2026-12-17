@@ -25,8 +25,8 @@ export type FeedbackAttendanceStatus = z.infer<
   typeof feedbackAttendanceStatusSchema
 >;
 
-/** 멘토 슬롯 상태 */
-export const feedbackSlotStatusSchema = z.enum(['OPEN', 'RESERVED']);
+/** 멘토 슬롯 상태. `HELD` 는 1대1 멘토링 결제 대기 중 임시 선점이다(서버 `FeedbackSlotStatus`). */
+export const feedbackSlotStatusSchema = z.enum(['OPEN', 'RESERVED', 'HELD']);
 export type FeedbackSlotStatus = z.infer<typeof feedbackSlotStatusSchema>;
 
 /** 예약 목록 행 (GET /admin/feedback) */

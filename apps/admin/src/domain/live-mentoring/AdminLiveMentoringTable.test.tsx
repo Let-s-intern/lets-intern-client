@@ -42,6 +42,20 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
     mutate: createOpeningMock,
     isPending: false,
   }),
+  useCreateAdminLiveMentoringSlotsMutation: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+  useDeleteAdminLiveMentoringSlotsMutation: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+}));
+
+const slotsQuery = vi.fn();
+vi.mock('@/api/feedback/feedback', () => ({
+  useMentorFeedbackSlotsQuery: (mentorId: number, range: unknown) =>
+    slotsQuery(mentorId, range),
 }));
 
 vi.mock('@/api/mentor/mentor', () => ({
@@ -652,5 +666,21 @@ describe('AdminLiveMentoringTable — 개설하기 (LC-3757)', () => {
     );
 
     expect(snackbarMock).toHaveBeenCalledWith('이미 열려 있습니다.');
+  });
+});
+
+describe('AdminLiveMentoringTable — 일정 관리 (LC-3757)', () => {
+  it('개설 여부와 상관없이 행마다 일정 관리를 두고, 누르면 그 멘토의 일정 다이얼로그가 열린다', () => {
+    slotsQuery.mockReturnValue({ data: [], isLoading: false });
+    renderTable([approvedRow, draftRow]);
+
+    const buttons = screen.getAllByRole('button', { name: '일정 관리' });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]);
+
+    expect(slotsQuery.mock.calls[0][0]).toBe(21);
+    expect(
+      screen.getByRole('dialog', { name: '오픈멘토 · 일정 관리' }),
+    ).toBeInTheDocument();
   });
 });

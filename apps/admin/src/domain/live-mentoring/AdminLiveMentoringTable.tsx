@@ -14,6 +14,7 @@ import ConfirmActionDialog, {
 import AdminLiveMentoringSettingsDialog from './settings/AdminLiveMentoringSettingsDialog';
 import MentorPickerDialog from './settings/MentorPickerDialog';
 import ForceOpenDialog from './opening/ForceOpenDialog';
+import AdminLiveMentoringSlotDialog from './slots/AdminLiveMentoringSlotDialog';
 import PriceEditModal from './ui/PriceEditModal';
 import ThumbnailEditModal from './ui/ThumbnailEditModal';
 import {
@@ -71,6 +72,7 @@ const AdminLiveMentoringTable = ({
   const [settingsMentorId, setSettingsMentorId] = useState<number | null>(null);
   const [isPickingMentor, setIsPickingMentor] = useState(false);
   const [openTarget, setOpenTarget] = useState<AdminLiveMentoring | null>(null);
+  const [slotTarget, setSlotTarget] = useState<AdminLiveMentoring | null>(null);
 
   const { data, isLoading, isError } = useAdminLiveMentoringListQuery({
     opened,
@@ -337,6 +339,13 @@ const AdminLiveMentoringTable = ({
                             후기 관리 ({row.mentorReviewCount}건)
                           </Button>
                         )}
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          onClick={() => setSlotTarget(row)}
+                        >
+                          일정 관리
+                        </Button>
                         {opening?.status !== 'OPEN' && (
                           <Button
                             variant="outlined"
@@ -397,6 +406,17 @@ const AdminLiveMentoringTable = ({
             snackbar('가격을 저장했습니다.');
             setPriceTarget(null);
           }}
+        />
+      )}
+
+      {slotTarget && (
+        <AdminLiveMentoringSlotDialog
+          key={slotTarget.liveMentoringId}
+          mentorId={slotTarget.mentorId}
+          mentorLabel={
+            slotTarget.mentorNickname ?? `멘토 #${slotTarget.mentorId}`
+          }
+          onClose={() => setSlotTarget(null)}
         />
       )}
 
