@@ -33,7 +33,7 @@ import {
 const ADMIN_FEEDBACK_QUERY_KEY = 'adminFeedbackList';
 const ADMIN_FEEDBACK_DETAIL_QUERY_KEY = 'adminFeedbackDetail';
 const ADMIN_FEEDBACK_HISTORY_QUERY_KEY = 'adminFeedbackHistory';
-const MENTOR_FEEDBACK_SLOTS_QUERY_KEY = 'mentorFeedbackSlots';
+export const MENTOR_FEEDBACK_SLOTS_QUERY_KEY = 'mentorFeedbackSlots';
 export const ADMIN_FEEDBACK_REVIEW_QUERY_KEY = 'adminFeedbackReviewList';
 
 /** 빈 배열/undefined/빈 문자열 파라미터를 제거해 직렬화한다. */

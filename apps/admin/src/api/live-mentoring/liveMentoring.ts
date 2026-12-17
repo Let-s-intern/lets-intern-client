@@ -1,10 +1,14 @@
 import axios from '@/utils/axios';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { MENTOR_FEEDBACK_SLOTS_QUERY_KEY } from '@/api/feedback/feedback';
 import {
   adminLiveMentoringListSchema,
   adminLiveMentoringParticipantListSchema,
   adminLiveMentoringReservationListSchema,
+  adminLiveMentoringSettingsSchema,
+  type AdminLiveMentoringSettingsInput,
+  type AdminLiveMentoringSlotInput,
   type LiveMentoringAttendanceStatus,
   type LiveMentoringDurationPrice,
 } from './liveMentoringSchema';
@@ -279,3 +283,109 @@ export const useAdminLiveMentoringParticipantsQuery = ({
     refetchOnWindowFocus: false,
   });
 };
+
+export const ADMIN_LIVE_MENTORING_SETTINGS_QUERY_KEY = [
+  'adminLiveMentoring',
+  'settings',
+] as const;
+
+/**
+ * GET /admin/live-mentoring/mentors/{mentorId}/settings — 멘토 상품 설정.
+ * 상품이 없는 멘토도 200 이고 상품 칸이 비어 온다. mentorId 가 null 이면 조회하지 않는다.
+ */
+export const useAdminLiveMentoringSettingsQuery = (mentorId: number | null) => {
+  return useQuery({
+    queryKey: [...ADMIN_LIVE_MENTORING_SETTINGS_QUERY_KEY, mentorId],
+    queryFn: async () => {
+      const res = await axios.get(`${ADMIN_PATH}/mentors/${mentorId}/settings`);
+      return adminLiveMentoringSettingsSchema.parse(res.data.data);
+    },
+    enabled: mentorId != null,
+    refetchOnWindowFocus: false,
+  });
+};
+
+/** 설정 저장·개설은 표의 상품명·상태와 설정 조회를 함께 바꾸므로 둘 다 무효화한다. */
+const useAdminLiveMentoringProductMutation = <TVariables>(
+  request: (variables: TVariables) => Promise<unknown>,
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_LIVE_MENTORING_QUERY_KEY,
+      });
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_LIVE_MENTORING_SETTINGS_QUERY_KEY,
+      });
+    },
+  });
+};
+
+interface MentorSettingsVariables {
+  mentorId: number;
+  settings: AdminLiveMentoringSettingsInput;
+}
+
+/**
+ * PUT /admin/live-mentoring/mentors/{mentorId}/settings — 상품 설정 저장.
+ * 상품이 없는 멘토면 서버가 상품을 만든다(새 상품 만들기).
+ */
+export const useSaveAdminLiveMentoringSettingsMutation = () =>
+  useAdminLiveMentoringProductMutation(
+    ({ mentorId, settings }: MentorSettingsVariables) =>
+      axios.put(`${ADMIN_PATH}/mentors/${mentorId}/settings`, settings),
+  );
+
+/**
+ * POST /admin/live-mentoring/mentors/{mentorId}/openings — 멘토 대신 개설(강제 개설).
+ * 상품이 없으면 `LIVE_MENTORING_NOT_FOUND`, 이미 열려 있으면 서버가 거절한다.
+ */
+export const useCreateAdminLiveMentoringOpeningMutation = () =>
+  useAdminLiveMentoringProductMutation(
+    ({ mentorId, settings }: MentorSettingsVariables) =>
+      axios.post(`${ADMIN_PATH}/mentors/${mentorId}/openings`, settings),
+  );
+
+/**
+ * 슬롯은 챌린지 라이브 피드백과 함께 쓰는 `feedback_slot` 이라, 멘토 슬롯 조회
+ * (`useMentorFeedbackSlotsQuery`) 캐시를 무효화한다.
+ */
+const useAdminLiveMentoringSlotMutation = <TVariables>(
+  request: (variables: TVariables) => Promise<unknown>,
+) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: request,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [MENTOR_FEEDBACK_SLOTS_QUERY_KEY],
+      });
+    },
+  });
+};
+
+/** POST /admin/live-mentoring/mentors/{mentorId}/slots — 멘토 대신 일정(30분 슬롯) 열기. 겹치면 `CONFLICT_FEEDBACK_SLOT`. */
+export const useCreateAdminLiveMentoringSlotsMutation = () =>
+  useAdminLiveMentoringSlotMutation(
+    ({
+      mentorId,
+      slots,
+    }: {
+      mentorId: number;
+      slots: AdminLiveMentoringSlotInput[];
+    }) => axios.post(`${ADMIN_PATH}/mentors/${mentorId}/slots`, slots),
+  );
+
+/**
+ * DELETE /admin/live-mentoring/mentors/{mentorId}/slots — 열린 슬롯 삭제. 바디는 슬롯 id 목록이다.
+ * OPEN 이 아닌 슬롯이 섞이면 서버가 `RESERVED_FEEDBACK_SLOT` 로 거절한다.
+ */
+export const useDeleteAdminLiveMentoringSlotsMutation = () =>
+  useAdminLiveMentoringSlotMutation(
+    ({ mentorId, slotIds }: { mentorId: number; slotIds: number[] }) =>
+      axios.delete(`${ADMIN_PATH}/mentors/${mentorId}/slots`, {
+        data: slotIds,
+      }),
+  );
