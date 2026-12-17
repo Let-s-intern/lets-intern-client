@@ -160,40 +160,43 @@ const AdminLiveMentoringSlotDialog = ({
           onPaint={handlePaint}
         />
       </DialogContent>
-      <DialogActions className="flex items-center justify-between gap-2 px-6">
-        <div className="flex items-center gap-3 text-xs text-neutral-40">
-          <span className="flex items-center gap-1">
-            <span className="h-3 w-3 bg-primary" />
-            열림
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-3 w-3 bg-neutral-80" />
-            예약·결제 대기
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="h-3 w-3 border border-neutral-80 bg-white opacity-40" />
-            지난 시각
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs">변경사항 {changedCount}개</span>
-          <Button
-            color="inherit"
-            disabled={saving || changedCount === 0}
-            onClick={handleReset}
-          >
-            되돌리기
-          </Button>
-          <Button
-            variant="contained"
-            disabled={saving || changedCount === 0}
-            onClick={handleSave}
-          >
-            저장
-          </Button>
-          <Button color="inherit" disabled={saving} onClick={handleClose}>
-            닫기
-          </Button>
+      {/* MUI 스타일이 tailwind 보다 뒤에 들어가 DialogActions 의 정렬을 덮으므로, 배치는 안쪽 div 가 맡는다 */}
+      <DialogActions>
+        <div className="flex w-full items-center justify-between gap-2 px-4">
+          <div className="flex items-center gap-3 text-xs text-neutral-40">
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 bg-primary" />
+              열림
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 bg-neutral-80" />
+              예약·결제 대기
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="h-3 w-3 border border-neutral-80 bg-white opacity-40" />
+              지난 시각
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs">변경사항 {changedCount}개</span>
+            <Button
+              color="inherit"
+              disabled={saving || changedCount === 0}
+              onClick={handleReset}
+            >
+              되돌리기
+            </Button>
+            <Button
+              variant="contained"
+              disabled={saving || changedCount === 0}
+              onClick={handleSave}
+            >
+              저장
+            </Button>
+            <Button color="inherit" disabled={saving} onClick={handleClose}>
+              닫기
+            </Button>
+          </div>
         </div>
       </DialogActions>
     </Dialog>
