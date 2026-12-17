@@ -211,6 +211,10 @@ export const navData = [
         url: '/banner/common-banners',
       },
       {
+        name: '정적 페이지 관리',
+        url: '/static-page',
+      },
+      {
         name: '팝업 관리',
         url: '/banner/pop-up',
       },

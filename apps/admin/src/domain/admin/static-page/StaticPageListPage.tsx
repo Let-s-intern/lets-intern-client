@@ -1,0 +1,111 @@
+import { LOCALIZED_YYYY_MDdd_HHmm } from '@/data/dayjsFormat';
+import Heading from '@/domain/admin/ui/heading/Heading';
+import dayjs from '@/lib/dayjs';
+import { Button, Switch } from '@mui/material';
+import {
+  DataGrid,
+  GridActionsCellItem,
+  GridColDef,
+  GridRowParams,
+} from '@mui/x-data-grid';
+import { Trash } from 'lucide-react';
+import { useState } from 'react';
+import StaticPageCreateDialog from './StaticPageCreateDialog';
+import {
+  StaticPage,
+  useDeleteAdminStaticPage,
+  useGetAdminStaticPageList,
+  usePatchAdminStaticPage,
+} from './staticPageApi';
+
+const WEB_URL = import.meta.env.VITE_WEB_URL ?? 'http://localhost:3000';
+
+/** 운영이 만든 HTML 을 올리고, 경로(slug)마다 하나를 노출한다. 컨셉을 바꿀 때는 새로 올리고 노출을 켠다. */
+export default function StaticPageListPage() {
+  const { data = [] } = useGetAdminStaticPageList();
+  const patch = usePatchAdminStaticPage();
+  const remove = useDeleteAdminStaticPage();
+  const [open, setOpen] = useState(false);
+
+  const columns: GridColDef<StaticPage>[] = [
+    { field: 'slug', headerName: '경로', width: 120 },
+    { field: 'title', headerName: '제목', flex: 1 },
+    {
+      field: 'isVisible',
+      headerName: '노출',
+      width: 90,
+      renderCell: ({ row }) => (
+        <Switch
+          checked={row.isVisible}
+          onChange={(e) =>
+            patch.mutate({ id: row.id, isVisible: e.target.checked })
+          }
+        />
+      ),
+    },
+    {
+      field: 'htmlUrl',
+      headerName: 'HTML',
+      width: 90,
+      sortable: false,
+      renderCell: ({ row }) => (
+        <a href={row.htmlUrl} target="_blank" rel="noreferrer">
+          원본
+        </a>
+      ),
+    },
+    {
+      field: 'preview',
+      headerName: '웹',
+      width: 90,
+      sortable: false,
+      renderCell: ({ row }) => (
+        <a href={`${WEB_URL}/${row.slug}`} target="_blank" rel="noreferrer">
+          열기
+        </a>
+      ),
+    },
+    {
+      field: 'lastModifiedDate',
+      headerName: '수정일',
+      width: 180,
+      valueFormatter: (value: string | null) =>
+        value ? dayjs(value).format(LOCALIZED_YYYY_MDdd_HHmm) : '',
+    },
+    {
+      field: 'actions',
+      type: 'actions',
+      width: 60,
+      getActions: (params: GridRowParams<StaticPage>) => [
+        <GridActionsCellItem
+          key="delete"
+          icon={<Trash color="red" size={18} />}
+          label="삭제"
+          onClick={() => {
+            if (!window.confirm('삭제할까요?')) return;
+            remove.mutate(params.row.id);
+          }}
+        />,
+      ],
+    },
+  ];
+
+  return (
+    <div className="p-5">
+      <Heading>정적 페이지 관리</Heading>
+      <div className="flex justify-end pb-2">
+        <Button variant="outlined" onClick={() => setOpen(true)}>
+          HTML 등록
+        </Button>
+      </div>
+      <DataGrid
+        autoHeight
+        rows={data}
+        columns={columns}
+        disableRowSelectionOnClick
+        hideFooter
+      />
+      <StaticPageCreateDialog open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+}

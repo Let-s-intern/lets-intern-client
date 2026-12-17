@@ -24,6 +24,8 @@ export const fileType = z.enum([
   'COMPANY_LOGO',
   // 1:1 LIVE 멘토링 썸네일(LC-3508). 서버 `FileType.LIVE_MENTORING("program/live-mentoring/")`
   'LIVE_MENTORING',
+  // 정적 페이지 HTML. 서버 `FileType.STATIC_PAGE("static-page/")`
+  'STATIC_PAGE',
 ]);
 
 export type FileType = z.infer<typeof fileType>;
