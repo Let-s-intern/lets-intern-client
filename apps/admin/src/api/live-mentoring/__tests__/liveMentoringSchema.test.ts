@@ -5,6 +5,7 @@ import {
   adminLiveMentoringReservationListSchema,
   adminLiveMentoringReservationSchema,
   adminLiveMentoringSchema,
+  adminLiveMentoringSettingsSchema,
   liveMentoringApplicationStatusSchema,
   liveMentoringStatusSchema,
 } from '../liveMentoringSchema';
@@ -296,5 +297,50 @@ describe('adminLiveMentoringParticipantListSchema', () => {
     });
     expect(parsed.participantList[0].paidAt).toBeNull();
     expect(parsed.participantList[1].paidAt).toBeUndefined();
+  });
+});
+
+// ── adminLiveMentoringSettingsSchema ─────────────────────────────
+describe('adminLiveMentoringSettingsSchema', () => {
+  it('상품 없는 멘토 응답(상품 칸 null, 빈 배열)을 파싱한다', () => {
+    const parsed = adminLiveMentoringSettingsSchema.parse({
+      liveMentoringId: null,
+      nickname: '렛츠멘토',
+      profileImage: null,
+      careers: [],
+      title: null,
+      thumbnail: null,
+      status: null,
+      categories: [],
+      durations: [],
+    });
+    expect(parsed.title).toBeNull();
+    expect(parsed.durations).toEqual([]);
+  });
+
+  it('상품 있는 멘토 응답을 파싱하고, 썸네일 키가 없어도 통과한다', () => {
+    const parsed = adminLiveMentoringSettingsSchema.parse({
+      liveMentoringId: 10,
+      nickname: '렛츠멘토',
+      title: '이력서 첨삭',
+      status: 'APPROVED',
+      categories: ['RESUME', 'INTERVIEW'],
+      durations: [30, 60],
+    });
+    expect(parsed.categories).toEqual(['RESUME', 'INTERVIEW']);
+    expect(parsed.thumbnail).toBeUndefined();
+  });
+
+  it('모르는 카테고리는 파싱 실패한다', () => {
+    expect(() =>
+      adminLiveMentoringSettingsSchema.parse({
+        liveMentoringId: 10,
+        nickname: null,
+        title: 't',
+        status: 'APPROVED',
+        categories: ['UNKNOWN'],
+        durations: [30],
+      }),
+    ).toThrow();
   });
 });

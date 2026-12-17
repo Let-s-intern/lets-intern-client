@@ -6,21 +6,26 @@ import { describe, expect, it, vi } from 'vitest';
 const patchMock = vi.fn().mockResolvedValue({ data: {} });
 const putMock = vi.fn().mockResolvedValue({ data: {} });
 const getMock = vi.fn();
+const postMock = vi.fn().mockResolvedValue({ data: {} });
+const deleteMock = vi.fn().mockResolvedValue({ data: {} });
 
 vi.mock('@/utils/axios', () => ({
   default: {
     patch: (...args: unknown[]) => patchMock(...args),
     put: (...args: unknown[]) => putMock(...args),
     get: (...args: unknown[]) => getMock(...args),
+    post: (...args: unknown[]) => postMock(...args),
+    delete: (...args: unknown[]) => deleteMock(...args),
   },
 }));
 
 import * as liveMentoringApi from '../liveMentoring';
 
-const createWrapper = () => {
-  const client = new QueryClient({
+const createWrapper = (
+  client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
-  });
+  }),
+) => {
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
@@ -206,6 +211,140 @@ describe('liveMentoring API', () => {
     expect(putMock).toHaveBeenLastCalledWith(
       '/admin/live-mentoring/mentors/7/prices',
       { prices: [] },
+    );
+  });
+});
+
+describe('liveMentoring API — 어드민 대리 운영 (LC-3757)', () => {
+  const settings = {
+    title: '이력서 첨삭',
+    categories: ['RESUME' as const],
+    durations: [30, 60],
+    thumbnail: null,
+  };
+
+  it('설정 조회 훅은 멘토 id 로 settings 를 GET 하고 빈 상품 응답도 파싱한다', async () => {
+    getMock.mockResolvedValue({
+      data: {
+        data: {
+          liveMentoringId: null,
+          nickname: '렛츠멘토',
+          profileImage: null,
+          careers: [],
+          title: null,
+          thumbnail: null,
+          status: null,
+          categories: [],
+          durations: [],
+        },
+      },
+    });
+
+    const { result } = renderHook(
+      () => liveMentoringApi.useAdminLiveMentoringSettingsQuery(7),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getMock).toHaveBeenCalledWith(
+      '/admin/live-mentoring/mentors/7/settings',
+    );
+    expect(result.current.data?.liveMentoringId).toBeNull();
+    expect(result.current.data?.nickname).toBe('렛츠멘토');
+  });
+
+  it('설정 조회 훅은 mentorId 가 null 이면 호출하지 않는다', () => {
+    getMock.mockClear();
+    renderHook(
+      () => liveMentoringApi.useAdminLiveMentoringSettingsQuery(null),
+      {
+        wrapper: createWrapper(),
+      },
+    );
+    expect(getMock).not.toHaveBeenCalled();
+  });
+
+  it('설정 저장 훅은 settings 에 PUT 하고 상품 목록·설정 쿼리를 무효화한다', async () => {
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const { result } = renderHook(
+      () => liveMentoringApi.useSaveAdminLiveMentoringSettingsMutation(),
+      { wrapper: createWrapper(client) },
+    );
+
+    act(() => {
+      result.current.mutate({ mentorId: 7, settings });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(putMock).toHaveBeenLastCalledWith(
+      '/admin/live-mentoring/mentors/7/settings',
+      settings,
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: liveMentoringApi.ADMIN_LIVE_MENTORING_QUERY_KEY,
+    });
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: liveMentoringApi.ADMIN_LIVE_MENTORING_SETTINGS_QUERY_KEY,
+    });
+  });
+
+  it('강제 개설 훅은 openings 에 설정 값을 POST 한다', async () => {
+    const { result } = renderHook(
+      () => liveMentoringApi.useCreateAdminLiveMentoringOpeningMutation(),
+      { wrapper: createWrapper() },
+    );
+
+    act(() => {
+      result.current.mutate({ mentorId: 7, settings });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(postMock).toHaveBeenLastCalledWith(
+      '/admin/live-mentoring/mentors/7/openings',
+      settings,
+    );
+  });
+
+  it('슬롯 생성 훅은 slots 에 배열을 POST 하고 멘토 슬롯 쿼리를 무효화한다', async () => {
+    const client = new QueryClient();
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const slots = [
+      { startDate: '2026-12-20T10:00:00', endDate: '2026-12-20T10:30:00' },
+    ];
+    const { result } = renderHook(
+      () => liveMentoringApi.useCreateAdminLiveMentoringSlotsMutation(),
+      { wrapper: createWrapper(client) },
+    );
+
+    act(() => {
+      result.current.mutate({ mentorId: 7, slots });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(postMock).toHaveBeenLastCalledWith(
+      '/admin/live-mentoring/mentors/7/slots',
+      slots,
+    );
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ['mentorFeedbackSlots'],
+    });
+  });
+
+  it('슬롯 삭제 훅은 id 목록을 DELETE 바디(data)로 보낸다', async () => {
+    const { result } = renderHook(
+      () => liveMentoringApi.useDeleteAdminLiveMentoringSlotsMutation(),
+      { wrapper: createWrapper() },
+    );
+
+    act(() => {
+      result.current.mutate({ mentorId: 7, slotIds: [1, 2] });
+    });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(deleteMock).toHaveBeenCalledWith(
+      '/admin/live-mentoring/mentors/7/slots',
+      { data: [1, 2] },
     );
   });
 });

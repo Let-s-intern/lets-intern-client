@@ -14,6 +14,9 @@ const closeMock = vi.fn();
 const updateThumbnailMock = vi.fn();
 const updatePricesMock = vi.fn();
 const snackbarMock = vi.fn();
+const settingsQuery = vi.fn();
+const saveSettingsMock = vi.fn();
+const createOpeningMock = vi.fn();
 
 vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   useAdminLiveMentoringListQuery: (params: unknown) => listQuery(params),
@@ -28,6 +31,37 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
   useUpdateAdminLiveMentoringPricesMutation: () => ({
     mutate: updatePricesMock,
     isPending: false,
+  }),
+  useAdminLiveMentoringSettingsQuery: (mentorId: number | null) =>
+    settingsQuery(mentorId),
+  useSaveAdminLiveMentoringSettingsMutation: () => ({
+    mutate: saveSettingsMock,
+    isPending: false,
+  }),
+  useCreateAdminLiveMentoringOpeningMutation: () => ({
+    mutate: createOpeningMock,
+    isPending: false,
+  }),
+  useCreateAdminLiveMentoringSlotsMutation: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+  useDeleteAdminLiveMentoringSlotsMutation: () => ({
+    mutate: vi.fn(),
+    isPending: false,
+  }),
+}));
+
+const slotsQuery = vi.fn();
+vi.mock('@/api/feedback/feedback', () => ({
+  useMentorFeedbackSlotsQuery: (mentorId: number, range: unknown) =>
+    slotsQuery(mentorId, range),
+}));
+
+vi.mock('@/api/mentor/mentor', () => ({
+  useAdminUserMentorListQuery: () => ({
+    data: { mentorList: [{ id: 99, name: '새멘토', nickname: null }] },
+    isLoading: false,
   }),
 }));
 
@@ -103,6 +137,9 @@ afterEach(() => {
   updateThumbnailMock.mockReset();
   updatePricesMock.mockReset();
   snackbarMock.mockReset();
+  settingsQuery.mockReset();
+  saveSettingsMock.mockReset();
+  createOpeningMock.mockReset();
 });
 
 describe('AdminLiveMentoringTable — 조회', () => {
@@ -505,5 +542,145 @@ describe('AdminLiveMentoringTable — 가격 조정', () => {
     });
     expect(snackbarMock).toHaveBeenCalledWith('가격을 저장했습니다.');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 상품 설정 (LC-3757)', () => {
+  it('멘토 칸의 상품 설정을 누르면 그 멘토의 설정 다이얼로그가 열리고, 저장하면 안내 후 닫힌다', () => {
+    settingsQuery.mockReturnValue({
+      data: {
+        liveMentoringId: 10,
+        nickname: '렛츠멘토',
+        title: '이력서 피드백',
+        thumbnail: null,
+        status: 'DRAFT',
+        categories: ['RESUME'],
+        durations: [30],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    saveSettingsMock.mockImplementation((_vars, options) =>
+      options.onSuccess(),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '상품 설정' }));
+
+    expect(settingsQuery).toHaveBeenCalledWith(21);
+    expect(
+      screen.getByRole('dialog', { name: '렛츠멘토 · 상품 설정' }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '저장' }));
+    expect(snackbarMock).toHaveBeenCalledWith('상품 설정을 저장했습니다.');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 새 상품 만들기 (LC-3757)', () => {
+  it('표 위 버튼으로 멘토를 고르면 그 멘토로 상품 설정 다이얼로그가 열린다', () => {
+    settingsQuery.mockReturnValue({
+      data: {
+        liveMentoringId: null,
+        nickname: '새멘토',
+        title: null,
+        thumbnail: null,
+        status: null,
+        categories: [],
+        durations: [],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '새 상품 만들기' }));
+    fireEvent.click(screen.getByRole('button', { name: '새멘토' }));
+
+    expect(settingsQuery).toHaveBeenCalledWith(99);
+    expect(
+      screen.getByRole('dialog', { name: '새멘토 · 새 상품 만들기' }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('AdminLiveMentoringTable — 개설하기 (LC-3757)', () => {
+  const openingSettings = {
+    data: {
+      liveMentoringId: 10,
+      nickname: '렛츠멘토',
+      title: '이력서 피드백',
+      thumbnail: null,
+      status: 'APPROVED',
+      categories: ['RESUME'],
+      durations: [30],
+    },
+    isLoading: false,
+    isError: false,
+  };
+
+  it('열린 개설이 없는 행에만 개설하기 버튼이 있다', () => {
+    renderTable([approvedRow, draftRow]);
+
+    const actionsOf = (nickname: string) =>
+      within(screen.getByText(nickname).closest('tr') as HTMLElement);
+
+    expect(
+      actionsOf('렛츠멘토').getByRole('button', { name: '개설하기' }),
+    ).toBeInTheDocument();
+    expect(
+      actionsOf('오픈멘토').queryByRole('button', { name: '개설하기' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('확인하면 개설하고 안내한다', () => {
+    settingsQuery.mockReturnValue(openingSettings);
+    createOpeningMock.mockImplementation((_vars, options) =>
+      options.onSuccess(),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '개설하기' }));
+    const dialog = screen.getByRole('dialog', {
+      name: '렛츠멘토 · 개설하기',
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: '개설하기' }));
+
+    expect(createOpeningMock.mock.calls[0][0].mentorId).toBe(21);
+    expect(snackbarMock).toHaveBeenCalledWith('개설했습니다.');
+  });
+
+  it('실패하면 서버 메시지를 알림으로 보여 준다', () => {
+    settingsQuery.mockReturnValue(openingSettings);
+    createOpeningMock.mockImplementation((_vars, options) =>
+      options.onError({ message: '이미 열려 있습니다.' }),
+    );
+    renderTable([draftRow]);
+
+    fireEvent.click(screen.getByRole('button', { name: '개설하기' }));
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: '개설하기',
+      }),
+    );
+
+    expect(snackbarMock).toHaveBeenCalledWith('이미 열려 있습니다.');
+  });
+});
+
+describe('AdminLiveMentoringTable — 일정 관리 (LC-3757)', () => {
+  it('개설 여부와 상관없이 행마다 일정 관리를 두고, 누르면 그 멘토의 일정 다이얼로그가 열린다', () => {
+    slotsQuery.mockReturnValue({ data: [], isLoading: false });
+    renderTable([approvedRow, draftRow]);
+
+    const buttons = screen.getAllByRole('button', { name: '일정 관리' });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[0]);
+
+    expect(slotsQuery.mock.calls[0][0]).toBe(21);
+    expect(
+      screen.getByRole('dialog', { name: '오픈멘토 · 일정 관리' }),
+    ).toBeInTheDocument();
   });
 });

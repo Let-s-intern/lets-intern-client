@@ -11,6 +11,10 @@ import { useAdminSnackbar } from '@/hooks/useAdminSnackbar';
 import ConfirmActionDialog, {
   type PendingAction,
 } from './ui/ConfirmActionDialog';
+import AdminLiveMentoringSettingsDialog from './settings/AdminLiveMentoringSettingsDialog';
+import MentorPickerDialog from './settings/MentorPickerDialog';
+import ForceOpenDialog from './opening/ForceOpenDialog';
+import AdminLiveMentoringSlotDialog from './slots/AdminLiveMentoringSlotDialog';
 import PriceEditModal from './ui/PriceEditModal';
 import ThumbnailEditModal from './ui/ThumbnailEditModal';
 import {
@@ -22,20 +26,13 @@ import {
   publicDetailUrl,
   OPENING_FILTERS,
 } from './constants';
+import { errorMessage } from './utils/errorMessage';
 
 const PAGE_SIZE = 20;
 
 const headerCellClass =
   'whitespace-nowrap px-4 py-3 text-left text-xs font-medium text-neutral-40';
 const bodyCellClass = 'px-4 py-3 text-sm text-neutral-10 align-top';
-
-const errorMessage = (error: unknown): string => {
-  const apiError = error as { code?: string; message?: string } | null;
-  if (!apiError?.message) return '문제가 발생했습니다.';
-  return apiError.code
-    ? `${apiError.message} (${apiError.code})`
-    : apiError.message;
-};
 
 interface AdminLiveMentoringTableProps {
   /**
@@ -55,7 +52,8 @@ interface AdminLiveMentoringTableProps {
  * 관리자 라이브 멘토링 상품 목록.
  *
  * 승인은 멘토가 검토 제출 시 자가승인으로 처리되고, 서버가 같은 트랜잭션에서
- * 개설까지 만든다. 관리자는 별도로 승인·반려하지 않고 조회와 강제 종료만 한다.
+ * 개설까지 만든다. 관리자는 승인·반려하지 않는다. 대신 멘토를 대신해 상품 설정·개설·
+ * 일정 열기/삭제를 하고, 열린 개설을 강제 종료할 수 있다(LC-3757).
  */
 const AdminLiveMentoringTable = ({
   onSelectMentor,
@@ -72,6 +70,10 @@ const AdminLiveMentoringTable = ({
   const [priceTarget, setPriceTarget] = useState<AdminLiveMentoring | null>(
     null,
   );
+  const [settingsMentorId, setSettingsMentorId] = useState<number | null>(null);
+  const [isPickingMentor, setIsPickingMentor] = useState(false);
+  const [openTarget, setOpenTarget] = useState<AdminLiveMentoring | null>(null);
+  const [slotTarget, setSlotTarget] = useState<AdminLiveMentoring | null>(null);
 
   const { data, isLoading, isError } = useAdminLiveMentoringListQuery({
     opened,
@@ -107,25 +109,34 @@ const AdminLiveMentoringTable = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label="상태 필터" className="flex flex-wrap gap-2">
-        {OPENING_FILTERS.map((filter) => {
-          const active = opened === filter.value;
-          return (
-            <button
-              key={filter.label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => handleFilterChange(filter.value)}
-              className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? 'border-primary bg-primary-10 text-primary'
-                  : 'border-neutral-80 text-neutral-40'
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="상태 필터"
+          className="flex flex-wrap gap-2"
+        >
+          {OPENING_FILTERS.map((filter) => {
+            const active = opened === filter.value;
+            return (
+              <button
+                key={filter.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => handleFilterChange(filter.value)}
+                className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'border-primary bg-primary-10 text-primary'
+                    : 'border-neutral-80 text-neutral-40'
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+        <Button variant="contained" onClick={() => setIsPickingMentor(true)}>
+          새 상품 만들기
+        </Button>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-neutral-80">
@@ -214,6 +225,13 @@ const AdminLiveMentoringTable = ({
                               상세페이지 수정
                             </button>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => setSettingsMentorId(row.mentorId)}
+                            className="whitespace-nowrap text-xs text-primary underline"
+                          >
+                            상품 설정
+                          </button>
                         </div>
                       </div>
                     </td>
@@ -322,6 +340,22 @@ const AdminLiveMentoringTable = ({
                             후기 관리 ({row.mentorReviewCount}건)
                           </Button>
                         )}
+                        <Button
+                          variant="outlined"
+                          size="small"
+                          onClick={() => setSlotTarget(row)}
+                        >
+                          일정 관리
+                        </Button>
+                        {opening?.status !== 'OPEN' && (
+                          <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => setOpenTarget(row)}
+                          >
+                            개설하기
+                          </Button>
+                        )}
                         {opening?.status === 'OPEN' && (
                           <Button
                             variant="outlined"
@@ -372,6 +406,55 @@ const AdminLiveMentoringTable = ({
           onSaved={() => {
             snackbar('가격을 저장했습니다.');
             setPriceTarget(null);
+          }}
+        />
+      )}
+
+      {slotTarget && (
+        <AdminLiveMentoringSlotDialog
+          key={slotTarget.liveMentoringId}
+          mentorId={slotTarget.mentorId}
+          mentorLabel={
+            slotTarget.mentorNickname ?? `멘토 #${slotTarget.mentorId}`
+          }
+          onClose={() => setSlotTarget(null)}
+        />
+      )}
+
+      {openTarget && (
+        <ForceOpenDialog
+          key={openTarget.liveMentoringId}
+          row={openTarget}
+          onClose={() => setOpenTarget(null)}
+          onOpened={() => {
+            snackbar('개설했습니다.');
+            setOpenTarget(null);
+          }}
+          onFailed={(message) => {
+            snackbar(message);
+            setOpenTarget(null);
+          }}
+        />
+      )}
+
+      {isPickingMentor && (
+        <MentorPickerDialog
+          onClose={() => setIsPickingMentor(false)}
+          onPick={(mentorId) => {
+            setIsPickingMentor(false);
+            setSettingsMentorId(mentorId);
+          }}
+        />
+      )}
+
+      {settingsMentorId !== null && (
+        <AdminLiveMentoringSettingsDialog
+          key={settingsMentorId}
+          mentorId={settingsMentorId}
+          onClose={() => setSettingsMentorId(null)}
+          onSaved={() => {
+            snackbar('상품 설정을 저장했습니다.');
+            setSettingsMentorId(null);
           }}
         />
       )}

@@ -32,7 +32,7 @@ const tabs: { id: Tab; label: string }[] = [
 
 const TAB_DESCRIPTION: Record<Tab, string> = {
   products:
-    '멘토가 만든 1:1 LIVE 멘토링 상품과 현재 개설을 조회합니다. 개설은 멘토가 직접 열고 닫으며, 필요하면 여기서 강제 종료할 수 있습니다.',
+    '멘토의 1:1 LIVE 멘토링 상품과 현재 개설을 조회합니다. 필요하면 멘토 대신 상품을 만들거나 설정을 고치고, 개설·강제 종료와 일정 열기·삭제를 할 수 있습니다.',
   participants:
     '1:1 LIVE 멘토링을 결제한 참여자를 조회합니다. 여기서 하는 조작은 환불뿐입니다.',
   reviews:

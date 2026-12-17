@@ -264,3 +264,45 @@ export const adminLiveMentoringParticipantListSchema = z.object({
 export type AdminLiveMentoringParticipantList = z.infer<
   typeof adminLiveMentoringParticipantListSchema
 >;
+
+/**
+ * 멘토 상품 설정 — `GET`/`PUT /admin/live-mentoring/mentors/{mentorId}/settings`.
+ *
+ * 멘토 앱 설정 화면과 같은 응답(`GetLiveMentoringSettingsResponseDto`)이다. 어드민 다이얼로그가
+ * 쓰는 필드만 받는다. 상품을 한 번도 만들지 않은 멘토는 `liveMentoringId`·`title`·`status` 가
+ * null 이고 배열이 비어 온다.
+ */
+export const adminLiveMentoringSettingsSchema = z.object({
+  liveMentoringId: z.number().nullable(),
+  nickname: z.string().nullable(),
+  title: z.string().nullable(),
+  thumbnail: z.string().nullish(),
+  status: liveMentoringStatusSchema.nullable(),
+  categories: z.array(liveMentoringCategorySchema),
+  /** 진행시간(분). 서버 `LiveMentoringDuration` 은 30·60 이다. */
+  durations: z.array(z.number()),
+});
+export type AdminLiveMentoringSettings = z.infer<
+  typeof adminLiveMentoringSettingsSchema
+>;
+
+/**
+ * 상품 설정 저장(`PUT .../settings`)과 강제 개설(`POST .../openings`) 공통 요청 바디.
+ * 서버가 다시 검증한다(제목 필수, 카테고리·진행시간 1개 이상).
+ */
+export const adminLiveMentoringSettingsInputSchema = z.object({
+  title: z.string(),
+  categories: z.array(liveMentoringCategorySchema),
+  durations: z.array(z.number()),
+  /** null 이면 썸네일을 지운다. */
+  thumbnail: z.string().nullable(),
+});
+export type AdminLiveMentoringSettingsInput = z.infer<
+  typeof adminLiveMentoringSettingsInputSchema
+>;
+
+/** 슬롯 생성 요청 한 건. 서버 `LocalDateTime`(`YYYY-MM-DDTHH:mm:ss`, 타임존 없음). */
+export interface AdminLiveMentoringSlotInput {
+  startDate: string;
+  endDate: string;
+}
