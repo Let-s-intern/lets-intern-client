@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { RouteObject } from 'react-router-dom';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -91,10 +91,28 @@ const saved = (slug: string): StaticPage => ({
   lastModifiedDate: null,
 });
 
+/** MUI 드롭다운: 열고 항목을 고른다 */
+const chooseTarget = (name: string) => {
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: '노출 위치' }));
+  fireEvent.click(
+    within(screen.getByRole('listbox')).getByRole('option', { name }),
+  );
+};
+
 describe('노출 위치와 수정', () => {
+  it('드롭다운에 지정 가능한 기존 페이지와 새 이벤트 페이지가 있다', () => {
+    render(<StaticPageFormDialog open onClose={() => {}} />);
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '노출 위치' }));
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options.map((o) => o.textContent)).toEqual([
+      '대기업 멘토관 (/bigfirm)',
+      '새 이벤트 페이지 (/event/하위주소)',
+    ]);
+  });
+
   it('대기업 멘토관을 고르면 하위주소 없이 HTML 만 있으면 등록할 수 있다', () => {
     render(<StaticPageFormDialog open onClose={() => {}} />);
-    fireEvent.click(screen.getByLabelText(/대기업 멘토관 페이지를 바꾼다/));
+    chooseTarget('대기업 멘토관 (/bigfirm)');
 
     expect(screen.queryByLabelText('하위주소')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '등록' })).toBeDisabled();
@@ -112,8 +130,8 @@ describe('노출 위치와 수정', () => {
     );
 
     expect(
-      screen.getByLabelText(/대기업 멘토관 페이지를 바꾼다/),
-    ).toBeChecked();
+      screen.getByRole('combobox', { name: '노출 위치' }),
+    ).toHaveTextContent('대기업 멘토관 (/bigfirm)');
     expect(screen.getByDisplayValue('윈터')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '저장' })).toBeEnabled();
   });
@@ -127,7 +145,9 @@ describe('노출 위치와 수정', () => {
       />,
     );
 
-    expect(screen.getByLabelText(/새 이벤트 페이지/)).toBeChecked();
+    expect(
+      screen.getByRole('combobox', { name: '노출 위치' }),
+    ).toHaveTextContent('새 이벤트 페이지');
     expect(screen.getByLabelText('하위주소')).toHaveValue('winter-k7x2');
   });
 });

@@ -7,8 +7,7 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
-  Radio,
-  RadioGroup,
+  MenuItem,
   TextField,
 } from '@mui/material';
 import { useState } from 'react';
@@ -36,7 +35,8 @@ interface Props {
 }
 
 /**
- * 정적 페이지 등록·수정. 노출 위치는 기존 페이지(대기업 멘토관 등)를 바꾸거나 /event/{하위주소} 새 페이지다.
+ * 정적 페이지 등록·수정. 노출 위치는 드롭다운에서 고른다: 기존 페이지(대기업 멘토관 등)를 바꾸거나 /event/{하위주소} 새 페이지.
+ * 기존 페이지를 늘리려면 웹 페이지에 어드민 우선 연결을 넣고 DEDICATED_PAGES 에 한 줄 더한다.
  * HTML 은 등록 때는 필수, 수정 때는 새로 고를 때만 바꾼다.
  */
 export default function StaticPageFormDialog({ open, onClose, page }: Props) {
@@ -84,25 +84,20 @@ export default function StaticPageFormDialog({ open, onClose, page }: Props) {
         {isEdit ? '정적 페이지 수정' : '정적 페이지 등록'}
       </DialogTitle>
       <DialogContent className="flex flex-col gap-4 !pt-2">
-        <RadioGroup
-          aria-label="노출 위치"
+        <TextField
+          select
+          label="노출 위치"
           value={target}
           onChange={(e) => setTarget(e.target.value)}
+          size="small"
         >
           {DEDICATED_PAGES.map((dedicated) => (
-            <FormControlLabel
-              key={dedicated.slug}
-              value={dedicated.slug}
-              control={<Radio size="small" />}
-              label={`${dedicated.label} 페이지를 바꾼다 (${dedicated.path})`}
-            />
+            <MenuItem key={dedicated.slug} value={dedicated.slug}>
+              {dedicated.label} ({dedicated.path})
+            </MenuItem>
           ))}
-          <FormControlLabel
-            value={EVENT}
-            control={<Radio size="small" />}
-            label="새 이벤트 페이지 (/event/하위주소)"
-          />
-        </RadioGroup>
+          <MenuItem value={EVENT}>새 이벤트 페이지 (/event/하위주소)</MenuItem>
+        </TextField>
         {target === EVENT && (
           <div className="flex items-start gap-2">
             <TextField
