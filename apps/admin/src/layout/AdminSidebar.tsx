@@ -188,6 +188,10 @@ export const navData = [
         name: '회의 서버 관리',
         url: '/meeting-servers',
       },
+      {
+        name: '정적 페이지 관리',
+        url: '/static-page',
+      },
     ],
   },
   {
@@ -209,10 +213,6 @@ export const navData = [
       {
         name: '통합 배너 관리',
         url: '/banner/common-banners',
-      },
-      {
-        name: '정적 페이지 관리',
-        url: '/static-page',
       },
       {
         name: '팝업 관리',

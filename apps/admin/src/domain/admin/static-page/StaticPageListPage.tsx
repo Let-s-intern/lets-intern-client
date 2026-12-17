@@ -17,10 +17,14 @@ import {
   useGetAdminStaticPageList,
   usePatchAdminStaticPage,
 } from './staticPageApi';
+import { webPathOf } from './staticPagePaths';
 
 const WEB_URL = import.meta.env.VITE_WEB_URL ?? 'http://localhost:3000';
 
-/** 운영이 만든 HTML 을 올리고, 경로(slug)마다 하나를 노출한다. 컨셉을 바꿀 때는 새로 올리고 노출을 켠다. */
+/**
+ * 운영이 만든 HTML 을 올리고, 하위주소(slug)마다 하나를 노출한다. 컨셉을 바꿀 때는 새로 올리고 노출을 켠다.
+ * bigfirm 은 /bigfirm 을 대신하고, 그 밖의 하위주소는 /event/{하위주소} 로 열린다.
+ */
 export default function StaticPageListPage() {
   const { data = [] } = useGetAdminStaticPageList();
   const patch = usePatchAdminStaticPage();
@@ -28,7 +32,7 @@ export default function StaticPageListPage() {
   const [open, setOpen] = useState(false);
 
   const columns: GridColDef<StaticPage>[] = [
-    { field: 'slug', headerName: '경로', width: 120 },
+    { field: 'slug', headerName: '하위주소', width: 200 },
     { field: 'title', headerName: '제목', flex: 1 },
     {
       field: 'isVisible',
@@ -56,12 +60,16 @@ export default function StaticPageListPage() {
     },
     {
       field: 'preview',
-      headerName: '웹',
-      width: 90,
+      headerName: '웹 주소',
+      width: 260,
       sortable: false,
       renderCell: ({ row }) => (
-        <a href={`${WEB_URL}/${row.slug}`} target="_blank" rel="noreferrer">
-          열기
+        <a
+          href={`${WEB_URL}${webPathOf(row.slug)}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {webPathOf(row.slug)}
         </a>
       ),
     },
