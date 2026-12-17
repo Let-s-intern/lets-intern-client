@@ -189,6 +189,9 @@ const BlogPopupCreatePage = lazy(
   () => import('./pages/blog/BlogPopupCreatePage'),
 );
 const BlogPopupEditPage = lazy(() => import('./pages/blog/BlogPopupEditPage'));
+const StaticPageListPage = lazy(
+  () => import('./domain/admin/static-page/StaticPageListPage'),
+);
 
 const MagnetListPage = lazy(() => import('./pages/magnet/MagnetListPage'));
 const MagnetPostRoute = lazy(
@@ -662,6 +665,8 @@ export const router = createBrowserRouter([
         path: '/blog/popup/edit/:id',
         element: withSuspense(<BlogPopupEditPage />),
       },
+
+      { path: '/static-page', element: withSuspense(<StaticPageListPage />) },
 
       // 마그넷
       { path: '/magnet/list', element: withSuspense(<MagnetListPage />) },

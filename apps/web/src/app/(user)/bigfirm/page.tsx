@@ -1,11 +1,13 @@
 import BigfirmPage from '@/domain/bigfirm/BigfirmPage';
+import { getStaticPage } from '@/domain/static-page/getStaticPage';
+import StaticPageView from '@/domain/static-page/StaticPageView';
 import type { Metadata } from 'next';
 
 const title = '렛츠커리어 | 대기업 현직 멘토 1:1 멘토링';
 const description =
   '또 떨어지기 전, 내 직무와 가까운 대기업 현직자에게 탈락 이유를 확인해보세요.';
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title,
   description,
   alternates: {
@@ -27,9 +29,31 @@ export const metadata: Metadata = {
   },
 };
 
+const SLUG = 'bigfirm';
+
+// 어드민에서 올린 HTML 이 노출 중이면 그 제목·설명을 쓴다
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getStaticPage(SLUG);
+  if (!page?.title) return metadata;
+  const pageDescription = page.description ?? description;
+  return {
+    ...metadata,
+    title: page.title,
+    description: pageDescription,
+    openGraph: {
+      ...metadata.openGraph,
+      title: page.title,
+      description: pageDescription,
+    },
+  };
+}
+
 // 멘토 프로필 사진은 서버에서 받아 한 시간마다 새로 만든다
 export const revalidate = 3600;
 
-export default function Page() {
-  return <BigfirmPage />;
+export default async function Page() {
+  // 어드민에서 올린 HTML 이 노출 중이면 그것을, 없으면 기존 페이지를 보여준다
+  const page = await getStaticPage(SLUG);
+  if (!page) return <BigfirmPage />;
+  return <StaticPageView page={page} fallbackTitle={title} />;
 }
