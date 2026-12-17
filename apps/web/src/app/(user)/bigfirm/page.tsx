@@ -1,7 +1,6 @@
 import BigfirmPage from '@/domain/bigfirm/BigfirmPage';
-import { prepareStaticHtml } from '@/domain/static-page/frameBridge';
 import { getStaticPage } from '@/domain/static-page/getStaticPage';
-import StaticPageFrame from '@/domain/static-page/StaticPageFrame';
+import StaticPageView from '@/domain/static-page/StaticPageView';
 import type { Metadata } from 'next';
 
 const title = '렛츠커리어 | 대기업 현직 멘토 1:1 멘토링';
@@ -52,22 +51,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // 멘토 프로필 사진은 서버에서 받아 한 시간마다 새로 만든다
 export const revalidate = 3600;
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ frame?: string }>;
-}) {
+export default async function Page() {
+  // 어드민에서 올린 HTML 이 노출 중이면 그것을, 없으면 기존 페이지를 보여준다
   const page = await getStaticPage(SLUG);
   if (!page) return <BigfirmPage />;
-
-  // [POC] 페이지 길이 방식 비교용. 하나로 정하면 쿼리를 없앤다
-  const mode = (await searchParams).frame === 'viewport' ? 'viewport' : 'auto';
-  return (
-    <StaticPageFrame
-      slug={SLUG}
-      title={page.title ?? title}
-      mode={mode}
-      html={prepareStaticHtml(page.html, { rewriteVh: mode === 'auto' })}
-    />
-  );
+  return <StaticPageView page={page} fallbackTitle={title} />;
 }

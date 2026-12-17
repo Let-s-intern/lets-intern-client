@@ -9,8 +9,12 @@ export type StaticPage = {
   html: string;
 };
 
-/** 노출 중인 정적 페이지와 그 HTML. 없거나 실패하면 null → 호출한 쪽이 기존 페이지를 보여준다. */
+// 서버의 slug 규칙과 같다. 어긋나는 주소는 서버에 묻지 않는다
+const SLUG_PATTERN = /^[a-z0-9-]{1,64}$/;
+
+/** 노출 중인 정적 페이지와 그 HTML. 없거나 실패하면 null → 호출한 쪽이 기존 페이지나 404 를 보여준다. */
 export async function getStaticPage(slug: string): Promise<StaticPage | null> {
+  if (!SLUG_PATTERN.test(slug)) return null;
   try {
     const res = await fetch(`${SERVER_API}/static-page/${slug}`, {
       next: { revalidate: REVALIDATE_SECONDS },
