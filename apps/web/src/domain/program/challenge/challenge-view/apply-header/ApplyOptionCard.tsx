@@ -211,14 +211,15 @@ function ApplyOptionCard({
 
       {startDateOptions.length > 0 && (
         <OptionGroup title="챌린지 시작일">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:gap-3">
+          {/* 모집 중인 기수가 많아도 패널이 길어지지 않게 고정 너비 카드를 한 줄로 가로 스크롤한다 */}
+          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto lg:gap-3">
             {startDateOptions.map((option) => (
               <OptionLink
                 key={option.key}
                 selected={option.selected}
                 href={option.href}
                 disabled={isTemplate}
-                className="px-3.5"
+                className="w-[220px] flex-none snap-start px-3.5"
               >
                 <span className="flex w-full items-center justify-between gap-2">
                   <span className="text-xxsmall12 text-neutral-40">
