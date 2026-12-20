@@ -1,4 +1,7 @@
-import { resolveChallengeThumbnail } from './resolveThumbnail';
+import {
+  getChallengeDisplayTitle,
+  resolveChallengeThumbnail,
+} from './resolveThumbnail';
 
 describe('챌린지 기본 썸네일', () => {
   it('제목이 그려진 배경은 그대로, 없는 배경은 화면 제목을 얹는다', () => {
@@ -41,5 +44,21 @@ describe('챌린지 기본 썸네일', () => {
     expect(
       resolveChallengeThumbnail('면접 준비 7일 끝장 챌린지 10기', 'x'),
     ).toBeNull();
+  });
+});
+
+describe('챌린지 화면 제목', () => {
+  it('Ver. 가 든 대괄호와 끝의 기수만 뗀다', () => {
+    expect(
+      getChallengeDisplayTitle(
+        '[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지',
+      ),
+    ).toBe('[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지');
+    expect(getChallengeDisplayTitle('[인턴 Ver.] 포트폴리오 챌린지 58기')).toBe(
+      '포트폴리오 챌린지',
+    );
+    expect(getChallengeDisplayTitle('이력서 1주 완성 챌린지 30기')).toBe(
+      '이력서 1주 완성 챌린지',
+    );
   });
 });

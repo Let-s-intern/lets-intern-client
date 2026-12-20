@@ -38,11 +38,12 @@ export const isClosingSoon = (target: ProgramCategoryTarget) => {
 
 /**
  * 챌린지 카드 제목. 기수와 버전 구분 없이 하나로 보이므로
- * 앞의 `[버전]` 과 뒤의 `N기 …` 를 뗀다 (예: "[인턴 Ver.] 포트폴리오 챌린지 58기" → "포트폴리오 챌린지")
+ * `Ver.` 가 든 대괄호와 뒤의 `N기 …` 만 뗀다 (예: "[인턴 Ver.] 포트폴리오 챌린지 58기" → "포트폴리오 챌린지").
+ * 운영이 붙인 다른 대괄호(`[🔥2027-상 공채]`)는 남긴다
  */
 export const getChallengeDisplayTitle = (title: string) =>
   title
-    .replace(/^(\s*\[[^\]]*\]\s*)+/, '')
+    .replace(/\s*\[[^\]]*\bver\b[^\]]*\]\s*/gi, ' ')
     .replace(/\s*\d+기(\s.*)?$/, '')
     .trim() || title;
 

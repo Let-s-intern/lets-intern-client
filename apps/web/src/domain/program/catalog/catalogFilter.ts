@@ -165,13 +165,13 @@ export const filterCatalogTargets = (
 
 /**
  * 챌린지 카드 제목. 같은 챌린지는 버전·기수와 관계없이 한 장이므로
- * 앞의 `[버전]` 과 뒤의 `N기 …` 를 뗀다. 패턴이 없으면 그대로
+ * `Ver.` 가 든 대괄호와 뒤의 `N기 …` 만 뗀다. 다른 대괄호는 남긴다. 패턴이 없으면 그대로
  */
 export const getCatalogTitle = (target: ProgramCategoryTarget) => {
   if (target.targetType !== 'CHALLENGE') return target.title;
   return (
     target.title
-      .replace(/^(\s*\[[^\]]*\]\s*)+/, '')
+      .replace(/\s*\[[^\]]*\bver\b[^\]]*\]\s*/gi, ' ')
       .replace(/\s*\d+기(\s.*)?$/, '')
       .trim() || target.title
   );

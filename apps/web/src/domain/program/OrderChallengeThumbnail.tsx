@@ -1,12 +1,12 @@
 import ChallengeThumbnail from './catalog/ui/ChallengeThumbnail';
 
 /**
- * 챌린지 제목에서 앞의 `[버전]` 과 뒤의 `N기 …` 를 뗀다
+ * 챌린지 제목에서 `Ver.` 가 든 대괄호와 뒤의 `N기 …` 만 뗀다
  * (예: "[인턴 Ver.] 포트폴리오 챌린지 58기" → "포트폴리오 챌린지")
  */
 const getChallengeDisplayTitle = (title: string) =>
   title
-    .replace(/^(\s*\[[^\]]*\]\s*)+/, '')
+    .replace(/\s*\[[^\]]*\bver\b[^\]]*\]\s*/gi, ' ')
     .replace(/\s*\d+기(\s.*)?$/, '')
     .trim() || title;
 

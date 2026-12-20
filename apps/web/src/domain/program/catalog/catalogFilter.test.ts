@@ -170,5 +170,22 @@ describe('전체 프로그램 목록', () => {
     expect(
       getCatalogTitle(target('VOD', { title: '[VOD] 면접 27기 특강' })),
     ).toBe('[VOD] 면접 27기 특강');
+    expect(
+      getCatalogTitle(
+        target('CHALLENGE', {
+          title: '[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지',
+        }),
+      ),
+    ).toBe('[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지');
+    expect(
+      getCatalogTitle(
+        target('CHALLENGE', { title: '[인턴 Ver.] 포트폴리오 챌린지 58기' }),
+      ),
+    ).toBe('포트폴리오 챌린지');
+    expect(
+      getCatalogTitle(
+        target('CHALLENGE', { title: '이력서 1주 완성 챌린지 30기' }),
+      ),
+    ).toBe('이력서 1주 완성 챌린지');
   });
 });

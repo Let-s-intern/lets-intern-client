@@ -66,9 +66,9 @@ export const resolveChallengeThumbnail = (
     : { src: rule.src };
 };
 
-/** 썸네일 위 제목. 앞의 [버전] 과 뒤의 "N기 …" 를 뗀다 */
+/** 화면 제목. `Ver.` 가 든 대괄호와 뒤의 "N기 …" 만 뗀다. 다른 대괄호는 남긴다 */
 export const getChallengeDisplayTitle = (title: string) =>
   title
-    .replace(/^(\s*\[[^\]]*\]\s*)+/, '')
+    .replace(/\s*\[[^\]]*\bver\b[^\]]*\]\s*/gi, ' ')
     .replace(/\s*\d+기(\s.*)?$/, '')
     .trim() || title;
