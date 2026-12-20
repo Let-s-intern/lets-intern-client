@@ -34,15 +34,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const challenge = await fetchChallengeData(id);
-  // 버전 페이지면 title·description·og:image·canonical 이 버전 값이다
+  // 버전 페이지면 description·canonical 이 버전 값이다. title·og:image 는 챌린지 값
   const version = findChallengeVersion(challenge.versionList, query.version);
   const program = applyChallengeVersion(challenge, version);
+  // canonical slug 는 상세 URL 판정(resolveChallengeDetailRoute)과 같이 버전 노출 제목으로
   const url =
     getCanonicalSiteUrl() +
     getProgramPathname({
       id,
       programType: 'challenge',
-      title: program.title,
+      title: version?.programTitle ?? program.title,
       challengeVersionId: version?.challengeVersionId,
     });
   const title = getChallengeTitle(program);

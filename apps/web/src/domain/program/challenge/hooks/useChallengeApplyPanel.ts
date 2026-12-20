@@ -29,6 +29,7 @@ import {
   getActiveChallengePathname,
   getActiveChallengeTag,
   isActiveChallengeSelected,
+  pickStartDateChallenges,
   sortActiveChallenges,
 } from '../utils/activeChallengeRadio';
 import { useChallengePlanPrice } from './useChallengePlanPrice';
@@ -119,12 +120,19 @@ export const useChallengeApplyPanel = ({
       }),
     }));
 
-  /* 시작일 = 같은 버전으로 모집 중인 기수. 지금 챌린지가 목록에 없으면 앞에 넣는다 */
+  const currentVersionTitle =
+    challenge.versionList?.find(
+      (version) => version.challengeVersionId === currentVersionId,
+    )?.title ?? null;
+
+  /* 시작일 = 모집 중인 기수마다 같은 버전명의 항목. 지금 챌린지가 목록에 없으면 앞에 넣는다 */
   const startDateOptions: StartDateOption[] = useMemo(() => {
-    const sameVersion = sortActiveChallenges(activeChallengeList ?? []).filter(
-      (item) => (item.challengeVersionId ?? null) === currentVersionId,
+    const cohorts = pickStartDateChallenges(
+      sortActiveChallenges(activeChallengeList ?? []),
+      currentVersionId,
+      currentVersionTitle,
     );
-    const options: StartDateOption[] = sameVersion.map((item) => ({
+    const options: StartDateOption[] = cohorts.map((item) => ({
       key: `${item.id}-${item.challengeVersionId ?? ''}`,
       startDate: item.startDate,
       endDate: item.endDate,
@@ -157,6 +165,7 @@ export const useChallengeApplyPanel = ({
   }, [
     activeChallengeList,
     currentVersionId,
+    currentVersionTitle,
     numericChallengeId,
     challenge.startDate,
     challenge.endDate,

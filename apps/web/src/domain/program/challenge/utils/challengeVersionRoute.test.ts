@@ -188,18 +188,17 @@ describe('applyChallengeVersion', () => {
     versionList,
   } as unknown as ChallengeIdPrimitive;
 
-  it('제목·한 줄 설명·썸네일·본문만 버전 값으로 덮는다', () => {
+  it('한 줄 설명·본문만 버전 값으로 덮고 제목·썸네일은 챌린지 값', () => {
     const result = applyChallengeVersion(challenge, versionA);
 
     expect(result).toEqual({
       ...challenge,
-      title: '[무경력자] 마케팅 챌린지',
       shortDesc: 'A 설명',
-      thumbnail: 'a.png',
-      desktopThumbnail: 'a-desktop.png',
       desc: '{"a":1}',
     });
-    expect(challenge.title).toBe('마케팅 챌린지');
+    expect(result.title).toBe('마케팅 챌린지');
+    expect(result.thumbnail).toBe('c.png');
+    expect(result.desktopThumbnail).toBe('c-desktop.png');
   });
 
   it('버전 값이 null 이면 챌린지 값을 쓴다', () => {

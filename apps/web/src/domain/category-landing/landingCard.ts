@@ -21,12 +21,17 @@ export const TARGET_TYPE_LABEL: Record<
 const formatDate = (value?: string | null) =>
   value ? dayjs(value).format('YY.MM.DD') : null;
 
-/** 카드 아래 "진행기간 25.02.15 ~ 25.02.28". 기간이 없으면 null */
+/**
+ * 카드 아래 "진행기간 25.02.15 ~ 25.02.28". 기간이 없으면 null.
+ * 모집 중인 다른 기수가 있으면 뒤에 "외 N건"을 붙인다
+ */
 export const getPeriodText = (target: ProgramCategoryTarget) => {
   const start = formatDate(target.startDate);
   const end = formatDate(target.endDate);
   if (!start) return null;
-  return end ? `${start} ~ ${end}` : start;
+  const period = end ? `${start} ~ ${end}` : start;
+  const others = target.otherScheduleCount ?? 0;
+  return others > 0 ? `${period} 외 ${others}건` : period;
 };
 
 /** 모집 마감 3일 이내면 "마감 임박" */
@@ -38,11 +43,12 @@ export const isClosingSoon = (target: ProgramCategoryTarget) => {
 
 /**
  * 챌린지 카드 제목. 기수와 버전 구분 없이 하나로 보이므로
- * 앞의 `[버전]` 과 뒤의 `N기 …` 를 뗀다 (예: "[인턴 Ver.] 포트폴리오 챌린지 58기" → "포트폴리오 챌린지")
+ * `Ver.` 가 든 대괄호와 뒤의 `N기 …` 만 뗀다 (예: "[인턴 Ver.] 포트폴리오 챌린지 58기" → "포트폴리오 챌린지").
+ * 운영이 붙인 다른 대괄호(`[🔥2027-상 공채]`)는 남긴다
  */
 export const getChallengeDisplayTitle = (title: string) =>
   title
-    .replace(/^(\s*\[[^\]]*\]\s*)+/, '')
+    .replace(/\s*\[[^\]]*\bver\b[^\]]*\]\s*/gi, ' ')
     .replace(/\s*\d+기(\s.*)?$/, '')
     .trim() || title;
 

@@ -14,7 +14,6 @@ describe('ChallengeThumbnail', () => {
       <ChallengeThumbnail
         challengeType="PORTFOLIO"
         title="포트폴리오 챌린지 58기"
-        displayTitle="포트폴리오 챌린지"
         uploadedSrc="https://cdn.example.com/uploaded.png"
       />,
     );
@@ -27,7 +26,6 @@ describe('ChallengeThumbnail', () => {
       <ChallengeThumbnail
         challengeType="EXPERIENCE_SUMMARY"
         title="경험정리 챌린지 30기"
-        displayTitle="경험정리 챌린지"
       />,
     );
     expect(imgSrc(container)).toBe(

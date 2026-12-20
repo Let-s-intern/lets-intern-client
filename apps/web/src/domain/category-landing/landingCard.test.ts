@@ -1,6 +1,7 @@
 import { ProgramCategoryTarget } from '@/api/program-category/programCategory';
 import {
   getChallengeDisplayTitle,
+  getPeriodText,
   getSectionEyebrow,
   getSectionKind,
 } from './landingCard';
@@ -59,5 +60,35 @@ describe('챌린지 카드 제목', () => {
       '기필코 이력서 완성 챌린지',
     );
     expect(getChallengeDisplayTitle('경험정리 챌린지')).toBe('경험정리 챌린지');
+  });
+
+  it('Ver. 가 없는 대괄호는 남긴다', () => {
+    expect(
+      getChallengeDisplayTitle(
+        '[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지',
+      ),
+    ).toBe('[🔥2027-상 공채] 대기업 자기소개서 완성 챌린지');
+    expect(getChallengeDisplayTitle('[인턴 Ver.] 포트폴리오 챌린지 58기')).toBe(
+      '포트폴리오 챌린지',
+    );
+    expect(getChallengeDisplayTitle('이력서 1주 완성 챌린지 30기')).toBe(
+      '이력서 1주 완성 챌린지',
+    );
+  });
+});
+
+describe('진행기간 문구', () => {
+  const challenge = (otherScheduleCount?: number | null) => ({
+    ...target('CHALLENGE'),
+    startDate: '2026-12-19T00:00:00',
+    endDate: '2026-12-26T00:00:00',
+    otherScheduleCount,
+  });
+
+  it('모집 중인 다른 기수가 있으면 "외 N건"을 붙인다', () => {
+    expect(getPeriodText(challenge(1))).toBe('26.12.19 ~ 26.12.26 외 1건');
+    expect(getPeriodText(challenge(0))).toBe('26.12.19 ~ 26.12.26');
+    expect(getPeriodText(challenge(null))).toBe('26.12.19 ~ 26.12.26');
+    expect(getPeriodText(challenge())).toBe('26.12.19 ~ 26.12.26');
   });
 });

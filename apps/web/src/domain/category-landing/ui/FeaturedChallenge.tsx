@@ -27,7 +27,6 @@ const FeaturedChallenge = ({ target }: { target: ProgramCategoryTarget }) => {
           <ChallengeThumbnail
             challengeType={target.challengeType}
             title={target.title}
-            displayTitle={getChallengeDisplayTitle(target.title)}
             uploadedSrc={target.thumbnail}
           />
         </div>

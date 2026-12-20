@@ -101,7 +101,10 @@ export const resolveChallengeDetailRoute = ({
   return { type: 'render', version };
 };
 
-/** 상세 화면에 보일 제목·한 줄 설명·썸네일·본문만 버전 값으로 덮은 사본. 나머지는 챌린지 값이다 */
+/**
+ * 상세 화면에 보일 한 줄 설명·본문만 버전 값으로 덮은 사본.
+ * 제목·썸네일은 챌린지 맨 위 값을 쓴다 (LC-3763). URL slug 는 여전히 버전 노출 제목이다
+ */
 export const applyChallengeVersion = (
   challenge: ChallengeIdPrimitive,
   version: ChallengeVersion | null,
@@ -109,10 +112,7 @@ export const applyChallengeVersion = (
   if (!version) return challenge;
   return {
     ...challenge,
-    title: version.programTitle ?? challenge.title,
     shortDesc: version.shortDesc ?? challenge.shortDesc,
-    thumbnail: version.thumbnail ?? challenge.thumbnail,
-    desktopThumbnail: version.desktopThumbnail ?? challenge.desktopThumbnail,
     desc: version.description ?? challenge.desc,
   };
 };
