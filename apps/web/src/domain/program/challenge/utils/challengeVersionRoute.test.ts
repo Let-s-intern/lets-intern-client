@@ -201,6 +201,16 @@ describe('applyChallengeVersion', () => {
     expect(result.desktopThumbnail).toBe('c-desktop.png');
   });
 
+  it('맨 위 썸네일이 빈 값이면 버전 썸네일을 쓴다 (복제한 기수)', () => {
+    const result = applyChallengeVersion(
+      { ...challenge, thumbnail: '', desktopThumbnail: null },
+      versionA,
+    );
+
+    expect(result.thumbnail).toBe('a.png');
+    expect(result.desktopThumbnail).toBe('a-desktop.png');
+  });
+
   it('버전 값이 null 이면 챌린지 값을 쓴다', () => {
     const result = applyChallengeVersion(challenge, {
       ...versionA,
