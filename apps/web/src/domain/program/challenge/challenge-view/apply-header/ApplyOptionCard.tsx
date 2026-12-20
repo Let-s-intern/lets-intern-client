@@ -3,7 +3,7 @@
 import dayjs from '@/lib/dayjs';
 import { twMerge } from '@/lib/twMerge';
 import Link from 'next/link';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { useChallengeApplySheetStore } from '../../store/useChallengeApplySheetStore';
 
 const optionClassName = (
@@ -159,6 +159,21 @@ function ApplyOptionCard({
   // 템플릿(가이드북)은 기수·버전과 무관해 참여 대상·시작일을 고를 수 없게 한다
   const isTemplate = mode === 'TEMPLATE';
 
+  // 선택된 시작일 카드가 처음부터 보이게 한다. 페이지가 세로로 움직이지 않도록 scrollIntoView 대신 가로 스크롤만 옮긴다.
+  // 줄에 relative 를 줘 카드 offsetLeft 가 줄 기준이 된다
+  const startDateRowRef = useRef<HTMLDivElement>(null);
+  const selectedStartIndex = startDateOptions.findIndex(
+    (option) => option.selected,
+  );
+  useEffect(() => {
+    const row = startDateRowRef.current;
+    const card = row?.children[selectedStartIndex] as HTMLElement | undefined;
+    if (!row || !card) return;
+    if (card.offsetLeft + card.offsetWidth > row.clientWidth) {
+      row.scrollLeft = card.offsetLeft;
+    }
+  }, [selectedStartIndex]);
+
   return (
     <div className="flex h-full flex-col gap-5 rounded-md bg-[var(--apply-tint,#F5F6FF)] px-4 py-5 md:px-5">
       {showModeSelect && (
@@ -212,7 +227,10 @@ function ApplyOptionCard({
       {startDateOptions.length > 0 && (
         <OptionGroup title="챌린지 시작일">
           {/* 모집 중인 기수가 많아도 패널이 길어지지 않게 고정 너비 카드를 한 줄로 가로 스크롤한다 */}
-          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto lg:gap-3">
+          <div
+            ref={startDateRowRef}
+            className="relative flex snap-x snap-mandatory gap-2.5 overflow-x-auto lg:gap-3"
+          >
             {startDateOptions.map((option) => (
               <OptionLink
                 key={option.key}

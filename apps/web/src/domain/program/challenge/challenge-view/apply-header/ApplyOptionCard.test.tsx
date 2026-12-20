@@ -49,4 +49,92 @@ describe('ApplyOptionCard 챌린지 시작일', () => {
       expect(card).not.toHaveClass('flex-1');
     });
   });
+
+  describe('처음 그릴 때 선택된 카드로 가로 스크롤', () => {
+    // 카드 220px + 간격 10px, 줄 너비 500px 로 레이아웃을 흉내 낸다
+    const CARD_WIDTH = 220;
+    const CARD_STEP = 230;
+    const ROW_WIDTH = 500;
+    const scrollLefts = new WeakMap<HTMLElement, number>();
+    const originals = (
+      ['offsetLeft', 'offsetWidth', 'clientWidth', 'scrollLeft'] as const
+    ).map(
+      (key) =>
+        [
+          key,
+          Object.getOwnPropertyDescriptor(HTMLElement.prototype, key),
+        ] as const,
+    );
+
+    beforeAll(() => {
+      const isCard = (el: HTMLElement) => /^(A|BUTTON)$/.test(el.tagName);
+      const indexInRow = (el: HTMLElement) =>
+        Array.from(el.parentElement?.children ?? []).indexOf(el);
+      Object.defineProperties(HTMLElement.prototype, {
+        offsetLeft: {
+          configurable: true,
+          get(this: HTMLElement) {
+            return isCard(this) ? indexInRow(this) * CARD_STEP : 0;
+          },
+        },
+        offsetWidth: {
+          configurable: true,
+          get(this: HTMLElement) {
+            return isCard(this) ? CARD_WIDTH : ROW_WIDTH;
+          },
+        },
+        clientWidth: {
+          configurable: true,
+          get: () => ROW_WIDTH,
+        },
+        scrollLeft: {
+          configurable: true,
+          get(this: HTMLElement) {
+            return scrollLefts.get(this) ?? 0;
+          },
+          set(this: HTMLElement, value: number) {
+            scrollLefts.set(this, value);
+          },
+        },
+      });
+    });
+
+    afterAll(() => {
+      originals.forEach(([key, descriptor]) => {
+        if (descriptor) {
+          Object.defineProperty(HTMLElement.prototype, key, descriptor);
+        } else {
+          delete (HTMLElement.prototype as unknown as Record<string, unknown>)[
+            key
+          ];
+        }
+      });
+    });
+
+    const getRow = () => getCards()[0].parentElement as HTMLElement;
+
+    it('선택된 카드가 줄 밖에 있으면 그 카드 위치로 scrollLeft 를 옮긴다', () => {
+      const originalScrollIntoView = Element.prototype.scrollIntoView;
+      const scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+
+      renderCard(makeOptions(5, 3));
+
+      expect(getRow().scrollLeft).toBe(3 * CARD_STEP);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    });
+
+    it('선택된 카드가 이미 보이면 스크롤하지 않는다', () => {
+      renderCard(makeOptions(5, 1));
+
+      expect(getRow().scrollLeft).toBe(0);
+    });
+
+    it('선택된 카드가 없으면 스크롤하지 않는다', () => {
+      renderCard(makeOptions(5, -1));
+
+      expect(getRow().scrollLeft).toBe(0);
+    });
+  });
 });
