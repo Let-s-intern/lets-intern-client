@@ -25,6 +25,33 @@ export const sortActiveChallenges = (list: ActiveChallengeType[]) =>
     (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
   );
 
+/**
+ * 시작일 카드에 보일 항목. 버전 id 는 기수(챌린지)마다 새로 생겨서 버전명으로 같은 버전을 고른다.
+ * 기수당 하나: 같은 버전명이 있으면 그 항목, 없으면 그 기수의 첫 항목.
+ * 지금 보는 챌린지에 버전이 없으면(currentVersionId null) 버전 없는 항목만 보인다
+ */
+export const pickStartDateChallenges = (
+  list: ActiveChallengeType[],
+  currentVersionId: number | null,
+  currentVersionTitle: string | null,
+) => {
+  if (currentVersionId === null) {
+    return list.filter((item) => (item.challengeVersionId ?? null) === null);
+  }
+  const pickedByChallenge = new Map<number, ActiveChallengeType>();
+  list.forEach((item) => {
+    const picked = pickedByChallenge.get(item.id);
+    const isSameVersion =
+      currentVersionTitle !== null && item.versionTitle === currentVersionTitle;
+    if (
+      !picked ||
+      (isSameVersion && picked.versionTitle !== currentVersionTitle)
+    )
+      pickedByChallenge.set(item.id, item);
+  });
+  return list.filter((item) => pickedByChallenge.get(item.id) === item);
+};
+
 export const getActiveChallengePathname = (
   activeChallenge: ActiveChallengeType,
 ) =>

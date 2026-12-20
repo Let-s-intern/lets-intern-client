@@ -4,6 +4,7 @@ import {
   getActiveChallengePathname,
   getActiveChallengeTag,
   isActiveChallengeSelected,
+  pickStartDateChallenges,
   sortActiveChallenges,
 } from './activeChallengeRadio';
 
@@ -95,5 +96,61 @@ describe('getActiveChallengePathname', () => {
     expect(getActiveChallengePathname(item())).toBe(
       `/program/challenge/10/${encodeURIComponent('마케팅-챌린지')}`,
     );
+  });
+});
+
+describe('pickStartDateChallenges', () => {
+  const STUDENT = '대학생·무경력자 Ver.';
+  const INTERN = '인턴·실무 경험자 Ver.';
+  // 운영 449(버전 17·18), 564(버전 23·24) 와 같은 모양. 버전 id 는 기수마다 다르고 이름은 같다
+  const v17 = item({ id: 449, challengeVersionId: 17, versionTitle: STUDENT });
+  const v18 = item({ id: 449, challengeVersionId: 18, versionTitle: INTERN });
+  const v23 = item({
+    id: 564,
+    challengeVersionId: 23,
+    versionTitle: STUDENT,
+    startDate: '2026-11-06T00:00:00',
+  });
+  const v24 = item({
+    id: 564,
+    challengeVersionId: 24,
+    versionTitle: INTERN,
+    startDate: '2026-11-06T00:00:00',
+  });
+  const list = [v17, v18, v23, v24];
+
+  it('기수마다 같은 버전명의 항목 하나', () => {
+    expect(pickStartDateChallenges(list, 18, INTERN)).toEqual([v18, v24]);
+    expect(pickStartDateChallenges(list, 23, STUDENT)).toEqual([v17, v23]);
+  });
+
+  it('같은 버전명이 없는 기수는 그 기수의 첫 항목', () => {
+    const other = item({
+      id: 600,
+      challengeVersionId: 30,
+      versionTitle: '다른 이름',
+    });
+    const otherSecond = item({
+      id: 600,
+      challengeVersionId: 31,
+      versionTitle: '또 다른 이름',
+    });
+    const plain = item({ id: 601 });
+
+    expect(
+      pickStartDateChallenges(
+        [v17, v18, other, otherSecond, plain],
+        18,
+        INTERN,
+      ),
+    ).toEqual([v18, other, plain]);
+  });
+
+  it('버전 없는 챌린지는 버전 없는 항목만 (기존 동작)', () => {
+    const plain = item({ id: 601 });
+
+    expect(pickStartDateChallenges([...list, plain], null, null)).toEqual([
+      plain,
+    ]);
   });
 });
