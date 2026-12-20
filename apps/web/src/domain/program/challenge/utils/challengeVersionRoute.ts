@@ -104,6 +104,7 @@ export const resolveChallengeDetailRoute = ({
 /**
  * 상세 화면에 보일 한 줄 설명·본문만 버전 값으로 덮은 사본.
  * 제목·썸네일은 챌린지 맨 위 값을 쓴다 (LC-3763). URL slug 는 여전히 버전 노출 제목이다
+ * 맨 위 썸네일이 비어 있으면(빈 문자열 포함) 버전 썸네일을 쓴다. 복제한 기수는 맨 위가 비어 있다
  */
 export const applyChallengeVersion = (
   challenge: ChallengeIdPrimitive,
@@ -113,6 +114,8 @@ export const applyChallengeVersion = (
   return {
     ...challenge,
     shortDesc: version.shortDesc ?? challenge.shortDesc,
+    thumbnail: challenge.thumbnail || version.thumbnail || undefined,
+    desktopThumbnail: challenge.desktopThumbnail || version.desktopThumbnail,
     desc: version.description ?? challenge.desc,
   };
 };

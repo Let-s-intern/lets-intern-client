@@ -216,7 +216,7 @@ const ChallengeBasicInfo = ({
           className="hidden w-px self-stretch bg-neutral-85 lg:block"
         />
 
-        <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex min-w-0 flex-col gap-3 md:gap-4">
           <div className="flex flex-col gap-3">
             {/* 제목·한 줄 소개는 "나에게 맞는 프로그램 선택하기" 자리에 둔다 */}
             <div className="flex flex-col gap-1.5 md:gap-2">
