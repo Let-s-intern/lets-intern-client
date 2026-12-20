@@ -77,6 +77,8 @@ const targetSchema = z.object({
   // 카드 부가 정보 (서버 LC-3644 부터). 챌린지: 구분·최저 신청가 / 멘토링: 최저가·시간·멘토 회사·직무
   challengeType: z.string().nullish(),
   price: z.number().nullish(),
+  // 대표 기수 말고 모집 중인 다른 기수 수 (LC-3763). 챌린지 외 유형은 null
+  otherScheduleCount: z.number().nullish(),
   durations: z.array(z.number()).nullish(),
   mentorCompany: z.string().nullish(),
   mentorJob: z.string().nullish(),

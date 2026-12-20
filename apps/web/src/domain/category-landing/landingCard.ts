@@ -21,12 +21,17 @@ export const TARGET_TYPE_LABEL: Record<
 const formatDate = (value?: string | null) =>
   value ? dayjs(value).format('YY.MM.DD') : null;
 
-/** 카드 아래 "진행기간 25.02.15 ~ 25.02.28". 기간이 없으면 null */
+/**
+ * 카드 아래 "진행기간 25.02.15 ~ 25.02.28". 기간이 없으면 null.
+ * 모집 중인 다른 기수가 있으면 뒤에 "외 N건"을 붙인다
+ */
 export const getPeriodText = (target: ProgramCategoryTarget) => {
   const start = formatDate(target.startDate);
   const end = formatDate(target.endDate);
   if (!start) return null;
-  return end ? `${start} ~ ${end}` : start;
+  const period = end ? `${start} ~ ${end}` : start;
+  const others = target.otherScheduleCount ?? 0;
+  return others > 0 ? `${period} 외 ${others}건` : period;
 };
 
 /** 모집 마감 3일 이내면 "마감 임박" */

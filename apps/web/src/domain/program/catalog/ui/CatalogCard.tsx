@@ -34,12 +34,15 @@ const FALLBACK_GRADIENTS = [
 const typeLabel = (type: ProgramCategoryTarget['targetType']) =>
   CATALOG_TYPES.find((t) => t.key === type)?.label ?? '';
 
-const formatPeriod = (target: ProgramCategoryTarget) => {
+/** "26.12.19 ~ 26.12.26". 모집 중인 다른 기수가 있으면 뒤에 "외 N건" */
+export const formatPeriod = (target: ProgramCategoryTarget) => {
   if (!target.startDate) return null;
   const start = dayjs(target.startDate).format('YY.MM.DD');
-  return target.endDate
+  const period = target.endDate
     ? `${start} ~ ${dayjs(target.endDate).format('YY.MM.DD')}`
     : start;
+  const others = target.otherScheduleCount ?? 0;
+  return others > 0 ? `${period} 외 ${others}건` : period;
 };
 
 /** 전체 프로그램 카드. 모든 유형을 한 모양으로 그린다 */
