@@ -2,12 +2,7 @@ import { ProgramCategoryTarget } from '@/api/program-category/programCategory';
 import { getTargetHref } from '@/domain/career-journey/journeyNav';
 import dayjs from '@/lib/dayjs';
 import Link from 'next/link';
-import {
-  formatPrice,
-  getChallengeDisplayTitle,
-  getPeriodText,
-  TARGET_TYPE_LABEL,
-} from '../landingCard';
+import { formatPrice, getPeriodText, TARGET_TYPE_LABEL } from '../landingCard';
 import ChallengeThumbnail from './ChallengeThumbnail';
 
 /** 멘토링 썸네일이 없을 때 쓰는 배경. 멘토 목록 카드와 같은 색을 멘토 번호로 고른다 */
@@ -62,7 +57,6 @@ export const ProgramTargetCard = ({
           <ChallengeThumbnail
             challengeType={target.challengeType}
             title={target.title}
-            displayTitle={getChallengeDisplayTitle(target.title)}
             uploadedSrc={target.thumbnail}
           />
         </div>

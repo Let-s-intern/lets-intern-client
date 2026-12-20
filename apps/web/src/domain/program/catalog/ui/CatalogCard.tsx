@@ -112,7 +112,6 @@ const CatalogCard = ({
           <ChallengeThumbnail
             challengeType={target.challengeType}
             title={target.title}
-            displayTitle={getCatalogTitle(target)}
             uploadedSrc={target.thumbnail}
           />
         ) : (

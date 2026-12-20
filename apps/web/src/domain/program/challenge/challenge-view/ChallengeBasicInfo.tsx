@@ -138,7 +138,6 @@ const ChallengeBasicInfo = ({
       ? null
       : resolveChallengeThumbnail(
           challenge.title ?? '',
-          getChallengeDisplayTitle(challenge.title ?? ''),
           challenge.challengeType,
         );
   const galleryImages = useMemo(
@@ -190,9 +189,6 @@ const ChallengeBasicInfo = ({
                   <ChallengeThumbnail
                     challengeType={challenge.challengeType}
                     title={challenge.title ?? ''}
-                    displayTitle={getChallengeDisplayTitle(
-                      challenge.title ?? '',
-                    )}
                   />
                 ) : (
                   (challenge.thumbnail || challenge.desktopThumbnail) && (
