@@ -11,23 +11,23 @@ const getChallengeDisplayTitle = (title: string) =>
     .trim() || title;
 
 /**
- * 결제·결제 결과 화면의 챌린지 썸네일. 기수·버전 글자가 박힌 등록 썸네일 대신
- * 유형별 기본 썸네일을 쓰고, 기본 이미지가 없는 유형이면 등록 썸네일을 쓴다
+ * 결제·결제 결과 화면의 챌린지 썸네일. 어드민에서 올린 썸네일을 쓰고,
+ * 없으면 유형별 기본 썸네일을 쓴다
  */
 const OrderChallengeThumbnail = ({
   title,
   challengeType,
-  fallbackSrc,
+  uploadedSrc,
 }: {
   title: string;
   challengeType?: string | null;
-  fallbackSrc?: string | null;
+  uploadedSrc?: string | null;
 }) => (
   <ChallengeThumbnail
     challengeType={challengeType}
     title={title}
     displayTitle={getChallengeDisplayTitle(title)}
-    fallbackSrc={fallbackSrc}
+    uploadedSrc={uploadedSrc}
   />
 );
 

@@ -63,7 +63,7 @@ export const ProgramTargetCard = ({
             challengeType={target.challengeType}
             title={target.title}
             displayTitle={getChallengeDisplayTitle(target.title)}
-            fallbackSrc={target.thumbnail}
+            uploadedSrc={target.thumbnail}
           />
         </div>
       ) : (

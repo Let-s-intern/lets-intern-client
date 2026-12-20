@@ -70,7 +70,7 @@ const OrderProgramInfo = ({
             <OrderChallengeThumbnail
               title={title ?? ''}
               challengeType={challengeType}
-              fallbackSrc={thumbnail}
+              uploadedSrc={thumbnail}
             />
           </div>
         ) : thumbnail ? (

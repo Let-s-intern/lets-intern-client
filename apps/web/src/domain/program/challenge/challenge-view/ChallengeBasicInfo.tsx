@@ -132,11 +132,15 @@ const ChallengeBasicInfo = ({
     selectedPlan,
     selectedPlanPassPrice,
   } = useChallengeApplyPanel({ challenge, challengeId, activeChallengeList });
-  const defaultThumbnail = resolveChallengeThumbnail(
-    challenge.title ?? '',
-    getChallengeDisplayTitle(challenge.title ?? ''),
-    challenge.challengeType,
-  );
+  // 어드민에서 올린 썸네일이 있으면 기본 썸네일을 쓰지 않는다
+  const defaultThumbnail =
+    challenge.thumbnail || challenge.desktopThumbnail
+      ? null
+      : resolveChallengeThumbnail(
+          challenge.title ?? '',
+          getChallengeDisplayTitle(challenge.title ?? ''),
+          challenge.challengeType,
+        );
   const galleryImages = useMemo(
     () => parseChallengeContent(challenge.desc)?.galleryImages ?? [],
     [challenge.desc],
@@ -181,7 +185,7 @@ const ChallengeBasicInfo = ({
             }
             main={
               <div className="relative h-full w-full">
-                {/* 기수·버전이 박힌 등록 썸네일 대신 유형별 기본 썸네일. 기본 이미지가 없는 유형만 등록 썸네일 */}
+                {/* 어드민에서 올린 썸네일 우선. 없을 때만 유형별 기본 썸네일 */}
                 {defaultThumbnail ? (
                   <ChallengeThumbnail
                     challengeType={challenge.challengeType}

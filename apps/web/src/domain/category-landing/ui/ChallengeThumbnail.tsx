@@ -5,26 +5,24 @@ interface ChallengeThumbnailProps {
   challengeType?: string | null;
   title: string;
   displayTitle: string;
-  /** 기본 썸네일이 없는 유형에 쓰는 등록 썸네일 */
-  fallbackSrc?: string | null;
+  /** 어드민에서 올린 썸네일. 있으면 이것을 그대로 쓴다 */
+  uploadedSrc?: string | null;
 }
 
 /**
- * 챌린지 썸네일. 기본 이미지가 있으면 그 위에(필요하면) 제목을 얹는다.
+ * 챌린지 썸네일. 어드민에서 올린 썸네일이 있으면 그것을, 없으면 유형별 기본 이미지에(필요하면) 제목을 얹는다.
  * 얹는 위치·크기는 어드민 생성기(1146×860 캔버스, x 80, 기준선 746.5, 84px)를 비율로 옮겼다
  */
 const ChallengeThumbnail = ({
   challengeType,
   title,
   displayTitle,
-  fallbackSrc,
+  uploadedSrc,
 }: ChallengeThumbnailProps) => {
-  const resolved = resolveChallengeThumbnail(
-    title,
-    displayTitle,
-    challengeType,
-  );
-  const src = resolved?.src ?? fallbackSrc;
+  const resolved = uploadedSrc
+    ? null
+    : resolveChallengeThumbnail(title, displayTitle, challengeType);
+  const src = uploadedSrc || resolved?.src;
   if (!src) return null;
   return (
     <div className="relative h-full w-full [container-type:inline-size]">
