@@ -113,7 +113,7 @@ const CatalogCard = ({
             challengeType={target.challengeType}
             title={target.title}
             displayTitle={getCatalogTitle(target)}
-            fallbackSrc={target.thumbnail}
+            uploadedSrc={target.thumbnail}
           />
         ) : (
           target.thumbnail && (
