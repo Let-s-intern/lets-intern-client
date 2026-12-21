@@ -92,13 +92,16 @@ const ChallengeCTAButtons = ({
   const handleOpen = () => openApply();
 
   // 템플릿으로 혼자: 하단 바도 가이드북 제목·금액·결제로 바꾼다 (LC-3631)
+  // 신청 패널이 있는 1025px 이상은 패널에서 구매하므로 하단 바를 숨긴다 (챌린지 모드와 같다)
   if (isTemplateMode && guidebook) {
     return (
-      <GuidebookCTAButtons
-        guidebookId={String(guidebook.id)}
-        title={guidebook.title}
-        price={guidebook.price - guidebook.discount}
-      />
+      <div className={hasFollowPanel ? 'min-[1025px]:hidden' : undefined}>
+        <GuidebookCTAButtons
+          guidebookId={String(guidebook.id)}
+          title={guidebook.title}
+          price={guidebook.price - guidebook.discount}
+        />
+      </div>
     );
   }
 
