@@ -10,6 +10,7 @@ import {
 } from '@mui/x-data-grid';
 import { Pencil, Trash } from 'lucide-react';
 import { useState } from 'react';
+import SeasonEventNavLabelDialog from './SeasonEventNavLabelDialog';
 import StaticPageFormDialog from './StaticPageFormDialog';
 import {
   StaticPage,
@@ -31,6 +32,7 @@ export default function StaticPageListPage() {
   const remove = useDeleteAdminStaticPage();
   // null: 닫힘, 'new': 등록, StaticPage: 그 행 수정
   const [editing, setEditing] = useState<StaticPage | 'new' | null>(null);
+  const [navLabelOpen, setNavLabelOpen] = useState(false);
 
   const columns: GridColDef<StaticPage>[] = [
     {
@@ -113,7 +115,10 @@ export default function StaticPageListPage() {
   return (
     <div className="p-5">
       <Heading>정적 페이지 관리</Heading>
-      <div className="flex justify-end pb-2">
+      <div className="flex justify-end gap-2 pb-2">
+        <Button variant="outlined" onClick={() => setNavLabelOpen(true)}>
+          헤더 메뉴 이름
+        </Button>
         <Button variant="outlined" onClick={() => setEditing('new')}>
           HTML 등록
         </Button>
@@ -133,6 +138,10 @@ export default function StaticPageListPage() {
           onClose={() => setEditing(null)}
         />
       )}
+      <SeasonEventNavLabelDialog
+        open={navLabelOpen}
+        onClose={() => setNavLabelOpen(false)}
+      />
     </div>
   );
 }

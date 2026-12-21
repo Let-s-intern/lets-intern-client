@@ -16,6 +16,8 @@ vi.mock('@/domain/admin/static-page/staticPageApi', () => ({
   usePostAdminStaticPage: () => ({ mutateAsync: vi.fn() }),
   usePatchAdminStaticPage: () => ({ mutate: vi.fn() }),
   useDeleteAdminStaticPage: () => ({ mutate: vi.fn() }),
+  useGetSeasonEventSetting: () => ({ data: { navLabel: null } }),
+  usePatchSeasonEventSetting: () => ({ mutate: vi.fn() }),
 }));
 
 vi.mock('@/api/user/user', () => ({
@@ -40,6 +42,23 @@ describe('정적 페이지 관리 라우트', () => {
         { timeout: 10_000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it('헤더 메뉴 이름 버튼을 누르면 이름 다이얼로그가 열린다', async () => {
+    const route = flatten(router.routes).find((r) => r.path === '/static-page');
+    render(<MemoryRouter>{route?.element}</MemoryRouter>);
+
+    fireEvent.click(
+      await screen.findByRole(
+        'button',
+        { name: '헤더 메뉴 이름' },
+        { timeout: 10_000 },
+      ),
+    );
+
+    expect(
+      screen.getByRole('textbox', { name: '시즌 이벤트 메뉴 이름' }),
+    ).toHaveValue('시즌 이벤트');
   });
 
   it('시스템 관리 그룹 안에서 목록 경로로 이어진다', () => {
