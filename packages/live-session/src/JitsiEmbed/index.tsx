@@ -1,10 +1,16 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { JitsiMeeting } from '@jitsi/react-sdk';
 
 import { LetsCareerLogo } from './LetsCareerLogo';
+import { MicErrorNotice } from './MicErrorNotice';
+import {
+  createSessionLogger,
+  type LiveSessionLogLevel,
+  type SessionLogger,
+} from './sessionLog';
 import { useJitsiConnection } from './useJitsiConnection';
 
 export { default as LiveSessionTimer } from './LiveSessionTimer';
@@ -112,6 +118,8 @@ const CONFIG_OVERWRITE = {
   defaultLogoUrl: '',
   // 좌상단 비디오 화질 라벨(예: 480p/HD) 숨김.
   hideConferenceSubject: true,
+  // Jitsi 내부 warn/error 로그를 `log` 이벤트로 받아 라이브 세션 로그에 남긴다.
+  apiLogLevels: ['warn', 'error'],
 };
 
 const INTERFACE_CONFIG_OVERWRITE = {
@@ -137,6 +145,129 @@ const INTERFACE_CONFIG_OVERWRITE = {
   DISPLAY_WELCOME_PAGE_CONTENT: false,
   DISPLAY_WELCOME_PAGE_TOOLBAR_ADDITIONAL_CONTENT: false,
 };
+
+const HEARTBEAT_MS = 30_000;
+/** 입장 직후에는 로컬 트랙이 아직 없을 수 있어 잠시 뒤 마이크를 확인한다. */
+const MEDIA_CHECK_DELAY_MS = 5_000;
+/** Jitsi 내부 로그는 많을 수 있어 회의 창 하나당 이만큼만 남긴다. */
+const MAX_JITSI_LOGS = 100;
+
+type ApiPayload = Record<string, unknown> | undefined;
+
+function asRecord(payload: unknown): ApiPayload {
+  return typeof payload === 'object' && payload !== null
+    ? (payload as Record<string, unknown>)
+    : undefined;
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value ? value : null;
+}
+
+/** 오류 payload 에서 종류와 내용을 꺼낸다 (micError·cameraError 는 type/message, errorOccurred 는 name/type/message). */
+function describeError(payload: unknown) {
+  const p = asRecord(payload);
+  return {
+    errorType: text(p?.type) ?? text(p?.name),
+    errorMessage: text(p?.message),
+  };
+}
+
+/**
+ * 그대로 남기는 IFrame API 이벤트 — Jitsi 이벤트 이름: [로그 이벤트 이름, 레벨].
+ * 입장·연결 실패·마이크 오류·장치 목록·내부 로그는 아래 onApiReady 에서 따로 처리한다.
+ */
+const LOGGED_API_EVENTS: Record<
+  string,
+  [string, (payload: ApiPayload) => LiveSessionLogLevel]
+> = {
+  videoConferenceLeft: ['left', () => 'info'],
+  errorOccurred: [
+    'error_occurred',
+    (p) => (p?.isFatal === false ? 'warn' : 'error'),
+  ],
+  participantKickedOut: ['kicked_out', () => 'warn'],
+  suspendDetected: ['suspend_detected', () => 'warn'],
+  peerConnectionFailure: ['peer_connection_failure', () => 'error'],
+  cameraError: ['camera_error', () => 'error'],
+  readyToClose: ['ready_to_close', () => 'info'],
+  audioMuteStatusChanged: ['audio_mute_changed', () => 'info'],
+  videoMuteStatusChanged: ['video_mute_changed', () => 'info'],
+  audioAvailabilityChanged: [
+    'audio_availability_changed',
+    (p) => (p?.available === false ? 'warn' : 'info'),
+  ],
+  videoAvailabilityChanged: ['video_availability_changed', () => 'info'],
+  participantJoined: ['participant_joined', () => 'info'],
+  participantLeft: ['participant_left', () => 'info'],
+  browserSupport: [
+    'browser_support',
+    (p) => (p?.supported === false ? 'warn' : 'info'),
+  ],
+};
+
+/** "일정 시간 후 모달이 저절로 닫힘" 추적용 — 콘솔에도 남기는 종료/실패 계열 이벤트. */
+const CONSOLE_DIAGNOSTIC_EVENTS = new Set([
+  'videoConferenceLeft',
+  'connectionFailed',
+  'errorOccurred',
+  'participantKickedOut',
+  'suspendDetected',
+]);
+
+/** 장치 이름에는 사람 이름이 들어가기도 해서 종류별 개수만 남긴다. */
+function countDevices(payload: unknown) {
+  const devices = asRecord(asRecord(payload)?.devices);
+  if (!devices) return null;
+  return Object.fromEntries(
+    Object.entries(devices).map(([kind, list]) => [
+      kind,
+      Array.isArray(list) ? list.length : 0,
+    ]),
+  );
+}
+
+function jitsiLogMessage(payload: unknown) {
+  const args = asRecord(payload)?.args;
+  if (!Array.isArray(args)) return null;
+  return args
+    .map((arg) => {
+      if (typeof arg === 'string') return arg;
+      try {
+        return JSON.stringify(arg);
+      } catch {
+        return String(arg);
+      }
+    })
+    .join(' ');
+}
+
+interface JitsiApiLike {
+  addListener: (event: string, listener: (payload: unknown) => void) => void;
+  isAudioAvailable?: () => Promise<boolean>;
+  isAudioMuted?: () => Promise<boolean>;
+  isVideoAvailable?: () => Promise<boolean>;
+}
+
+/** 입장 직후 마이크가 실제로 잡혔는지 남긴다 — 소리 CS 의 1순위 원인. */
+function logMediaCheck(api: JitsiApiLike, logger: SessionLogger) {
+  if (!api.isAudioAvailable || !api.isAudioMuted || !api.isVideoAvailable) {
+    return;
+  }
+  Promise.all([
+    api.isAudioAvailable(),
+    api.isAudioMuted(),
+    api.isVideoAvailable(),
+  ])
+    .then(([audioAvailable, audioMuted, videoAvailable]) => {
+      logger.log('media_check', {
+        level: audioAvailable ? 'info' : 'warn',
+        errorType: audioAvailable ? null : 'no_audio_input',
+        detail: { audioAvailable, audioMuted, videoAvailable },
+      });
+    })
+    .catch(() => undefined);
+}
 
 /** roomUrl을 도메인과 방 이름으로 분리 */
 function parseRoomUrl(roomUrl: string): { domain: string; roomName: string } {
@@ -201,6 +332,51 @@ export function JitsiEmbed({
     onExhausted,
   });
 
+  // 라이브 세션 로그 — 회의 창 하나(마운트 1회)에 로거 하나. failover 로 roomUrl 이 바뀌어도 같은 창이다.
+  const roomUrlRef = useRef(roomUrl);
+  roomUrlRef.current = roomUrl;
+  const [logger] = useState(() =>
+    createSessionLogger(() => roomUrlRef.current),
+  );
+  const joinedRef = useRef(false);
+  const jitsiLogCountRef = useRef(0);
+  const [micError, setMicError] = useState<{ type: string | null } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const detach = logger.attach();
+    logger.log('open');
+    const heartbeat = setInterval(() => {
+      if (joinedRef.current) logger.log('heartbeat');
+    }, HEARTBEAT_MS);
+    const handlePageHide = () => {
+      logger.log('page_hide');
+      logger.flush();
+    };
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      clearInterval(heartbeat);
+      window.removeEventListener('pagehide', handlePageHide);
+      logger.log('close');
+      detach();
+    };
+  }, [logger]);
+
+  // 회의 서버 연결 상태 — 프로브 중·다른 서버로 재연결·연결 불가
+  useEffect(() => {
+    logger.log('connection_status', {
+      level:
+        status === 'failed'
+          ? 'error'
+          : status === 'reconnecting'
+            ? 'warn'
+            : 'info',
+      errorType: status === 'failed' ? 'meeting_server_unreachable' : null,
+      detail: { status, host: domain },
+    });
+  }, [logger, status, domain]);
+
   // 툴바 버튼은 Jitsi 마운트 시 1회 고정 → 렌더 시점 뷰포트로 모바일 여부 결정(mount당 1회).
   const [configOverwrite] = useState(() => ({
     ...CONFIG_OVERWRITE,
@@ -237,34 +413,88 @@ export function JitsiEmbed({
           configOverwrite={configOverwrite}
           interfaceConfigOverwrite={INTERFACE_CONFIG_OVERWRITE}
           onReadyToClose={onClose}
-          onApiReady={(api) => {
-            // "일정 시간 후 모달이 저절로 닫힘" 추적용 — readyToClose 를 유발할 수 있는
-            // 종료/실패 계열 이벤트와 사유 payload 를 콘솔에 남긴다. (hangup 인지,
-            // 서버 연결 끊김인지, 강퇴인지 재현 시점 콘솔로 구분)
-            const diagnosticEvents = [
-              'videoConferenceLeft',
-              'connectionFailed',
-              'errorOccurred',
-              'participantKickedOut',
-              'suspendDetected',
-            ];
-            for (const event of diagnosticEvents) {
-              api.addListener(event, (payload: unknown) => {
-                // eslint-disable-next-line no-console
-                console.warn(`[JitsiEmbed] ${event}`, payload);
-              });
-            }
+          onApiReady={(rawApi) => {
+            const api = rawApi as unknown as JitsiApiLike;
             // 회의 참가 성공 여부 추적 — 참가 후의 일시적 connectionFailed(네트워크
             // 블립)에는 서버를 갈아타지 않는다(멘토·멘티 방이 통째로 바뀌는 것 방지).
             // 참가 전 실패(external_api.js 는 떴지만 회의 백엔드가 죽은 경우)만 다음
             // 후보 서버로 failover 한다.
             let joined = false;
-            api.addListener('videoConferenceJoined', () => {
+            joinedRef.current = false;
+
+            // 이벤트마다 리스너를 하나만 단다 — 로그·콘솔·기존 동작을 한 핸들러에서 처리한다.
+            const on = (event: string, handler: (payload: unknown) => void) => {
+              api.addListener(event, (payload: unknown) => {
+                if (CONSOLE_DIAGNOSTIC_EVENTS.has(event)) {
+                  // eslint-disable-next-line no-console
+                  console.warn(`[JitsiEmbed] ${event}`, payload);
+                }
+                handler(payload);
+              });
+            };
+
+            for (const [event, [name, levelOf]] of Object.entries(
+              LOGGED_API_EVENTS,
+            )) {
+              on(event, (payload) => {
+                const p = asRecord(payload);
+                const level = levelOf(p);
+                if (event === 'videoConferenceLeft') joinedRef.current = false;
+                logger.log(name, {
+                  level,
+                  ...(level === 'info' ? {} : describeError(payload)),
+                  detail: payload,
+                });
+              });
+            }
+
+            on('videoConferenceJoined', (payload) => {
               joined = true;
+              joinedRef.current = true;
+              logger.setEndpointId(text(asRecord(payload)?.id));
+              logger.log('joined', {
+                detail: { roomName: asRecord(payload)?.roomName },
+              });
+              setTimeout(
+                () => logMediaCheck(api, logger),
+                MEDIA_CHECK_DELAY_MS,
+              );
               onJoined?.();
             });
-            api.addListener('connectionFailed', () => {
+            on('connectionFailed', (payload) => {
+              const { errorType, errorMessage } = describeError(payload);
+              logger.log('connection_failed', {
+                level: 'error',
+                errorType: errorType ?? (joined ? 'after_join' : 'before_join'),
+                errorMessage,
+                detail: { joined, payload },
+              });
               if (!joined) reportRuntimeError();
+            });
+            on('micError', (payload) => {
+              const { errorType, errorMessage } = describeError(payload);
+              logger.log('mic_error', {
+                level: 'error',
+                errorType,
+                errorMessage,
+                detail: payload,
+              });
+              setMicError({ type: errorType });
+            });
+            on('deviceListChanged', (payload) => {
+              logger.log('device_list_changed', {
+                detail: countDevices(payload),
+              });
+            });
+            on('log', (payload) => {
+              if (jitsiLogCountRef.current >= MAX_JITSI_LOGS) return;
+              jitsiLogCountRef.current += 1;
+              const isError = asRecord(payload)?.logLevel === 'error';
+              logger.log('jitsi_log', {
+                level: isError ? 'error' : 'warn',
+                errorType: isError ? 'jitsi_error' : 'jitsi_warn',
+                errorMessage: jitsiLogMessage(payload),
+              });
             });
           }}
           getIFrameRef={(node) => {
@@ -275,6 +505,12 @@ export function JitsiEmbed({
         />
       ) : (
         <JitsiConnectionPanel variant={status} />
+      )}
+      {micError && (
+        <MicErrorNotice
+          type={micError.type}
+          onClose={() => setMicError(null)}
+        />
       )}
     </div>
   );

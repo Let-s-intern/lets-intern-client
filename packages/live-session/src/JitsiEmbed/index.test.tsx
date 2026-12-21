@@ -1,5 +1,11 @@
 import { describe, expect, it, vi, beforeEach, type Mock } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 
 /**
  * @jitsi/react-sdk를 mock으로 대체.
@@ -163,6 +169,36 @@ describe('JitsiEmbed', () => {
     expect(onJoined).not.toHaveBeenCalled();
     listeners.get('videoConferenceJoined')?.(undefined);
     expect(onJoined).toHaveBeenCalledTimes(1);
+  });
+
+  it('micError 가 오면 원인별 마이크 안내를 띄우고 확인으로 닫는다', async () => {
+    await renderReady();
+    const onApiReady = capturedProps.current?.onApiReady as (api: {
+      addListener: (event: string, cb: (p: unknown) => void) => void;
+    }) => void;
+    const listeners = new Map<string, (p: unknown) => void>();
+    onApiReady({ addListener: (event, cb) => listeners.set(event, cb) });
+
+    act(() => {
+      listeners.get('micError')?.({
+        type: 'gum.permission_denied',
+        message: 'Permission denied',
+      });
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      '마이크 권한이 꺼져 있어요',
+    );
+    fireEvent.click(screen.getByRole('button', { name: '확인' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('configOverwrite 로 Jitsi warn/error 로그를 이벤트로 받는다', async () => {
+    await renderReady();
+    const config = capturedProps.current?.configOverwrite as Record<
+      string,
+      unknown
+    >;
+    expect(config.apiLogLevels).toEqual(['warn', 'error']);
   });
 
   describe('failover', () => {
