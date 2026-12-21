@@ -12,7 +12,7 @@ import { useMemo } from 'react';
  * @param {string} pathname - 현재 URL 경로를 나타내는 문자열입니다.
  * @param {object} options.mentoringCatalog - `/program?catalog=mentoring` 인지.
  *   쿼리는 경로에 없어서 호출하는 쪽이 알려준다. 이때는 프로그램이 아니라 'MENTORING_CATALOG' 를 돌려준다.
- *   시즌 이벤트('BIGFIRM')·1:1 LIVE 멘토링('MENTORING_CATALOG')은 데스크톱에서는 "렛츠커리어 멘토"
+ *   시즌 이벤트('BIGFIRM')·1:1 LIVE 멘토링('MENTORING_CATALOG')은 데스크톱에서는 "1:1 LIVE 멘토링"
  *   드롭다운 안의 항목이고 모바일에서는 별도 탭이라, 어느 메뉴를 켤지는 호출하는 쪽이 정한다
  * @returns {ActiveLinks} 활성화된 링크의 이름을 반환합니다. 맞는 항목이 없으면 ''.
  *

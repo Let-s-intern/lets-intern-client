@@ -42,6 +42,7 @@ import {
   SHOW_LIVE_MENTORING_NAV,
 } from '@/domain/live-mentoring/constants';
 import { BIGFIRM_PATH } from '@/domain/bigfirm/data/links';
+import { useSeasonEventNavLabel } from '@/domain/bigfirm/api/seasonEventSetting';
 
 // 데스크톱 헤더 맨 위에 서비스 토글 띠(40px)가 있어 아래 값들은 그만큼 크다. 띠 높이는 아래 `h-10`.
 export const FULL_NAVBAR_HEIGHT_OFFSET = 'top-[84px] lg:top-[155px]';
@@ -94,6 +95,10 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
   const scrollDirection = staticPageScrollDirection ?? windowScrollDirection;
   const isMobile = useMediaQuery('(max-width:990px)');
   const membershipNav = useMembershipNavEntry();
+  // 시즌 이벤트 메뉴 이름은 어드민에서 바꾼다. 메뉴가 꺼져 있으면 부르지 않는다
+  const seasonEventNavLabel = useSeasonEventNavLabel({
+    enabled: SHOW_LIVE_MENTORING_HEADER_NAV,
+  });
 
   const { isLoggedIn } = useAuthStore();
 
@@ -233,7 +238,7 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
                     href={BIGFIRM_PATH}
                     active={pathname === BIGFIRM_PATH}
                   >
-                    대기업 멘토관
+                    {seasonEventNavLabel}
                   </GlobalNavItem>
                 </SwiperSlide>
               )}
@@ -301,22 +306,22 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
               </GlobalNavItem>
               {/*
                 1:1 LIVE 멘토링과 렛츠커리어 멘토는 한 벌로 켜고 끈다. 헤더는 헤더 플래그를 본다.
-                데스크톱은 렛츠커리어 멘토 드롭다운 하나로 묶는다. 부모를 누르면 멘토 목록으로 가고,
-                올리면 1:1 LIVE 멘토링과 렛츠커리어 멘토가 열린다. 모바일(Swiper)은 hover 가 없어 묶지 않는다.
+                데스크톱은 1:1 LIVE 멘토링 드롭다운 하나로 묶는다. 부모를 누르면 1:1 LIVE 멘토링 목록으로 가고,
+                올리면 시즌 이벤트·1:1 LIVE 멘토링·렛츠커리어 멘토가 열린다. 모바일(Swiper)은 hover 가 없어 묶지 않는다.
               */}
               {SHOW_LIVE_MENTORING_HEADER_NAV && (
                 <GlobalNavItem
                   className="text-xsmall16"
                   isNew
-                  href="/mentors"
-                  // 대기업 멘토관·1:1 LIVE 멘토링은 이 드롭다운의 하위 항목이라 부모도 같이 켠다
+                  href="/program?catalog=mentoring"
+                  // 시즌 이벤트·렛츠커리어 멘토도 이 드롭다운의 하위 항목이라 부모도 같이 켠다
                   active={
                     activeLink === 'MENTORS' ||
                     activeLink === 'BIGFIRM' ||
                     activeLink === 'MENTORING_CATALOG'
                   }
                   subNavList={[
-                    { children: '대기업 멘토관', href: '/bigfirm' },
+                    { children: seasonEventNavLabel, href: BIGFIRM_PATH },
                     {
                       children: '1:1 LIVE 멘토링',
                       href: '/program?catalog=mentoring',
@@ -325,7 +330,7 @@ const NavBar = ({ isLoginPage, disableFixed, ...props }: NavBarProps) => {
                   ]}
                   showDropdownIcon={true}
                 >
-                  렛츠커리어 멘토
+                  1:1 LIVE 멘토링
                 </GlobalNavItem>
               )}
               {/*
