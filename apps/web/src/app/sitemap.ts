@@ -40,7 +40,7 @@ const STATIC_PATHS = [
   '/blog/list',
   '/library/list',
   '/mentors',
-  '/bigfirm',
+  '/mentoring-event',
 ];
 
 /** 서버 `max-page-size` 기본값 — 열려 있는 개설 전체를 한 페이지로 받는다 */

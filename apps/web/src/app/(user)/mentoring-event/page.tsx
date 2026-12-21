@@ -11,12 +11,12 @@ const metadata: Metadata = {
   title,
   description,
   alternates: {
-    canonical: '/bigfirm',
+    canonical: '/mentoring-event',
   },
   openGraph: {
     type: 'website',
     title,
-    url: '/bigfirm',
+    url: '/mentoring-event',
     description,
     siteName: '렛츠커리어',
     locale: 'ko_KR',

@@ -115,17 +115,17 @@ describe('NavBar 모바일 헤더 가로 탭', () => {
     ]);
   });
 
-  it('대기업 멘토관은 /bigfirm 으로 가고, N 뱃지와 GTM 추적 클래스가 붙는다', () => {
+  it('대기업 멘토관은 /mentoring-event 로 가고, N 뱃지와 GTM 추적 클래스가 붙는다', () => {
     const nav = renderMobileNav('/');
     const bigfirm = nav.getByRole('link', { name: '대기업 멘토관' });
 
-    expect(bigfirm).toHaveAttribute('href', '/bigfirm');
+    expect(bigfirm).toHaveAttribute('href', '/mentoring-event');
     expect(bigfirm).toHaveClass('bigfirm_gnb_click');
     expect(bigfirm.className).toContain(NEW_BADGE);
   });
 
-  it('/bigfirm 에서는 대기업 멘토관만 활성 색이다', () => {
-    const nav = renderMobileNav('/bigfirm');
+  it('/mentoring-event 에서는 대기업 멘토관만 활성 색이다', () => {
+    const nav = renderMobileNav('/mentoring-event');
 
     expect(nav.getByRole('link', { name: '대기업 멘토관' })).toHaveClass(
       'text-primary',

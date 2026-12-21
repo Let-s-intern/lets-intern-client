@@ -71,7 +71,7 @@ describe('sitemap', () => {
       'https://www.letscareer.co.kr/blog/list',
       'https://www.letscareer.co.kr/library/list',
       'https://www.letscareer.co.kr/mentors',
-      'https://www.letscareer.co.kr/bigfirm',
+      'https://www.letscareer.co.kr/mentoring-event',
     ]);
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
@@ -83,7 +83,7 @@ describe('sitemap', () => {
     expect(urls).toEqual(
       expect.arrayContaining([
         'https://www.letscareer.co.kr/mentors',
-        'https://www.letscareer.co.kr/bigfirm',
+        'https://www.letscareer.co.kr/mentoring-event',
       ]),
     );
     expect(urls.filter((url) => url.includes('/live-mentoring/'))).toEqual([
