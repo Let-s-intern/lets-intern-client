@@ -15,6 +15,7 @@ import NotiModal from '@/domain/program/program-detail/button/NotiModal';
 import PricePlanBottomSheet from '../PricePlanBottomSheet';
 import { useOpenChallengeApply } from './hooks/useOpenChallengeApply';
 import GuidebookCTAButtons from '../guidebook/ui/GuidebookCTAButtons';
+import GuidebookApplySheet from './template-guidebook/GuidebookApplySheet';
 import { useTemplateGuidebook } from './template-guidebook/useTemplateGuidebook';
 import { useChallengeApplySheetStore } from './store/useChallengeApplySheetStore';
 
@@ -93,15 +94,29 @@ const ChallengeCTAButtons = ({
 
   // 템플릿으로 혼자: 하단 바도 가이드북 제목·금액·결제로 바꾼다 (LC-3631)
   // 신청 패널이 있는 1025px 이상은 패널에서 구매하므로 하단 바를 숨긴다 (챌린지 모드와 같다)
+  // 하단 바는 챌린지 모드처럼 결제 시트를 열고, 시트에서 VOD 이용권을 함께 고른다
   if (isTemplateMode && guidebook) {
+    const guidebookPrice = guidebook.price - guidebook.discount;
     return (
-      <div className={hasFollowPanel ? 'min-[1025px]:hidden' : undefined}>
-        <GuidebookCTAButtons
-          guidebookId={String(guidebook.id)}
+      <>
+        {!isOpen && (
+          <div className={hasFollowPanel ? 'min-[1025px]:hidden' : undefined}>
+            <GuidebookCTAButtons
+              guidebookId={String(guidebook.id)}
+              title={guidebook.title}
+              price={guidebookPrice}
+              onApplyClick={handleOpen}
+            />
+          </div>
+        )}
+        <GuidebookApplySheet
+          isOpen={isOpen}
+          onClose={close}
+          guidebookId={guidebook.id}
           title={guidebook.title}
-          price={guidebook.price - guidebook.discount}
+          price={guidebookPrice}
         />
-      </div>
+      </>
     );
   }
 
