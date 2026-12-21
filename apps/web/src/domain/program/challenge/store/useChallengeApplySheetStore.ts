@@ -26,6 +26,14 @@ interface ChallengeApplySheetState {
   isNotiOpen: boolean;
   openNoti: () => void;
   closeNoti: () => void;
+  /**
+   * 데스크톱 신청 영역에서 고른 VOD 이용권. 데스크톱은 시트 없이 바로 신청하므로
+   * 시트가 이 값으로 결제 정보를 만든다. 모바일 시트는 자기 체크박스를 쓴다
+   */
+  isVodPassChecked: boolean;
+  vodPassMonths: number;
+  setVodPassChecked: (checked: boolean) => void;
+  setVodPassMonths: (months: number) => void;
 }
 
 export const useChallengeApplySheetStore = create<ChallengeApplySheetState>(
@@ -43,5 +51,9 @@ export const useChallengeApplySheetStore = create<ChallengeApplySheetState>(
     isNotiOpen: false,
     openNoti: () => set({ isNotiOpen: true }),
     closeNoti: () => set({ isNotiOpen: false }),
+    isVodPassChecked: false,
+    vodPassMonths: 1,
+    setVodPassChecked: (isVodPassChecked) => set({ isVodPassChecked }),
+    setVodPassMonths: (vodPassMonths) => set({ vodPassMonths }),
   }),
 );

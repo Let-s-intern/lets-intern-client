@@ -31,7 +31,14 @@ const ChallengeCTAButtons = ({
   hasFollowPanel?: boolean;
 }) => {
   const { isLoggedIn } = useAuthStore();
-  const { isOpen, plan, close, isTemplateMode } = useChallengeApplySheetStore();
+  const {
+    isOpen,
+    plan,
+    close,
+    isTemplateMode,
+    isVodPassChecked,
+    vodPassMonths,
+  } = useChallengeApplySheetStore();
   const { guidebook } = useTemplateGuidebook(challenge.challengeType);
   const openApply = useOpenChallengeApply();
   const isDesktop = useMediaQuery('(min-width:1025px)');
@@ -62,6 +69,8 @@ const ChallengeCTAButtons = ({
         plan: null,
         isTemplateMode: false,
         isNotiOpen: false,
+        isVodPassChecked: false,
+        vodPassMonths: 1,
       }),
     [],
   );
@@ -144,6 +153,12 @@ const ChallengeCTAButtons = ({
         initialPlan={plan}
         // 신청 패널이 있는 데스크톱은 플랜을 이미 골랐으니 시트 없이 바로 신청 페이지로 간다
         applyImmediately={hasFollowPanel && isDesktop}
+        // 데스크톱은 신청 영역에서 고른 VOD 이용권을 그대로 결제에 담는다
+        vodPassSelection={
+          hasFollowPanel && isDesktop
+            ? { checked: isVodPassChecked, months: vodPassMonths }
+            : undefined
+        }
         isOpen={isOpen}
         challenge={challenge}
         challengeId={challengeId}

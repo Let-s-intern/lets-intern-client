@@ -131,6 +131,7 @@ const ChallengeBasicInfo = ({
     planOptions,
     selectedPlan,
     selectedPlanPassPrice,
+    vodPass,
   } = useChallengeApplyPanel({ challenge, challengeId, activeChallengeList });
   // 어드민에서 올린 썸네일이 있으면 기본 썸네일을 쓰지 않는다
   const defaultThumbnail =
@@ -268,6 +269,7 @@ const ChallengeBasicInfo = ({
                   passHref={passHref}
                   passPrice={selectedPlanPassPrice}
                   priceSummary={priceSummary}
+                  vodPass={vodPass}
                 />
               )
             )}

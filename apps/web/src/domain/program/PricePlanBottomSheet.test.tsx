@@ -628,3 +628,51 @@ describe('PricePlanBottomSheet — VOD 이용권 개월 선택 (LC-3438)', () =>
     expect(screen.getByText('20,000원')).toBeInTheDocument();
   });
 });
+
+describe('PricePlanBottomSheet — 데스크톱 바로 신청의 VOD 이용권', () => {
+  it('시트를 건너뛸 때 신청 영역에서 고른 이용권과 개월 수를 결제 정보에 담는다', () => {
+    mockApplication = makeApplication(MULTI_MONTH_VOD_PASS_PRODUCT);
+    render(
+      <PricePlanBottomSheet
+        challenge={makeChallenge([])}
+        challengeId="406"
+        initialPlan="BASIC"
+        isOpen
+        onClose={jest.fn()}
+        applyImmediately
+        vodPassSelection={{ checked: true, months: 2 }}
+      />,
+    );
+
+    expect(setProgramApplicationForm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        priceId: 1,
+        totalPrice: 30000,
+        isFree: false,
+        vodPassProductId: 7,
+        vodPassPrice: 30000,
+        vodPassDurationDays: 60,
+        vodPassMonths: 2,
+      }),
+    );
+  });
+
+  it('신청 영역에서 고르지 않았으면 이용권 없이 담는다', () => {
+    mockApplication = makeApplication(MULTI_MONTH_VOD_PASS_PRODUCT);
+    render(
+      <PricePlanBottomSheet
+        challenge={makeChallenge([])}
+        challengeId="406"
+        initialPlan="BASIC"
+        isOpen
+        onClose={jest.fn()}
+        applyImmediately
+        vodPassSelection={{ checked: false, months: 1 }}
+      />,
+    );
+
+    expect(setProgramApplicationForm).toHaveBeenCalledWith(
+      expect.objectContaining({ vodPassProductId: 0, vodPassPrice: 0 }),
+    );
+  });
+});

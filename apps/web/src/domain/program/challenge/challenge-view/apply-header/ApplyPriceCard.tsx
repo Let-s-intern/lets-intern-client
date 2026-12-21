@@ -17,6 +17,8 @@ export interface PriceSummary {
   paymentPrice: number;
   /** 올인원 패스 회원이면 패스 혜택으로 빠지는 금액. 일반 회원이면 없다 */
   passDiscount?: number;
+  /** 함께 담은 VOD 이용권 금액. 담지 않았으면 없다 */
+  vodPassPrice?: number;
 }
 
 const APPLY_BUTTON_TEXT: Record<Exclude<ApplyButtonState, 'OPEN'>, string> = {
@@ -89,6 +91,7 @@ export function PriceBreakdown({
     deposit,
     paymentPrice,
     passDiscount,
+    vodPassPrice,
   } = price;
   const isPassMember = passDiscount !== undefined;
 
@@ -130,6 +133,12 @@ export function PriceBreakdown({
           <div className="flex items-center justify-between">
             <span className="font-semibold text-primary">패스 혜택 할인</span>
             <span>-{passDiscount.toLocaleString()}원</span>
+          </div>
+        )}
+        {vodPassPrice !== undefined && (
+          <div className="flex items-center justify-between">
+            <span className="text-neutral-30">VOD 이용권</span>
+            <span>+{vodPassPrice.toLocaleString()}원</span>
           </div>
         )}
         {deposit > 0 && (

@@ -13,6 +13,7 @@ import {
 } from './ApplyPriceCard';
 import { useChallengeApplySheetStore } from '../../store/useChallengeApplySheetStore';
 import type { PlanOption } from './planOptions';
+import VodPassOptionCard, { type VodPassOption } from './VodPassOptionCard';
 
 const won = (value: number) => `${value.toLocaleString()}원`;
 
@@ -53,6 +54,8 @@ interface Props {
   compact?: boolean;
   /** 고른 플랜의 결제 금액 표 */
   priceSummary?: PriceSummary;
+  /** 판매 중인 VOD 이용권. 없으면 카드를 숨긴다 */
+  vodPass?: VodPassOption | null;
 }
 
 /**
@@ -69,6 +72,7 @@ function CompactPlanSelect({
   passHref,
   passPrice,
   priceSummary,
+  vodPass,
 }: Omit<Props, 'compact'>) {
   const openNoti = useChallengeApplySheetStore((state) => state.openNoti);
   const [showHint, setShowHint] = useState(false);
@@ -144,6 +148,8 @@ function CompactPlanSelect({
         )}
       </div>
 
+      {vodPass && <VodPassOptionCard vodPass={vodPass} />}
+
       {priceSummary && <PriceBreakdown compact price={priceSummary} />}
 
       {passHref && passPrice !== null && (
@@ -209,6 +215,7 @@ function FullPlanSelectCard({
   passPrice,
   compact = false,
   priceSummary,
+  vodPass,
 }: Props) {
   const openNoti = useChallengeApplySheetStore((state) => state.openNoti);
   const [isOpen, setIsOpen] = useState(false);
@@ -333,6 +340,8 @@ function FullPlanSelectCard({
           </span>
         </div>
       )}
+
+      {vodPass && <VodPassOptionCard vodPass={vodPass} />}
 
       {priceSummary ? (
         <PriceBreakdown price={priceSummary} />

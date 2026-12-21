@@ -37,6 +37,7 @@ const FollowApplyPanel = ({
     planOptions,
     selectedPlan,
     selectedPlanPassPrice,
+    vodPass,
     priceSummary,
   } = useChallengeApplyPanel({ challenge, challengeId, activeChallengeList });
 
@@ -83,6 +84,7 @@ const FollowApplyPanel = ({
             passHref={passHref}
             passPrice={selectedPlanPassPrice}
             priceSummary={priceSummary}
+            vodPass={vodPass}
           />
         )
       )}

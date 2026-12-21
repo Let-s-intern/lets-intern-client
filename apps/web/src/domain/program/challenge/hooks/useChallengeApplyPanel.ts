@@ -3,6 +3,15 @@ import {
   useGetMembershipPrivilege,
   useGetOpenMembershipPrivilege,
 } from '@/domain/all-in-one-pass/api/privilege';
+import {
+  calculateVodPassDurationDays,
+  calculateVodPassPrice,
+  clampVodPassMonths,
+  getVodPassMaxMonths,
+  isVodPassPurchasable,
+  supportsVodPassMonths,
+  VOD_PASS_MIN_MONTHS,
+} from '@/domain/program/vodPassPurchase';
 import dayjs from '@/lib/dayjs';
 import {
   ActiveChallengeType,
@@ -243,6 +252,62 @@ export const useChallengeApplyPanel = ({
     priceSummary.paymentPrice = memberPrice;
   }
 
+  /*
+   * VOD 이용권 (플랜과 독립). 서버가 판매를 켠 챌린지에만 상품을 내려주고, 더 살 수 없으면 숨긴다.
+   * 금액 계산은 결제 시트와 같은 vodPassPurchase 함수를 쓴다. 가이드북 결제에는 붙일 수 없다
+   */
+  const isVodPassChecked = useChallengeApplySheetStore(
+    (state) => state.isVodPassChecked,
+  );
+  const vodPassMonths = useChallengeApplySheetStore(
+    (state) => state.vodPassMonths,
+  );
+  const setVodPassChecked = useChallengeApplySheetStore(
+    (state) => state.setVodPassChecked,
+  );
+  const setVodPassMonths = useChallengeApplySheetStore(
+    (state) => state.setVodPassMonths,
+  );
+  const offeredVodPassProduct = application?.vodPassProduct ?? null;
+  const vodPassProduct =
+    !showTemplate &&
+    offeredVodPassProduct &&
+    isVodPassPurchasable(offeredVodPassProduct)
+      ? offeredVodPassProduct
+      : null;
+  const vodPassMaxMonths = vodPassProduct
+    ? getVodPassMaxMonths(vodPassProduct)
+    : VOD_PASS_MIN_MONTHS;
+  const canSelectVodPassMonths = vodPassProduct
+    ? supportsVodPassMonths(vodPassProduct)
+    : false;
+  const selectedVodPassMonths = canSelectVodPassMonths
+    ? clampVodPassMonths(vodPassMonths, vodPassMaxMonths)
+    : VOD_PASS_MIN_MONTHS;
+  const vodPass = vodPassProduct
+    ? {
+        title: vodPassProduct.title,
+        checked: isVodPassChecked,
+        months: selectedVodPassMonths,
+        maxMonths: vodPassMaxMonths,
+        canSelectMonths: canSelectVodPassMonths,
+        additionalMonthPrice: vodPassProduct.additionalMonthPrice ?? 0,
+        price: calculateVodPassPrice(vodPassProduct, selectedVodPassMonths),
+        durationDays: calculateVodPassDurationDays(
+          vodPassProduct,
+          selectedVodPassMonths,
+        ),
+        onCheck: setVodPassChecked,
+        onChangeMonths: (months: number) =>
+          setVodPassMonths(clampVodPassMonths(months, vodPassMaxMonths)),
+      }
+    : null;
+  // 서버 합계식: 이용료(패스회원가 포함) 뒤에 이용권 가격을 더한다
+  if (vodPass?.checked) {
+    priceSummary.vodPassPrice = vodPass.price;
+    priceSummary.paymentPrice += vodPass.price;
+  }
+
   const planOptions = buildPlanOptions(
     challenge.priceInfo,
     showPassPrice ? passPrices : null,
@@ -269,5 +334,6 @@ export const useChallengeApplyPanel = ({
     planOptions,
     selectedPlan,
     selectedPlanPassPrice,
+    vodPass,
   };
 };
