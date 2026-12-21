@@ -59,12 +59,21 @@ const ConditionalLayout = ({ children }: ConditionalLayoutProps) => {
     return <MentorJoinLayout>{children}</MentorJoinLayout>;
   }
 
-  // 대기업 현직 멘토 기획전(LC-3534)은 렛츠커리어 헤더·푸터를 그대로 쓴다. 랜딩이 자체 하단 고정 바(문의하기 포함)를
-  // 두므로 채널톡·바텀바는 띄우지 않고, 푸터 아래에 그 바만큼 여백을 둔다.
-  // [LETSCON] 렛츠콘 랜딩도 자체 플로팅 신청 바를 두므로 같은 레이아웃을 쓴다
+  // 시즌 이벤트(구 대기업 멘토관, LC-3534)는 렛츠커리어 헤더만 쓰고 푸터는 두지 않는다(LC-3767).
+  // 랜딩이 자체 하단 고정 바(문의하기 포함)를 두므로 채널톡·바텀바도 띄우지 않는다. 바만큼의 여백은 랜딩이 둔다.
+  if (pathname === BIGFIRM_PATH) {
+    return (
+      <div>
+        <NavBar />
+        <div className="min-h-[31rem] w-full">{children}</div>
+      </div>
+    );
+  }
+
+  // [LETSCON] 렛츠콘 랜딩은 자체 플로팅 신청 바를 두므로 헤더·푸터를 쓰되 채널톡·바텀바는 띄우지 않고,
+  // 푸터 아래에 그 바만큼 여백을 둔다.
   // 어드민이 올린 정적 페이지(/event/*, LC-3760)도 HTML 이 자체 하단 바를 둘 수 있어 같은 레이아웃을 쓴다
   if (
-    pathname === BIGFIRM_PATH ||
     pathname === LETSCON_PATH ||
     pathname.startsWith(STATIC_PAGE_PATH_PREFIX)
   ) {

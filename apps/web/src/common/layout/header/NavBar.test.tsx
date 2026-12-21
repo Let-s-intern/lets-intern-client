@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { announceStaticPageScroll } from '@/domain/static-page/staticPageScroll';
@@ -12,9 +12,10 @@ jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-// 모바일 Swiper 블록만 그리도록 모바일 폭으로 고정한다.
+// 모바일 Swiper 블록을 그리도록 기본은 모바일 폭이다. 데스크톱 드롭다운을 볼 때만 끈다.
+let mockIsMobile = true;
 jest.mock('@mui/material', () => ({
-  useMediaQuery: () => true,
+  useMediaQuery: () => mockIsMobile,
 }));
 
 // jsdom 에서 Swiper 를 돌리지 않는다. 슬라이드 순서만 보면 된다.
@@ -58,6 +59,11 @@ jest.mock('@/hooks/useScrollDirection', () => ({
 jest.mock('@/hooks/useControlScroll', () => ({
   useControlScroll: () => undefined,
 }));
+// 시즌 이벤트 메뉴 이름. 불러오기·기본값은 훅 테스트에서 본다
+let mockSeasonEventNavLabel = '시즌 이벤트';
+jest.mock('@/domain/bigfirm/api/seasonEventSetting', () => ({
+  useSeasonEventNavLabel: () => mockSeasonEventNavLabel,
+}));
 
 const LIST_MEMBERSHIP_NAV = {
   title: '올인원패스',
@@ -95,6 +101,11 @@ jest.mock('./ExternalNavList', () => ({
 
 const NEW_BADGE = "after:content-['N']";
 
+afterEach(() => {
+  mockIsMobile = true;
+  mockSeasonEventNavLabel = '시즌 이벤트';
+});
+
 function renderMobileNav(pathname: string) {
   mockPathname = pathname;
   render(<NavBar />);
@@ -102,32 +113,32 @@ function renderMobileNav(pathname: string) {
 }
 
 describe('NavBar 모바일 헤더 가로 탭', () => {
-  it('탭 순서: 프로그램, 1:1 LIVE 멘토링, 대기업 멘토관, 렛츠커리어 멘토, 무료 세미나, 무료 자료집', () => {
+  it('탭 순서: 프로그램, 1:1 LIVE 멘토링, 시즌 이벤트, 렛츠커리어 멘토, 무료 세미나, 무료 자료집', () => {
     const nav = renderMobileNav('/');
 
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
       '프로그램',
       '1:1 LIVE 멘토링',
-      '대기업 멘토관',
+      '시즌 이벤트',
       '렛츠커리어 멘토',
       '무료 세미나',
       '무료 자료집',
     ]);
   });
 
-  it('대기업 멘토관은 /bigfirm 으로 가고, N 뱃지와 GTM 추적 클래스가 붙는다', () => {
+  it('시즌 이벤트는 /mentoring-event 로 가고, N 뱃지와 GTM 추적 클래스가 붙는다', () => {
     const nav = renderMobileNav('/');
-    const bigfirm = nav.getByRole('link', { name: '대기업 멘토관' });
+    const bigfirm = nav.getByRole('link', { name: '시즌 이벤트' });
 
-    expect(bigfirm).toHaveAttribute('href', '/bigfirm');
+    expect(bigfirm).toHaveAttribute('href', '/mentoring-event');
     expect(bigfirm).toHaveClass('bigfirm_gnb_click');
     expect(bigfirm.className).toContain(NEW_BADGE);
   });
 
-  it('/bigfirm 에서는 대기업 멘토관만 활성 색이다', () => {
-    const nav = renderMobileNav('/bigfirm');
+  it('/mentoring-event 에서는 시즌 이벤트만 활성 색이다', () => {
+    const nav = renderMobileNav('/mentoring-event');
 
-    expect(nav.getByRole('link', { name: '대기업 멘토관' })).toHaveClass(
+    expect(nav.getByRole('link', { name: '시즌 이벤트' })).toHaveClass(
       'text-primary',
     );
     expect(nav.getByRole('link', { name: '렛츠커리어 멘토' })).not.toHaveClass(
@@ -135,15 +146,26 @@ describe('NavBar 모바일 헤더 가로 탭', () => {
     );
   });
 
-  it('/mentors 에서는 대기업 멘토관이 활성 색이 아니다', () => {
+  it('/mentors 에서는 시즌 이벤트가 활성 색이 아니다', () => {
     const nav = renderMobileNav('/mentors');
 
-    expect(nav.getByRole('link', { name: '대기업 멘토관' })).not.toHaveClass(
+    expect(nav.getByRole('link', { name: '시즌 이벤트' })).not.toHaveClass(
       'text-primary',
     );
     expect(nav.getByRole('link', { name: '렛츠커리어 멘토' })).toHaveClass(
       'text-primary',
     );
+  });
+
+  it('시즌 이벤트 탭 이름은 어드민에서 정한 이름을 쓴다', () => {
+    mockSeasonEventNavLabel = '윈터 이벤트';
+    const nav = renderMobileNav('/');
+
+    expect(nav.getByRole('link', { name: '윈터 이벤트' })).toHaveAttribute(
+      'href',
+      '/mentoring-event',
+    );
+    expect(nav.queryByText('시즌 이벤트')).not.toBeInTheDocument();
   });
 
   it('무료 세미나·무료 자료집에는 N 뱃지가 없다', () => {
@@ -155,6 +177,52 @@ describe('NavBar 모바일 헤더 가로 탭', () => {
     expect(
       nav.getByRole('link', { name: '무료 자료집' }).className,
     ).not.toContain(NEW_BADGE);
+  });
+});
+
+describe('NavBar 데스크톱 멘토링 드롭다운', () => {
+  /** 데스크톱 2단 메뉴만 본다. 사이드 메뉴에도 1:1 LIVE 멘토링이 있어서 범위를 좁힌다 */
+  const renderDesktopNav = () => {
+    mockIsMobile = false;
+    mockPathname = '/';
+    render(<NavBar />);
+    return within(screen.getByRole('navigation'));
+  };
+
+  it('부모 메뉴는 1:1 LIVE 멘토링이고, 누르면 드롭다운 없이 1:1 LIVE 멘토링 목록으로 간다', () => {
+    const nav = renderDesktopNav();
+
+    expect(nav.getByRole('link', { name: '1:1 LIVE 멘토링' })).toHaveAttribute(
+      'href',
+      '/program?catalog=mentoring',
+    );
+    expect(nav.queryByText('렛츠커리어 멘토')).not.toBeInTheDocument();
+  });
+
+  it('올리면 시즌 이벤트, 1:1 LIVE 멘토링, 렛츠커리어 멘토가 순서대로 열린다', () => {
+    const nav = renderDesktopNav();
+    fireEvent.mouseEnter(nav.getByRole('link', { name: '1:1 LIVE 멘토링' }));
+
+    const subLinks = nav
+      .getAllByRole('link')
+      .filter((link) => link.className.includes('h-[40px]'))
+      .map((link) => [link.textContent, link.getAttribute('href')]);
+    expect(subLinks).toEqual([
+      ['시즌 이벤트', '/mentoring-event'],
+      ['1:1 LIVE 멘토링', '/program?catalog=mentoring'],
+      ['렛츠커리어 멘토', '/mentors'],
+    ]);
+  });
+
+  it('시즌 이벤트 하위 항목 이름은 어드민에서 정한 이름을 쓴다', () => {
+    mockSeasonEventNavLabel = '윈터 이벤트';
+    const nav = renderDesktopNav();
+    fireEvent.mouseEnter(nav.getByRole('link', { name: '1:1 LIVE 멘토링' }));
+
+    expect(nav.getByRole('link', { name: '윈터 이벤트' })).toHaveAttribute(
+      'href',
+      '/mentoring-event',
+    );
   });
 });
 

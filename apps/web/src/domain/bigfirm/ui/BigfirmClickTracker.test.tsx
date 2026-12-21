@@ -9,7 +9,7 @@ describe('BigfirmClickTracker', () => {
   beforeEach(() => {
     window.dataLayer = [];
     delete (window as ClarityWindow).clarity;
-    window.history.pushState({}, '', '/bigfirm');
+    window.history.pushState({}, '', '/mentoring-event');
   });
 
   it('속성을 단 링크를 누르면 bigfirm_click 을 남긴다', () => {
@@ -34,7 +34,7 @@ describe('BigfirmClickTracker', () => {
         button_target: 'mentoring_list',
         button_location: 'hero',
         click_url: '/program?catalog=mentoring',
-        page_url: '/bigfirm',
+        page_url: '/mentoring-event',
         mentor_id: '',
         tab: '',
       },

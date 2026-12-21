@@ -10,7 +10,7 @@ const scrollEventPage = [
   '/pass-certification',
   '/mentor-join',
   '/mentor-apply',
-  '/bigfirm',
+  '/mentoring-event',
   '/letscon', // [LETSCON] 행사 종료 후 삭제
 ];
 

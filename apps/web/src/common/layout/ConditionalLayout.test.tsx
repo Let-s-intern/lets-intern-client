@@ -181,3 +181,31 @@ describe('ConditionalLayout — 구매한 가이드북 목록 임베드 (LC-3677
     expect(screen.getByTestId('navbar')).toBeInTheDocument();
   });
 });
+
+describe('ConditionalLayout — 시즌 이벤트 (LC-3767)', () => {
+  it('/mentoring-event 에서는 헤더만 두고 푸터·채널톡·바텀바는 띄우지 않는다', () => {
+    mockPathname = '/mentoring-event';
+    render(
+      <ConditionalLayout>
+        <div data-testid="event-content" />
+      </ConditionalLayout>,
+    );
+
+    expect(screen.getByTestId('event-content')).toBeInTheDocument();
+    expect(screen.getByTestId('navbar')).toBeInTheDocument();
+    expect(screen.queryByTestId('footer')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('channel-talk')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('bottom-nav')).not.toBeInTheDocument();
+  });
+
+  it('렛츠콘 랜딩은 그대로 푸터를 둔다', () => {
+    mockPathname = '/letscon';
+    render(
+      <ConditionalLayout>
+        <div />
+      </ConditionalLayout>,
+    );
+
+    expect(screen.getByTestId('footer')).toBeInTheDocument();
+  });
+});

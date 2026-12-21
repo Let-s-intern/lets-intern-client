@@ -61,3 +61,30 @@ export const useDeleteAdminStaticPage = () => {
     onSuccess,
   });
 };
+
+const seasonEventSettingKey = 'useGetSeasonEventSetting';
+
+/**
+ * 헤더 시즌 이벤트 메뉴 이름. 조회는 웹과 같은 공개 API `GET /api/v1/season-event-setting`.
+ * navLabel 이 null 이면 웹은 기본 이름 '시즌 이벤트' 를 보인다
+ */
+export const useGetSeasonEventSetting = (enabled: boolean) =>
+  useQuery({
+    enabled,
+    queryKey: [seasonEventSettingKey],
+    queryFn: async () => {
+      const res = await axios.get('/season-event-setting');
+      return z.object({ navLabel: z.string().nullable() }).parse(res.data.data);
+    },
+  });
+
+/** `PATCH /api/v1/admin/season-event-setting` 서버는 앞뒤 공백을 뺀 1~20자만 받는다 */
+export const usePatchSeasonEventSetting = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { navLabel: string }) =>
+      axios.patch('/admin/season-event-setting', body),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: [seasonEventSettingKey] }),
+  });
+};

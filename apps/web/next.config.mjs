@@ -70,6 +70,16 @@ const nextConfig = {
     ],
     // unoptimized: true,
   },
+  async redirects() {
+    return [
+      // 대기업 멘토관이 시즌 이벤트로 바뀌며 주소를 옮겼다. 예전 링크·검색 결과를 살린다
+      {
+        source: '/bigfirm',
+        destination: '/mentoring-event',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 const branch =
