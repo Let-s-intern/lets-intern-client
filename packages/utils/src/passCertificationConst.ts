@@ -46,6 +46,7 @@ export const PROGRAM_TYPE_LABEL: Record<string, string> = {
   MARKETING_DOCUMENT_CHALLENGE: '마케팅 챌린지',
   HR_DOCUMENT_CHALLENGE: 'HR 챌린지',
   PM_DOCUMENT_CHALLENGE: 'PM 챌린지',
+  LIVE_MENTORING: '1:1 LIVE 멘토링',
   ETC: '기타',
 };
 
@@ -60,6 +61,7 @@ export const FORM_PROGRAM_TYPES: string[] = [
   'MARKETING_DOCUMENT_CHALLENGE',
   'HR_DOCUMENT_CHALLENGE',
   'PM_DOCUMENT_CHALLENGE',
+  'LIVE_MENTORING',
   'ETC',
 ];
 
