@@ -186,6 +186,12 @@ export const useChallengeApplyPanel = ({
     'challenge',
     numericChallengeId,
   );
+  // 템플릿 모드는 가이드북 결제라 가이드북 신청 폼의 이용권 상품을 쓴다
+  const { data: guidebookApplication } = useProgramApplicationQuery(
+    'guidebook',
+    guidebook?.id ?? -1,
+    { enabled: guidebook !== null },
+  );
   const isOutOfDate =
     challenge.beginning && challenge.deadline
       ? dayjs().isBefore(challenge.beginning) ||
@@ -254,7 +260,8 @@ export const useChallengeApplyPanel = ({
 
   /*
    * VOD 이용권 (플랜과 독립). 서버가 판매를 켠 챌린지에만 상품을 내려주고, 더 살 수 없으면 숨긴다.
-   * 금액 계산은 결제 시트와 같은 vodPassPurchase 함수를 쓴다. 가이드북 결제에는 붙일 수 없다
+   * 금액 계산은 결제 시트와 같은 vodPassPurchase 함수를 쓴다.
+   * 템플릿 모드는 가이드북 판매 설정을 따른다
    */
   const isVodPassChecked = useChallengeApplySheetStore(
     (state) => state.isVodPassChecked,
@@ -268,11 +275,10 @@ export const useChallengeApplyPanel = ({
   const setVodPassMonths = useChallengeApplySheetStore(
     (state) => state.setVodPassMonths,
   );
-  const offeredVodPassProduct = application?.vodPassProduct ?? null;
+  const offeredVodPassProduct =
+    (showTemplate ? guidebookApplication : application)?.vodPassProduct ?? null;
   const vodPassProduct =
-    !showTemplate &&
-    offeredVodPassProduct &&
-    isVodPassPurchasable(offeredVodPassProduct)
+    offeredVodPassProduct && isVodPassPurchasable(offeredVodPassProduct)
       ? offeredVodPassProduct
       : null;
   const vodPassMaxMonths = vodPassProduct

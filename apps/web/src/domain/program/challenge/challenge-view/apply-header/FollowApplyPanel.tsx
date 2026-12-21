@@ -8,6 +8,7 @@ import { useEtcPalette } from '../../etc-theme/EtcPaletteContext';
 import TemplateApplyButton from '../../template-guidebook/TemplateApplyButton';
 import { getApplyAccentStyle } from './applyAccent';
 import PlanSelectCard from './PlanSelectCard';
+import VodPassOptionCard from './VodPassOptionCard';
 
 /**
  * 데스크톱에서 본문을 내려도 오른쪽에 붙어 따라오는 신청 패널 (스마트스토어형).
@@ -59,6 +60,7 @@ const FollowApplyPanel = ({
 
       {showTemplate && guidebook ? (
         <div className="flex flex-col gap-3">
+          {vodPass && <VodPassOptionCard vodPass={vodPass} />}
           <div className="flex items-center justify-between border-t border-neutral-80 pt-3">
             <span className="text-xsmall16 font-semibold text-neutral-10">
               총 결제 금액
@@ -70,6 +72,7 @@ const FollowApplyPanel = ({
           <TemplateApplyButton
             guidebookId={guidebook.id}
             title={guidebook.title}
+            vodPassSelection={vodPass ?? undefined}
           />
         </div>
       ) : (
