@@ -146,10 +146,13 @@ describe('pickStartDateChallenges', () => {
     ).toEqual([v18, other, plain]);
   });
 
-  it('버전 없는 챌린지는 버전 없는 항목만 (기존 동작)', () => {
+  it('버전 없는 챌린지에서도 버전 있는 기수를 기수당 첫 항목으로 보인다', () => {
+    // QA 포트폴리오 59기(버전 있음, 9/11) → 58기(버전 없음, 9/14) 로 옮겨도 59기 시작일이 남아야 한다
     const plain = item({ id: 601 });
 
     expect(pickStartDateChallenges([...list, plain], null, null)).toEqual([
+      v17,
+      v23,
       plain,
     ]);
   });

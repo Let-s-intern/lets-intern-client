@@ -147,7 +147,10 @@ export const useChallengeApplyPanel = ({
       endDate: item.endDate,
       deadline: item.deadline ?? null,
       // 버전 데이터가 있으면 참여 대상에서 고르므로 태그가 필요 없다
-      tag: currentVersionId === null ? getActiveChallengeTag(item) : null,
+      tag:
+        currentVersionId === null && (item.challengeVersionId ?? null) === null
+          ? getActiveChallengeTag(item)
+          : null,
       selected: isActiveChallengeSelected(
         item,
         numericChallengeId,
