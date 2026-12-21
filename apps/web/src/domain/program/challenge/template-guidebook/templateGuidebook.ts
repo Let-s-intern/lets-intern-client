@@ -11,6 +11,7 @@ const TEMPLATE_GUIDEBOOK_ID: Partial<Record<ChallengeType, number>> = {
   PORTFOLIO: 2, // 포트폴리오 완성 가이드북
   EXPERIENCE_SUMMARY: 7, // 경험정리 완성 가이드북
   PERSONAL_STATEMENT_LARGE_CORP: 15, // 대기업 자기소개서 완성 가이드북
+  MEETING_PREPARATION: 9, // 면접 준비 끝장 가이드북
 };
 
 export const getTemplateGuidebookId = (challengeType: ChallengeType) =>
