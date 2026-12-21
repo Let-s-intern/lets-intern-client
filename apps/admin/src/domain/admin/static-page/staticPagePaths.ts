@@ -3,7 +3,7 @@ export const SLUG_PATTERN = /^[a-z0-9-]{1,64}$/;
 
 /** 웹이 어드민 우선으로 연결해 둔 기존 페이지. 고르면 그 페이지를 업로드 HTML 로 바꾼다 */
 export const DEDICATED_PAGES = [
-  { slug: 'bigfirm', label: '대기업 멘토관', path: '/bigfirm' },
+  { slug: 'bigfirm', label: '시즌 이벤트', path: '/mentoring-event' },
 ] as const;
 
 export const dedicatedPageOf = (slug: string) =>

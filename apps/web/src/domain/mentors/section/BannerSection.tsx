@@ -1,6 +1,8 @@
 import { getImageProps } from 'next/image';
 import Link from 'next/link';
 
+import { BIGFIRM_PATH } from '@/domain/bigfirm/data/links';
+
 const ALT =
   "서류 탈락, 이유를 모르겠다면? 대기업 현직자에게 '탈락한 서류' 점검 받아보세요! 직무별 현직자 1:1 분석으로 다음 지원 전 개선 포인트 확인하기";
 
@@ -29,7 +31,7 @@ const BannerSection = () => {
   return (
     <section className="w-full bg-[#205FFF]">
       <h1 className="sr-only">렛츠커리어 멘토</h1>
-      <Link href="/bigfirm" className="mx-auto block max-w-[1120px]">
+      <Link href={BIGFIRM_PATH} className="mx-auto block max-w-[1120px]">
         <picture>
           <source media="(min-width: 768px)" srcSet={desktopSrcSet} />
           <img
