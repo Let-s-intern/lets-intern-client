@@ -627,7 +627,8 @@ export default async function BigfirmPage() {
             </radialGradient>
           </defs>
         </svg>
-        <div className="mx-auto grid max-w-[1080px] justify-items-center gap-10 px-5 py-16 sm:gap-14 sm:py-24">
+        {/* 푸터가 없어 하단 고정 바(MobileDock)가 이 섹션 끝을 덮지 않게 바 높이만큼 아래 여백을 더 둔다 */}
+        <div className="mx-auto grid max-w-[1080px] justify-items-center gap-10 px-5 pb-40 pt-16 sm:gap-14 sm:pb-48 sm:pt-24">
           <Image
             src="/images/bigfirm/logo-letscareer-white.svg"
             alt="렛츠커리어"
