@@ -31,7 +31,14 @@ const ChallengeCTAButtons = ({
   hasFollowPanel?: boolean;
 }) => {
   const { isLoggedIn } = useAuthStore();
-  const { isOpen, plan, close, isTemplateMode } = useChallengeApplySheetStore();
+  const {
+    isOpen,
+    plan,
+    close,
+    isTemplateMode,
+    isVodPassChecked,
+    vodPassMonths,
+  } = useChallengeApplySheetStore();
   const { guidebook } = useTemplateGuidebook(challenge.challengeType);
   const openApply = useOpenChallengeApply();
   const isDesktop = useMediaQuery('(min-width:1025px)');
@@ -62,6 +69,8 @@ const ChallengeCTAButtons = ({
         plan: null,
         isTemplateMode: false,
         isNotiOpen: false,
+        isVodPassChecked: false,
+        vodPassMonths: 1,
       }),
     [],
   );
@@ -83,13 +92,16 @@ const ChallengeCTAButtons = ({
   const handleOpen = () => openApply();
 
   // 템플릿으로 혼자: 하단 바도 가이드북 제목·금액·결제로 바꾼다 (LC-3631)
+  // 신청 패널이 있는 1025px 이상은 패널에서 구매하므로 하단 바를 숨긴다 (챌린지 모드와 같다)
   if (isTemplateMode && guidebook) {
     return (
-      <GuidebookCTAButtons
-        guidebookId={String(guidebook.id)}
-        title={guidebook.title}
-        price={guidebook.price - guidebook.discount}
-      />
+      <div className={hasFollowPanel ? 'min-[1025px]:hidden' : undefined}>
+        <GuidebookCTAButtons
+          guidebookId={String(guidebook.id)}
+          title={guidebook.title}
+          price={guidebook.price - guidebook.discount}
+        />
+      </div>
     );
   }
 
@@ -144,6 +156,12 @@ const ChallengeCTAButtons = ({
         initialPlan={plan}
         // 신청 패널이 있는 데스크톱은 플랜을 이미 골랐으니 시트 없이 바로 신청 페이지로 간다
         applyImmediately={hasFollowPanel && isDesktop}
+        // 데스크톱은 신청 영역에서 고른 VOD 이용권을 그대로 결제에 담는다
+        vodPassSelection={
+          hasFollowPanel && isDesktop
+            ? { checked: isVodPassChecked, months: vodPassMonths }
+            : undefined
+        }
         isOpen={isOpen}
         challenge={challenge}
         challengeId={challengeId}

@@ -16,6 +16,7 @@ import ApplyPriceCard from './apply-header/ApplyPriceCard';
 import PassPromoStrip from './apply-header/PassPromoStrip';
 import { getApplyAccentStyle } from './apply-header/applyAccent';
 import PlanSelectCard from './apply-header/PlanSelectCard';
+import VodPassOptionCard from './apply-header/VodPassOptionCard';
 import ChallengeThumbnail from './thumbnail/ChallengeThumbnail';
 import DetailGallery from './thumbnail/DetailGallery';
 import {
@@ -131,6 +132,7 @@ const ChallengeBasicInfo = ({
     planOptions,
     selectedPlan,
     selectedPlanPassPrice,
+    vodPass,
   } = useChallengeApplyPanel({ challenge, challengeId, activeChallengeList });
   // 어드민에서 올린 썸네일이 있으면 기본 썸네일을 쓰지 않는다
   const defaultThumbnail =
@@ -240,22 +242,26 @@ const ChallengeBasicInfo = ({
           {/* 1024px 까지는 옵션 선택·신청을 하단 플로팅 바(시트)로만 한다 */}
           <div className="hidden min-[1025px]:block">
             {showTemplate && guidebook ? (
-              <ApplyPriceCard
-                price={priceSummary}
-                applyButton={
-                  <TemplateApplyButton
-                    guidebookId={guidebook.id}
-                    title={guidebook.title}
-                  />
-                }
-                passHref={passHref}
-                passPrice={passPrice}
-                membershipId={
-                  (openPrivilege?.openCount ?? 0) === 1
-                    ? (openPrivilege?.membershipId ?? null)
-                    : null
-                }
-              />
+              <div className="flex flex-col gap-4">
+                {vodPass && <VodPassOptionCard vodPass={vodPass} />}
+                <ApplyPriceCard
+                  price={priceSummary}
+                  applyButton={
+                    <TemplateApplyButton
+                      guidebookId={guidebook.id}
+                      title={guidebook.title}
+                      vodPassSelection={vodPass ?? undefined}
+                    />
+                  }
+                  passHref={passHref}
+                  passPrice={passPrice}
+                  membershipId={
+                    (openPrivilege?.openCount ?? 0) === 1
+                      ? (openPrivilege?.membershipId ?? null)
+                      : null
+                  }
+                />
+              </div>
             ) : (
               // 챌린지 시작일까지 고른 뒤 플랜을 고른다. 시작일은 지금 보는 기수가 기본으로 골라져 있다
               startDateOptions.some((option) => option.selected) && (
@@ -268,6 +274,7 @@ const ChallengeBasicInfo = ({
                   passHref={passHref}
                   passPrice={selectedPlanPassPrice}
                   priceSummary={priceSummary}
+                  vodPass={vodPass}
                 />
               )
             )}

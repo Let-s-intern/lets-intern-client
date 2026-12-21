@@ -28,16 +28,14 @@ export const sortActiveChallenges = (list: ActiveChallengeType[]) =>
 /**
  * 시작일 카드에 보일 항목. 버전 id 는 기수(챌린지)마다 새로 생겨서 버전명으로 같은 버전을 고른다.
  * 기수당 하나: 같은 버전명이 있으면 그 항목, 없으면 그 기수의 첫 항목.
- * 지금 보는 챌린지에 버전이 없으면(currentVersionId null) 버전 없는 항목만 보인다
+ * 지금 보는 챌린지에 버전이 없어도(currentVersionId null) 버전 있는 기수를 빼지 않는다.
+ * 버전 없는 기수로 옮기면 버전 있는 이전 기수의 시작일이 사라지던 문제가 있었다
  */
 export const pickStartDateChallenges = (
   list: ActiveChallengeType[],
   currentVersionId: number | null,
   currentVersionTitle: string | null,
 ) => {
-  if (currentVersionId === null) {
-    return list.filter((item) => (item.challengeVersionId ?? null) === null);
-  }
   const pickedByChallenge = new Map<number, ActiveChallengeType>();
   list.forEach((item) => {
     const picked = pickedByChallenge.get(item.id);

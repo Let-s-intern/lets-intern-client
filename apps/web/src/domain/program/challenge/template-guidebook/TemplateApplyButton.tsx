@@ -7,13 +7,17 @@ import { ApplyButton } from '../challenge-view/apply-header/ApplyPriceCard';
 function TemplateApplyButton({
   guidebookId,
   title,
+  vodPassSelection,
 }: {
   guidebookId: number;
   title: string;
+  /** 신청 영역에서 고른 VOD 이용권. 고르면 가이드북 결제에 함께 담는다 */
+  vodPassSelection?: { checked: boolean; months: number };
 }) {
   const { onApplyClick, isAlreadyApplied } = useGuidebookApply(
     String(guidebookId),
     title,
+    vodPassSelection,
   );
   return (
     <ApplyButton

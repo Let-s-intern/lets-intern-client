@@ -219,6 +219,7 @@ function PricePlanBottomSheet({
   onFreeApply,
   initialPlan,
   applyImmediately = false,
+  vodPassSelection,
 }: {
   challenge: ChallengeIdPrimitive;
   challengeId: string;
@@ -245,6 +246,11 @@ function PricePlanBottomSheet({
    * 데스크톱은 상단·오른쪽 패널에서 이미 플랜을 골라서 시트를 한 번 더 거칠 필요가 없다
    */
   applyImmediately?: boolean;
+  /**
+   * 시트 밖(데스크톱 신청 영역)에서 고른 VOD 이용권. 넘기면 시트 안 체크박스 대신 이 값을 쓴다.
+   * applyImmediately 로 시트를 건너뛸 때 이용권이 빠지지 않게 한다
+   */
+  vodPassSelection?: { checked: boolean; months: number };
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -291,8 +297,10 @@ function PricePlanBottomSheet({
 
   const [pricePlan, setPricePlan] = useState<ChallengePricePlan>(defaultValue);
   // VOD 이용권 선택 여부와 개월 수. 플랜과 독립이라 플랜을 바꿔도 유지한다 (LC-3438)
-  const [isVodPassChecked, setIsVodPassChecked] = useState(false);
-  const [vodPassMonths, setVodPassMonths] = useState(VOD_PASS_MIN_MONTHS);
+  const [localVodPassChecked, setIsVodPassChecked] = useState(false);
+  const [localVodPassMonths, setVodPassMonths] = useState(VOD_PASS_MIN_MONTHS);
+  const isVodPassChecked = vodPassSelection?.checked ?? localVodPassChecked;
+  const vodPassMonths = vodPassSelection?.months ?? localVodPassMonths;
 
   const {
     basicRegularPrice,
