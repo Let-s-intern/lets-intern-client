@@ -2,24 +2,21 @@
   "name": "@letscareer/live-session",
   "version": "0.0.0",
   "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./JitsiEmbed": "./src/JitsiEmbed/index.tsx",
+    "./JitsiEmbed/buildRoomUrl": "./src/JitsiEmbed/buildRoomUrl.ts",
+    "./JitsiEmbed/jitsiHealthCheck": "./src/JitsiEmbed/jitsiHealthCheck.ts",
+    "./JitsiEmbed/sessionLog": "./src/JitsiEmbed/sessionLog.ts"
+  },
   "scripts": {
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "typecheck": "tsgo --noEmit"
   },
-  "exports": {
-    ".": "./src/index.ts",
-    "./JitsiEmbed": "./src/JitsiEmbed/index.tsx",
-    "./JitsiEmbed/buildRoomUrl": "./src/JitsiEmbed/buildRoomUrl.ts",
-    "./JitsiEmbed/jitsiHealthCheck": "./src/JitsiEmbed/jitsiHealthCheck.ts"
-  },
   "dependencies": {
     "@jitsi/react-sdk": "^1.4.4",
     "clsx": "^2.1.1"
-  },
-  "peerDependencies": {
-    "react": ">=18",
-    "react-dom": ">=18"
   },
   "devDependencies": {
     "@letscareer/tailwind-config": "workspace:*",
@@ -38,5 +35,9 @@
     "typescript": "^5.9.3",
     "vite": "^8",
     "vitest": "^4.1.5"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
   }
 }

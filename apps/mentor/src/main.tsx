@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import AppErrorFallback from './common/error/AppErrorFallback';
+import LiveSessionLogSync from './common/live-session-log/LiveSessionLogSync';
 import { router } from './router';
 import { initSentry } from './sentry';
 import './index.css';
@@ -41,6 +42,7 @@ async function bootstrap() {
         )}
       >
         <QueryClientProvider client={queryClient}>
+          <LiveSessionLogSync />
           <RouterProvider router={router} />
         </QueryClientProvider>
       </Sentry.ErrorBoundary>

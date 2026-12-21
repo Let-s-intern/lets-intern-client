@@ -3,6 +3,7 @@
 import MswProvider from '@/context/MswProvider';
 import PostHogProvider from '@/context/PostHogProvider';
 import SentryUserSync from '@/context/SentryUserSync';
+import LiveSessionLogSync from '@/domain/live-session-log/LiveSessionLogSync';
 import { ConfirmProvider, Toaster } from '@letscareer/ui';
 import {
   QueryCache,
@@ -43,6 +44,7 @@ const Providers: React.FC<{
   return (
     <QueryClientProvider client={queryClient}>
       <SentryUserSync />
+      <LiveSessionLogSync />
       <MswProvider>
         <ConfirmProvider>
           <PostHogProvider>
