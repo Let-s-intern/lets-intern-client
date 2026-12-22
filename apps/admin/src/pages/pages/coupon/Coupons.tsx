@@ -61,7 +61,7 @@ const Coupons = () => {
     code: 'flex-1',
     // createdDate: 'w-40',
     validPeriod: 'w-60',
-    registrationCount: 'w-24',
+    registrationCount: 'w-36',
     management: 'w-48',
   };
 
@@ -122,7 +122,7 @@ const Coupons = () => {
                 couponCellWidth.registrationCount,
               )}
             >
-              등록 건수
+              등록 / 사용
             </div>
             <div
               className={clsx(
@@ -190,7 +190,8 @@ const Coupons = () => {
                       className="text-blue-500 underline"
                       onClick={() => setCouponForUsers(coupon)}
                     >
-                      {coupon.registrationCount ?? 0}건
+                      등록 {coupon.registrationCount ?? 0} · 사용{' '}
+                      {coupon.usedUserCount ?? 0}명
                     </button>
                   </div>
                   <div
