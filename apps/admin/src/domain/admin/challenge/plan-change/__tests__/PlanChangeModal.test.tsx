@@ -36,6 +36,7 @@ const info: PlanChangeInfo = {
 
 const renderModal = (isSubmitting = false) => {
   const onSubmit = vi.fn();
+  const onDowngrade = vi.fn();
   const onClose = vi.fn();
   render(
     <PlanChangeModal
@@ -46,10 +47,11 @@ const renderModal = (isSubmitting = false) => {
       }}
       isSubmitting={isSubmitting}
       onSubmit={onSubmit}
+      onDowngrade={onDowngrade}
       onClose={onClose}
     />,
   );
-  return { onSubmit, onClose, user: userEvent.setup() };
+  return { onSubmit, onDowngrade, onClose, user: userEvent.setup() };
 };
 
 const planBox = () => screen.getByRole('combobox', { name: '변경할 플랜' });
@@ -230,5 +232,97 @@ describe('PlanChangeModal', () => {
 
     expect(submitButton()).toBeDisabled();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  describe('플랜 내리기 (LC-3777)', () => {
+    beforeEach(() => {
+      planChangeQuery.mockReturnValue({
+        data: {
+          currentPlan: 'STANDARD',
+          options: [],
+          logs: [],
+          downgrade: {
+            options: [
+              { planType: 'BASIC', title: '베이직', priceDifference: 14000 },
+            ],
+            refundableAmount: 113000,
+            tossRefundableAmount: 100000,
+          },
+        },
+        isLoading: false,
+        isError: false,
+      });
+    });
+
+    const refundInput = () =>
+      screen.getByRole('textbox', { name: '환불 금액' });
+    const fill = async (user: ReturnType<typeof userEvent.setup>) => {
+      await choosePlan(user, '베이직 (내리기)');
+      await user.type(
+        screen.getByPlaceholderText('플랜을 변경하는 담당자 이름'),
+        '홍길동',
+      );
+      await user.type(
+        screen.getByPlaceholderText('예: 피드백 옵션 환불 요청'),
+        '옵션 환불',
+      );
+    };
+
+    it('환불 방법을 골라야 하고, 토스 환불은 버튼과 문장이 돈이 나간다고 알린다', async () => {
+      const { onDowngrade, onSubmit, user } = renderModal();
+      await fill(user);
+      await user.type(refundInput(), '14000');
+      expect(submitButton()).toBeDisabled();
+
+      await user.click(screen.getByRole('radio', { name: '토스로 지금 환불' }));
+      expect(
+        screen.getByText(
+          '김렛츠님을 스탠다드에서 베이직으로 변경하고 토스로 14,000원을 바로 환불합니다',
+        ),
+      ).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: '환불하고 변경' }));
+
+      expect(onDowngrade).toHaveBeenCalledWith({
+        toPlan: 'BASIC',
+        refundAmount: 14000,
+        refundMethod: 'TOSS',
+        managerName: '홍길동',
+        reason: '옵션 환불',
+      });
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('0원이면 환불 방법 없이 플랜만 내린다', async () => {
+      const { onDowngrade, user } = renderModal();
+      await fill(user);
+      expect(submitButton()).toBeDisabled();
+      await user.type(refundInput(), '0');
+      expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+      await user.click(submitButton());
+
+      expect(onDowngrade).toHaveBeenCalledWith(
+        expect.objectContaining({ refundAmount: 0, refundMethod: null }),
+      );
+    });
+
+    it('남은 결제액 이상과 토스 한도 초과를 막는다', async () => {
+      const { user } = renderModal();
+      await fill(user);
+      await user.type(refundInput(), '113000');
+      expect(
+        screen.getByText(/남은 결제액 113,000원보다 적어야/),
+      ).toBeInTheDocument();
+
+      await user.clear(refundInput());
+      await user.type(refundInput(), '110000');
+      await user.click(screen.getByRole('radio', { name: '토스로 지금 환불' }));
+      expect(screen.getByText(/100,000원까지입니다/)).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: '환불하고 변경' }),
+      ).toBeDisabled();
+
+      await user.click(screen.getByRole('radio', { name: /계좌이체 등으로/ }));
+      expect(submitButton()).toBeEnabled();
+    });
   });
 });

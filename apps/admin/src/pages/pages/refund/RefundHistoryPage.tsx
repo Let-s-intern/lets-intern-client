@@ -344,8 +344,9 @@ const PlanChangeTab = () => {
   return (
     <>
       <p className="mb-4 text-sm text-neutral-500">
-        플랜 변경으로 받은 차액입니다. 별도 수납 건은 환불할 때 시스템이
-        취소하지 않으니, 직접 환불한 뒤 환불 완료를 기록하세요.
+        플랜 변경으로 받은 차액과 플랜을 내리며 환불한 금액입니다. 별도 수납
+        건은 환불할 때 시스템이 취소하지 않으니, 직접 환불한 뒤 환불 완료를
+        기록하세요.
       </p>
 
       <div className="mb-4 flex flex-wrap items-end gap-3">

@@ -15,7 +15,10 @@ export interface RefundTarget {
   couponName: string | null;
   couponDiscount: number | null;
   finalPrice: number;
-  /** 플랜 변경으로 더 받은 차액 합계. 챌린지 신청에만 있다 (설계안 D12) */
+  /**
+   * 플랜 변경으로 더 받은 차액 합계. 챌린지 신청에만 있다 (설계안 D12).
+   * 플랜을 내리며 돌려준 금액은 빠져 있어, 돌려준 돈이 더 많으면 음수다 (LC-3777)
+   */
   additionalPaidAmount?: number;
   /** 그중 결제 키가 없어 토스로 취소되지 않고, 환불 완료 기록 전인 금액 */
   pendingManualRefundAmount?: number;
@@ -77,6 +80,9 @@ const RefundModal = ({
 
   const isFull = mode === 'full';
   const refundAmount = amountInput === '' ? 0 : Number(amountInput);
+  const additionalPaidAmount = target.additionalPaidAmount ?? 0;
+  /** 부분 환불 상한. 플랜을 내리며 이미 돌려준 금액만큼 줄어든다. 서버와 같은 식이다 */
+  const partialLimit = target.finalPrice + Math.min(additionalPaidAmount, 0);
 
   /**
    * 규정상 환불액을 계산해 보여주지 않는다.
@@ -89,11 +95,11 @@ const RefundModal = ({
     // 아직 입력하지 않은 칸을 틀렸다고 하지 않는다. 실행은 canSubmit 이 따로 막는다.
     if (isFull || amountInput === '') return null;
     if (refundAmount <= 0) return '환불 금액은 1원 이상이어야 합니다.';
-    if (refundAmount >= target.finalPrice) {
-      return `실결제액 ${target.finalPrice.toLocaleString()}원보다 적어야 합니다. 전액이면 환불 버튼을 사용하세요.`;
+    if (refundAmount >= partialLimit) {
+      return `${partialLimit < target.finalPrice ? '남은 결제액' : '실결제액'} ${partialLimit.toLocaleString()}원보다 적어야 합니다. 전액이면 환불 버튼을 사용하세요.`;
     }
     return null;
-  }, [isFull, amountInput, refundAmount, target.finalPrice]);
+  }, [isFull, amountInput, refundAmount, partialLimit, target.finalPrice]);
 
   /** 환불 금액이 확정됐는가. 확정 전에는 확인 문장을 내걸 수 없다. */
   const amountSettled = isFull || (amountInput !== '' && !amountError);
@@ -164,10 +170,12 @@ const RefundModal = ({
           <dt className="text-neutral-500">실결제액</dt>
           <dd className="font-bold">{target.finalPrice.toLocaleString()}원</dd>
 
-          {!!target.additionalPaidAmount && (
+          {additionalPaidAmount !== 0 && (
             <>
-              <dt className="text-neutral-500">추가 수납</dt>
-              <dd>{target.additionalPaidAmount.toLocaleString()}원</dd>
+              <dt className="text-neutral-500">
+                {additionalPaidAmount > 0 ? '추가 수납' : '이미 환불'}
+              </dt>
+              <dd>{Math.abs(additionalPaidAmount).toLocaleString()}원</dd>
             </>
           )}
         </dl>
@@ -207,9 +215,11 @@ const RefundModal = ({
               실결제액만 적으면 운영이 돌려줄 총액을 덜 읽는다.
             */}
             <p>
-              {target.additionalPaidAmount
-                ? `실결제액 ${target.finalPrice.toLocaleString()}원과 추가 수납 ${target.additionalPaidAmount.toLocaleString()}원을 합쳐 ${(target.finalPrice + target.additionalPaidAmount).toLocaleString()}원을 환불합니다.`
-                : '실결제액 전액을 환불합니다.'}
+              {additionalPaidAmount > 0
+                ? `실결제액 ${target.finalPrice.toLocaleString()}원과 추가 수납 ${additionalPaidAmount.toLocaleString()}원을 합쳐 ${(target.finalPrice + additionalPaidAmount).toLocaleString()}원을 환불합니다.`
+                : additionalPaidAmount < 0
+                  ? `실결제액 ${target.finalPrice.toLocaleString()}원에서 이미 환불한 ${Math.abs(additionalPaidAmount).toLocaleString()}원을 뺀 ${partialLimit.toLocaleString()}원을 환불합니다.`
+                  : '실결제액 전액을 환불합니다.'}
             </p>
             {target.finalPrice === 0 && (
               // 100% 할인 쿠폰과 어드민 테스트 참여가 이 경로로 취소된다.

@@ -81,6 +81,11 @@ const ManualRefundCompleteCell = ({ log }: { log: PlanChangeLog }) => {
 };
 
 const ManualRefundStatus = ({ log }: { log: PlanChangeLog }) => {
+  // 플랜을 내리며 이미 돌려준 건이다. 더 돌려줄 돈이 없다 (LC-3777)
+  if (log.refundAmount != null) {
+    return <span className="text-neutral-400">-</span>;
+  }
+
   // 토스로 받은 차액은 환불할 때 시스템이 함께 취소한다. 기록할 일이 없다.
   if (log.hasPaymentKey) return <span className="text-neutral-400">-</span>;
 
@@ -93,6 +98,16 @@ const ManualRefundStatus = ({ log }: { log: PlanChangeLog }) => {
   }
 
   return <ManualRefundCompleteCell log={log} />;
+};
+
+const paymentMethodLabel = (log: PlanChangeLog) => {
+  if (log.refundAmount != null) {
+    if (!log.refundMethod) return '환불 없음';
+    return { TOSS: '토스', TOSS_CONSOLE: '토스 콘솔', EXTERNAL: '별도 환불' }[
+      log.refundMethod
+    ];
+  }
+  return log.hasPaymentKey ? '토스' : '별도 수납';
 };
 
 const PlanChangeHistoryTable = ({ logs, isLoading }: Props) => {
@@ -122,8 +137,8 @@ const PlanChangeHistoryTable = ({ logs, isLoading }: Props) => {
           <th className="px-3 py-2">변경</th>
           {/* 운영이 수납액을 고칠 수 있어 계산값과 나란히 둔다 (설계안 D10). */}
           <th className="px-3 py-2 text-right">계산값</th>
-          <th className="px-3 py-2 text-right">수납액</th>
-          <th className="px-3 py-2">수납 방식</th>
+          <th className="px-3 py-2 text-right">수납·환불액</th>
+          <th className="px-3 py-2">방식</th>
           <th className="px-3 py-2">담당자</th>
           <th className="px-3 py-2">사유</th>
           <th className="px-3 py-2">별도 환불</th>
@@ -147,13 +162,17 @@ const PlanChangeHistoryTable = ({ logs, isLoading }: Props) => {
               {`${log.fromPlan} → ${log.toPlan}`}
             </td>
             <td className="whitespace-nowrap px-3 py-2 text-right">
-              {log.calculatedAmount.toLocaleString()}원
+              {log.refundAmount != null
+                ? '-'
+                : `${log.calculatedAmount.toLocaleString()}원`}
             </td>
             <td className="whitespace-nowrap px-3 py-2 text-right">
-              {log.additionalAmount.toLocaleString()}원
+              {log.refundAmount != null
+                ? `환불 ${log.refundAmount.toLocaleString()}원`
+                : `${log.additionalAmount.toLocaleString()}원`}
             </td>
             <td className="whitespace-nowrap px-3 py-2">
-              {log.hasPaymentKey ? '토스' : '별도 수납'}
+              {paymentMethodLabel(log)}
             </td>
             <td className="whitespace-nowrap px-3 py-2">{log.changedBy}</td>
             <td className="px-3 py-2">

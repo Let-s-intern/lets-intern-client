@@ -73,8 +73,12 @@ const PurchaseHistoryRow = ({
 
       {!!item.additionalPaidAmount && (
         <>
-          <dt className="text-neutral-500">플랜 변경 추가 결제</dt>
-          <dd>{formatWon(item.additionalPaidAmount)}</dd>
+          <dt className="text-neutral-500">
+            {item.additionalPaidAmount > 0
+              ? '플랜 변경 추가 결제'
+              : '플랜 변경 환불'}
+          </dt>
+          <dd>{formatWon(Math.abs(item.additionalPaidAmount))}</dd>
         </>
       )}
     </dl>

@@ -1,10 +1,18 @@
-import { PlanChangeRequest, usePlanChangeQuery } from '@/api/planChange';
+import {
+  PlanChangeRequest,
+  PlanDowngradeRefundMethod,
+  PlanDowngradeRequest,
+  usePlanChangeQuery,
+} from '@/api/planChange';
 import { ChallengePricePlan } from '@/schema';
 import { MenuItem, Select } from '@mui/material';
 import { useState } from 'react';
+import PlanDowngradeFields from './PlanDowngradeFields';
 import {
   buildPlanChangeConfirmSentence,
+  buildPlanDowngradeConfirmSentence,
   formatPlan,
+  getDowngradeRefundError,
   getUpgradeOptions,
   PLAN_MISSING_REASON,
 } from './utils/planChangeConfirm';
@@ -19,23 +27,29 @@ interface PlanChangeModalProps {
   target: PlanChangeTarget;
   isSubmitting: boolean;
   onSubmit: (body: PlanChangeRequest) => void;
+  onDowngrade: (body: PlanDowngradeRequest) => void;
   onClose: () => void;
 }
 
 /**
- * 운영진이 참여자 플랜을 올리는 모달. 모양은 RefundModal 과 맞춘다.
+ * 운영진이 참여자 플랜을 올리거나 내리는 모달. 모양은 RefundModal 과 맞춘다.
+ * 올리면 수납 금액을, 내리면 환불 금액과 방법을 받는다 (LC-3777).
  * 차액은 시스템 계산값으로 채우고 운영이 고칠 수 있다. 담당자·사유는 필수다 (설계안 D10).
  */
 const PlanChangeModal = ({
   target,
   isSubmitting,
   onSubmit,
+  onDowngrade,
   onClose,
 }: PlanChangeModalProps) => {
   const { data, isLoading, isError } = usePlanChangeQuery(target.applicationId);
   // MUI Select 는 undefined 를 값으로 쓸 수 없어 미선택을 빈 문자열로 둔다
   const [toPlan, setToPlan] = useState<ChallengePricePlan | ''>('');
   const [amountInput, setAmountInput] = useState('');
+  const [refundMethod, setRefundMethod] = useState<
+    PlanDowngradeRefundMethod | ''
+  >('');
   const [managerName, setManagerName] = useState('');
   const [reason, setReason] = useState('');
 
@@ -44,15 +58,28 @@ const PlanChangeModal = ({
     ? getUpgradeOptions(data.currentPlan, data.options)
     : [];
   const selected = options.find((option) => option.planType === toPlan);
+  const downgradeOptions = data?.downgrade?.options ?? [];
+  const selectedDowngrade = downgradeOptions.find(
+    (option) => option.planType === toPlan,
+  );
   const amount = amountInput === '' ? null : Number(amountInput);
   const isAmountEdited =
     selected !== undefined &&
     amount !== null &&
     amount !== selected.calculatedAmount;
 
+  const refundError =
+    selectedDowngrade && data?.downgrade
+      ? getDowngradeRefundError(amount, refundMethod, data.downgrade)
+      : null;
+  const isRefundReady =
+    selectedDowngrade !== undefined &&
+    refundError === null &&
+    (amount === 0 || refundMethod !== '');
+
   const canSubmit =
     !isSubmitting &&
-    selected !== undefined &&
+    (selected !== undefined || isRefundReady) &&
     amount !== null &&
     managerName.trim().length > 0 &&
     reason.trim().length > 0;
@@ -62,10 +89,22 @@ const PlanChangeModal = ({
     setToPlan(plan);
     const option = options.find((o) => o.planType === plan);
     setAmountInput(option ? String(option.calculatedAmount) : '');
+    setRefundMethod('');
   };
 
   const handleSubmit = () => {
-    if (!canSubmit || !selected || amount === null) return;
+    if (!canSubmit || amount === null) return;
+    if (selectedDowngrade) {
+      onDowngrade({
+        toPlan: selectedDowngrade.planType,
+        refundAmount: amount,
+        refundMethod: amount === 0 || !refundMethod ? null : refundMethod,
+        managerName: managerName.trim(),
+        reason: reason.trim(),
+      });
+      return;
+    }
+    if (!selected) return;
     onSubmit({
       toPlan: selected.planType,
       // 계산값과 같으면 null 을 보내 서버 계산값을 기록하게 한다
@@ -114,13 +153,13 @@ const PlanChangeModal = ({
                 onChange={(e) =>
                   handleSelectPlan(e.target.value as ChallengePricePlan)
                 }
-                disabled={options.length === 0}
+                disabled={options.length + downgradeOptions.length === 0}
                 inputProps={{ 'aria-label': '변경할 플랜' }}
                 className="w-full text-sm"
               >
                 <MenuItem value="" disabled>
-                  {options.length === 0
-                    ? '변경할 수 있는 상위 플랜이 없습니다'
+                  {options.length + downgradeOptions.length === 0
+                    ? '변경할 수 있는 플랜이 없습니다'
                     : '플랜 선택'}
                 </MenuItem>
                 {options.map((option) => (
@@ -129,42 +168,61 @@ const PlanChangeModal = ({
                     {option.calculatedAmount.toLocaleString()}원)
                   </MenuItem>
                 ))}
+                {downgradeOptions.map((option) => (
+                  <MenuItem key={option.planType} value={option.planType}>
+                    {formatPlan(option.planType)} (내리기)
+                  </MenuItem>
+                ))}
               </Select>
             </div>
 
-            <dl className="mb-3 grid grid-cols-[7rem_1fr] gap-y-2 text-sm">
-              <dt className="text-neutral-500">계산 차액</dt>
-              <dd>
-                {selected
-                  ? `${selected.calculatedAmount.toLocaleString()}원`
-                  : '-'}
-              </dd>
-            </dl>
+            {selectedDowngrade && data?.downgrade ? (
+              <PlanDowngradeFields
+                info={data.downgrade}
+                priceDifference={selectedDowngrade.priceDifference}
+                amount={amount}
+                method={refundMethod}
+                error={refundError}
+                onChangeAmount={setAmountInput}
+                onChangeMethod={setRefundMethod}
+              />
+            ) : (
+              <>
+                <dl className="mb-3 grid grid-cols-[7rem_1fr] gap-y-2 text-sm">
+                  <dt className="text-neutral-500">계산 차액</dt>
+                  <dd>
+                    {selected
+                      ? `${selected.calculatedAmount.toLocaleString()}원`
+                      : '-'}
+                  </dd>
+                </dl>
 
-            <div className="mb-3">
-              <span className="mb-1 block text-sm text-neutral-500">
-                수납 금액
-              </span>
-              <div className="flex items-center gap-2">
-                <input
-                  className="rounded w-40 border border-neutral-300 px-3 py-2 text-right text-sm"
-                  inputMode="numeric"
-                  aria-label="수납 금액"
-                  disabled={!selected}
-                  value={amount === null ? '' : amount.toLocaleString()}
-                  onChange={(e) =>
-                    setAmountInput(e.target.value.replace(/[^0-9]/g, ''))
-                  }
-                />
-                <span className="text-sm">원</span>
-              </div>
-              {selected && isAmountEdited ? (
-                <p className="mt-1 text-sm text-neutral-500">
-                  계산값 {selected.calculatedAmount.toLocaleString()}원과
-                  다릅니다
-                </p>
-              ) : null}
-            </div>
+                <div className="mb-3">
+                  <span className="mb-1 block text-sm text-neutral-500">
+                    수납 금액
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      className="rounded w-40 border border-neutral-300 px-3 py-2 text-right text-sm"
+                      inputMode="numeric"
+                      aria-label="수납 금액"
+                      disabled={!selected}
+                      value={amount === null ? '' : amount.toLocaleString()}
+                      onChange={(e) =>
+                        setAmountInput(e.target.value.replace(/[^0-9]/g, ''))
+                      }
+                    />
+                    <span className="text-sm">원</span>
+                  </div>
+                  {selected && isAmountEdited ? (
+                    <p className="mt-1 text-sm text-neutral-500">
+                      계산값 {selected.calculatedAmount.toLocaleString()}원과
+                      다릅니다
+                    </p>
+                  ) : null}
+                </div>
+              </>
+            )}
           </>
         )}
 
@@ -186,7 +244,11 @@ const PlanChangeModal = ({
             className="rounded w-full border border-neutral-300 px-3 py-2 text-sm"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="예: 9/12 계좌이체 입금 확인"
+            placeholder={
+              selectedDowngrade
+                ? '예: 피드백 옵션 환불 요청'
+                : '예: 9/12 계좌이체 입금 확인'
+            }
           />
         </label>
 
@@ -197,6 +259,18 @@ const PlanChangeModal = ({
               fromPlan: data.currentPlan,
               toPlan: selected.planType,
               additionalAmount: amount,
+            })}
+          </div>
+        ) : null}
+
+        {data?.currentPlan && selectedDowngrade && isRefundReady ? (
+          <div className="rounded mb-3 bg-neutral-100 p-3 text-sm">
+            {buildPlanDowngradeConfirmSentence({
+              name: target.name,
+              fromPlan: data.currentPlan,
+              toPlan: selectedDowngrade.planType,
+              refundAmount: amount ?? 0,
+              refundMethod,
             })}
           </div>
         ) : null}
@@ -216,7 +290,9 @@ const PlanChangeModal = ({
             onClick={handleSubmit}
             disabled={!canSubmit}
           >
-            변경
+            {selectedDowngrade && amount && refundMethod === 'TOSS'
+              ? '환불하고 변경'
+              : '변경'}
           </button>
         </div>
       </div>

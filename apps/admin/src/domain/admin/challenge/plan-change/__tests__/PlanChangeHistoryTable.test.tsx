@@ -146,3 +146,24 @@ describe('PlanChangeHistoryTable 환불 완료 기록', () => {
     expect(screen.getByLabelText('환불 담당자')).toHaveValue('홍길동');
   });
 });
+
+describe('플랜을 내린 이력 (LC-3777)', () => {
+  it('환불 금액과 방식을 보여주고 환불 완료 버튼은 없다', () => {
+    renderTable([
+      log({
+        fromPlan: 'STANDARD',
+        toPlan: 'BASIC',
+        calculatedAmount: 0,
+        additionalAmount: 0,
+        refundAmount: 14000,
+        refundMethod: 'TOSS_CONSOLE',
+      }),
+    ]);
+
+    expect(within(row()).getByText('환불 14,000원')).toBeInTheDocument();
+    expect(within(row()).getByText('토스 콘솔')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: '환불 완료' }),
+    ).not.toBeInTheDocument();
+  });
+});

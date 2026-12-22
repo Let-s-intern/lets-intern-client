@@ -1,8 +1,12 @@
-import { usePlanChangeMutation } from '@/api/planChange';
+import {
+  usePlanChangeMutation,
+  usePlanDowngradeMutation,
+} from '@/api/planChange';
 import { useAdminCurrentChallenge } from '@/context/CurrentAdminChallengeProvider';
 import PlanChangeModal from '@/domain/admin/challenge/plan-change/PlanChangeModal';
 import {
   buildPlanChangeSuccessMessage,
+  buildPlanDowngradeSuccessMessage,
   getPlanChangeDisabledReason,
 } from '@/domain/admin/challenge/plan-change/utils/planChangeConfirm';
 import AdminVersionChangeDialog from '@/domain/admin/challenge/version/AdminVersionChangeDialog';
@@ -152,6 +156,16 @@ const ChallengeOperationParticipants = () => {
       onError: snackbar,
     });
 
+  const { mutate: downgradePlan, isPending: isPlanDowngrading } =
+    usePlanDowngradeMutation({
+      challengeId: challengeId ?? '',
+      onSuccess: (result) => {
+        snackbar(buildPlanDowngradeSuccessMessage(result));
+        setPlanChangeTarget(null);
+      },
+      onError: snackbar,
+    });
+
   // 결제 상품 바로 뒤에 플랜 변경을 둔다. 버전 없는 챌린지는 버전 컬럼을 숨기고, 있으면 그 뒤에 둔다
   const visibleColumns = useMemo(() => {
     const planChangeColumn: GridColDef<Participant> = {
@@ -239,9 +253,12 @@ const ChallengeOperationParticipants = () => {
             name: planChangeTarget.name ?? '-',
             programTitle: currentChallenge?.title ?? '-',
           }}
-          isSubmitting={isPlanChanging}
+          isSubmitting={isPlanChanging || isPlanDowngrading}
           onSubmit={(body) =>
             changePlan({ applicationId: planChangeTarget.id, body })
+          }
+          onDowngrade={(body) =>
+            downgradePlan({ applicationId: planChangeTarget.id, body })
           }
           onClose={() => setPlanChangeTarget(null)}
         />
