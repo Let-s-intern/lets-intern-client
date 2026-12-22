@@ -8,7 +8,7 @@ import AlertModal from '@/common/alert/AlertModal';
 import dayjs from '@/lib/dayjs';
 import axios from '@/utils/axios';
 import { couponTypeToText } from '@/utils/convert';
-import CouponRegistrationsDialog from './CouponRegistrationsDialog';
+import CouponUsersDialog from './CouponUsersDialog';
 
 interface Coupon {
   id: number;
@@ -20,6 +20,8 @@ interface Coupon {
   name: string;
   /** 유저가 코드를 직접 등록한 건수. 서버 배포 전에는 오지 않는다 */
   registrationCount?: number | null;
+  /** 이 쿠폰으로 결제한(취소 제외) 서로 다른 유저 수. 서버 배포 전에는 오지 않는다 */
+  usedUserCount?: number | null;
 }
 
 const Coupons = () => {
@@ -29,8 +31,7 @@ const Coupons = () => {
   const [couponIdForDelete, setCouponIdForDelete] = useState<number | null>(
     null,
   );
-  const [couponForRegistrations, setCouponForRegistrations] =
-    useState<Coupon | null>(null);
+  const [couponForUsers, setCouponForUsers] = useState<Coupon | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['coupon', 'admin'],
@@ -60,7 +61,7 @@ const Coupons = () => {
     code: 'flex-1',
     // createdDate: 'w-40',
     validPeriod: 'w-60',
-    registrationCount: 'w-24',
+    registrationCount: 'w-36',
     management: 'w-48',
   };
 
@@ -121,7 +122,7 @@ const Coupons = () => {
                 couponCellWidth.registrationCount,
               )}
             >
-              등록 건수
+              등록 / 사용
             </div>
             <div
               className={clsx(
@@ -187,9 +188,10 @@ const Coupons = () => {
                     <button
                       type="button"
                       className="text-blue-500 underline"
-                      onClick={() => setCouponForRegistrations(coupon)}
+                      onClick={() => setCouponForUsers(coupon)}
                     >
-                      {coupon.registrationCount ?? 0}건
+                      등록 {coupon.registrationCount ?? 0} · 사용{' '}
+                      {coupon.usedUserCount ?? 0}명
                     </button>
                   </div>
                   <div
@@ -230,10 +232,10 @@ const Coupons = () => {
           정말로 쿠폰을 삭제하시겠습니까?
         </AlertModal>
       )}
-      {couponForRegistrations && (
-        <CouponRegistrationsDialog
-          coupon={couponForRegistrations}
-          onClose={() => setCouponForRegistrations(null)}
+      {couponForUsers && (
+        <CouponUsersDialog
+          coupon={couponForUsers}
+          onClose={() => setCouponForUsers(null)}
         />
       )}
     </>
