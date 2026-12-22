@@ -4,10 +4,10 @@ import { Link } from 'react-router-dom';
 
 import { useCouponUsersQuery } from '@/api/coupon/couponUsers';
 import {
-  downloadCouponRegistrationCsv,
+  downloadCouponUsersCsv,
   formatRegisteredAt,
   marketingAgreeToText,
-} from './couponRegistrationCsv';
+} from './couponUsersCsv';
 
 interface Props {
   coupon: { id: number; name: string; code: string };
@@ -43,9 +43,7 @@ const CouponRegistrationsDialog = ({ coupon, onClose }: Props) => {
             type="button"
             className="rounded-xxs border border-zinc-600 bg-white px-4 py-[2px] text-xs duration-200 hover:bg-neutral-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
             disabled={registrations.length === 0}
-            onClick={() =>
-              downloadCouponRegistrationCsv(coupon.code, registrations)
-            }
+            onClick={() => downloadCouponUsersCsv(coupon.code, registrations)}
           >
             CSV 다운로드
           </button>
