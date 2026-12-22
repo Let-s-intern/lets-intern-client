@@ -72,9 +72,38 @@ beforeAll(() => {
   };
 });
 
+/** 노출 분류 목록. "대기업"은 묶음 이름으로만, 마케팅은 분류 이름으로 있다 */
+const categoryGroupsResponse = {
+  data: {
+    data: {
+      programCategoryGroupList: [
+        {
+          id: 1,
+          title: '대기업',
+          categoryList: [
+            { id: 8, title: '대기업 자기소개서' },
+            { id: 9, title: '인적성' },
+          ],
+        },
+        {
+          id: 2,
+          title: '직무 특화',
+          categoryList: [{ id: 1, title: '마케팅' }],
+        },
+      ],
+    },
+  },
+};
+
 beforeEach(() => {
   axiosGet.mockReset();
-  axiosGet.mockResolvedValue(listResponse(12, 1));
+  axiosGet.mockImplementation((url: string) =>
+    Promise.resolve(
+      url === '/program-category'
+        ? categoryGroupsResponse
+        : listResponse(12, 1),
+    ),
+  );
 });
 
 describe('LiveMentoringListPage', () => {
@@ -150,6 +179,50 @@ describe('LiveMentoringListPage', () => {
     );
   });
 
+  it('유형은 경험 정리부터 커리어 커피챗까지 정한 순서로 보인다', async () => {
+    renderPage();
+    const labels = [
+      '경험 정리',
+      '이력서',
+      '자기소개서',
+      '포트폴리오',
+      '면접 준비, 모의 면접',
+      '커리어 커피챗',
+    ];
+    await waitFor(() =>
+      expect(screen.getByText('경험 정리')).toBeInTheDocument(),
+    );
+    const positions = labels.map((label) =>
+      document.body.innerHTML.indexOf(`>${label}<`),
+    );
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it('키워드는 있는 분류만 보이고, 체크하면 그 분류 id 로 조회한다', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText('키워드')).toBeInTheDocument());
+
+    expect(screen.getByText('대기업')).toBeInTheDocument();
+    expect(screen.getByText('마케팅')).toBeInTheDocument();
+    expect(screen.queryByText('영업')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('대기업'));
+    fireEvent.click(screen.getByText('마케팅'));
+
+    await waitFor(() =>
+      expect(axiosGet).toHaveBeenLastCalledWith('/live-mentoring', {
+        params: {
+          page: 1,
+          size: 12,
+          categories: undefined,
+          sortType: 'LATEST',
+          programCategoryIds: [8, 9, 1],
+        },
+        paramsSerializer: PARAMS_SERIALIZER,
+      }),
+    );
+  });
+
   // 서버 `LiveMentoringSortType` 에 `LATEST` 하나만 남았다. 다른 값을 보내면 400 이므로
   // 셀렉트에 그 값이 남아 있지 않은 것까지 확인한다.
   it('정렬 셀렉트에 최신순만 노출하고, 사라진 정렬 옵션은 남기지 않는다', async () => {
@@ -192,7 +265,8 @@ describe('LiveMentoringListPage', () => {
     );
     expect(
       axiosGet.mock.calls.every(
-        ([, config]) =>
+        ([url, config]) =>
+          url !== '/live-mentoring' ||
           config.params.sortType === undefined ||
           config.params.sortType === 'LATEST',
       ),
@@ -200,7 +274,7 @@ describe('LiveMentoringListPage', () => {
   });
 
   it('목록 끝에 닿으면 다음 page 를 이어서 불러와 붙인다', async () => {
-    axiosGet.mockResolvedValueOnce(listResponse(12, 2)).mockResolvedValueOnce({
+    const secondPage = {
       data: {
         data: {
           openingList: [makeOpening(13)],
@@ -212,7 +286,18 @@ describe('LiveMentoringListPage', () => {
           },
         },
       },
-    });
+    };
+    // 분류 목록 호출이 끼어도 순서가 틀어지지 않게 주소와 page 로 고른다
+    axiosGet.mockImplementation(
+      (url: string, config?: { params: { page: number } }) =>
+        Promise.resolve(
+          url === '/program-category'
+            ? categoryGroupsResponse
+            : config?.params.page === 2
+              ? secondPage
+              : listResponse(12, 2),
+        ),
+    );
     renderPage();
 
     await waitFor(() =>

@@ -93,6 +93,17 @@ describe('CATEGORY_LABELS / CATEGORY_FILTER_ORDER', () => {
     expect(CATEGORY_LABELS.EXPERIENCE).toBe('경험 정리');
   });
 
+  it('필터 순서는 경험 정리부터 커리어 커피챗까지다 (LC-3772)', () => {
+    expect(CATEGORY_FILTER_ORDER).toEqual([
+      'EXPERIENCE',
+      'RESUME',
+      'PERSONAL_STATEMENT',
+      'PORTFOLIO',
+      'INTERVIEW',
+      'CAREER_COFFEE_CHAT',
+    ]);
+  });
+
   it('필터 순서에 6개 유형이 빠짐없이 한 번씩 있다', () => {
     expect(CATEGORY_FILTER_ORDER).toHaveLength(6);
     expect([...CATEGORY_FILTER_ORDER].sort()).toEqual(
