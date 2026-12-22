@@ -9,6 +9,8 @@ import {
   MypageApplicationCardConfig,
   toMypageApplicationCardConfig,
 } from '@/domain/mypage/application/utils/applicationCardConfig';
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import { useDownloadAction } from '@/hooks/useDownloadAction';
 import { twMerge } from '@/lib/twMerge';
 import { useRouter } from 'next/navigation';
@@ -92,6 +94,7 @@ export const MypageApplicationCard = ({
           thumbnail={config.thumbnail}
           title={config.title}
           isCompleted={config.isCompleted}
+          isChallenge={config.programTypeKey === 'CHALLENGE'}
         />
 
         <div className="flex flex-1 flex-col justify-between">
@@ -264,6 +267,7 @@ interface CardThumbnailProps {
   thumbnail: string;
   title: string;
   isCompleted: boolean;
+  isChallenge: boolean;
 }
 
 const CardThumbnail = ({
@@ -271,6 +275,7 @@ const CardThumbnail = ({
   thumbnail,
   title,
   isCompleted,
+  isChallenge,
 }: CardThumbnailProps) => (
   <HybridLink
     href={href}
@@ -286,6 +291,12 @@ const CardThumbnail = ({
         {isCompleted && (
           <div className="absolute inset-0 rounded-xs bg-black/40" />
         )}
+      </div>
+    ) : isChallenge && resolveChallengeThumbnail(title) ? (
+      // 버전이 있는 챌린지는 본체 썸네일이 비어 있을 수 있어 유형별 기본 썸네일을 쓴다
+      <div className="relative h-full w-full overflow-hidden rounded-xs">
+        <ChallengeThumbnail title={title} />
+        {isCompleted && <div className="absolute inset-0 bg-black/40" />}
       </div>
     ) : (
       <div className="h-[180px] w-full rounded-xs bg-neutral-80 md:h-[119px] md:w-[158px]" />
