@@ -1,0 +1,51 @@
+name: 링크인바이오 검사
+
+# apps/bio 또는 공용 설정 변경 시만 실행.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'apps/bio/**'
+      - 'packages/config/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'package.json'
+      - '.oxfmtrc.json'
+      - '.oxlintrc.json'
+      - '.github/workflows/build-bio.yml'
+
+concurrency:
+  group: build-bio-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: bio 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Format check (oxfmt)
+        run: pnpm exec oxfmt --check apps/bio
+
+      - name: Lint (oxlint)
+        run: pnpm --filter @letscareer/bio lint
+
+      - name: Typecheck
+        run: pnpm --filter @letscareer/bio typecheck
+
+      - name: Test
+        run: pnpm --filter @letscareer/bio test
+
+      - name: Build (next)
+        run: pnpm --filter @letscareer/bio build
