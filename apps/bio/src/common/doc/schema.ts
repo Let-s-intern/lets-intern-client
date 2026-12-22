@@ -283,7 +283,11 @@ export const settingsSchema = z.object({
   utmSource: text(100),
   utmCampaign: text(100),
   /** 페이지 주소를 줄인 단축 URL. from 이 지금 주소와 다르면 옛 주소의 것이다 */
-  shortUrl: z.object({ from: text(), to: text() }).default({}),
+  shortUrl: z
+    .object({ from: text(), to: text(), shown: flag(true) })
+    .default({}),
+  /** 단축 URL 로 바꾼 링크들. 토글을 끄면 원래 주소(from)로 되돌린다 */
+  shortLinks: list(z.object({ from: text(), to: text() }), 500),
   searchable: flag(true),
   linkTarget: z.enum(['new', 'same']).default('new'),
 });

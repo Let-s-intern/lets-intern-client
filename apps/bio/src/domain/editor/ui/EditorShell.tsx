@@ -29,7 +29,7 @@ import type { GuestbookEntry } from '@/common/viewer/context';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
-import { PageShortUrl } from './PageShortUrl';
+import { PageShortUrl, usePageAddress } from './PageShortUrl';
 import { SettingsModal, SlugField } from './SettingsModal';
 
 const TABS = [
@@ -205,11 +205,12 @@ export function EditorShell({
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
+  const shownUrl = usePageAddress(url);
   const developer = `/admin/developer?from=${pageId}`;
   const close = () => setModal(null);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(shownUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -221,12 +222,12 @@ export function EditorShell({
   const address = (
     <div className="relative z-10 flex h-12 w-[320px] min-w-0 max-w-full items-center gap-3 rounded-full bg-white px-5 text-base font-medium">
       <a
-        href={url}
+        href={shownUrl}
         target="_blank"
         rel="noreferrer"
         className="min-w-0 flex-1 truncate text-accent underline"
       >
-        {copied ? '복사했습니다' : url.replace(/^https?:\/\//, '')}
+        {copied ? '복사했습니다' : shownUrl.replace(/^https?:\/\//, '')}
       </a>
       <button
         type="button"

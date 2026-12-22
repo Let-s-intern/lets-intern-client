@@ -126,7 +126,9 @@ describe('공개 여부', () => {
       block('file', { title: '자료', files, collect: { email: true } }),
       block('file', { title: '공개 자료', files }),
     ];
+    doc.settings.shortLinks = [{ from: 'https://a.com', to: 'https://b.co/1' }];
     const out = toPublicDoc(doc, at);
+    expect(out.settings.shortLinks).toEqual([]);
     expect(out.blocks).toHaveLength(3);
     expect(JSON.stringify(out.blocks[1])).not.toContain('secret');
     expect(JSON.stringify(out.blocks[2])).toContain('secret');
