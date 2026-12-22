@@ -24,6 +24,39 @@ type Dialog = 'share' | 'subscribe' | 'proposal' | null;
 const NAME_SIZE = { s: 'text-lg', m: 'text-[22px]', l: 'text-[28px]' };
 const DESCRIPTION_SIZE = { s: 'text-sm', m: 'text-base', l: 'text-lg' };
 
+/**
+ * 넓은 화면에서는 휴대폰 틀 전체가 화면 안에 들어오고 내용은 그 안에서 스크롤된다.
+ * 휴대폰과 편집기 미리보기에서는 아무것도 하지 않는다.
+ */
+function Frame({
+  phone,
+  children,
+}: {
+  phone: boolean;
+  children: React.ReactNode;
+}) {
+  const screen = useRef<HTMLDivElement>(null);
+  if (!phone) return children;
+  return (
+    <div
+      className="relative sm:flex sm:h-screen sm:items-center sm:justify-center sm:[--phone:min(calc(100vh-76px),920px)]"
+      onWheel={(e) => {
+        // 틀 바깥에서 굴려도 내용이 움직이게 한다
+        if (!screen.current?.contains(e.target as Node)) {
+          screen.current?.scrollBy({ top: e.deltaY });
+        }
+      }}
+    >
+      {/* transform 이 있어야 따라오는 상단바가 틀 안에 머문다 */}
+      <div className="sm:h-[var(--phone)] sm:w-[473px] sm:overflow-hidden sm:rounded-[56px] sm:shadow-[0_0_0_12px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)] sm:[transform:translateZ(0)]">
+        <div ref={screen} className="no-scrollbar sm:h-full sm:overflow-y-auto">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Avatar({
   profile,
   className,
@@ -224,7 +257,9 @@ export function BioPage({
   const canSubscribe = design.share === 'both' || design.share === 'subscribe';
   const reasonOf = (b: Block) =>
     isFeedBlock(b) && !feedItems(b, feeds).length
-      ? '지금 보여줄 항목이 없습니다'
+      ? b.data.pick && !b.data.picked.length
+        ? '보여줄 항목을 켜 주세요'
+        : '지금 보여줄 항목이 없습니다'
       : missingReason(b);
   const textOf = (b: Block) =>
     isFeedBlock(b)
@@ -295,144 +330,141 @@ export function BioPage({
             <div className="size-full" style={outerOf(design)} />
           </div>
         )}
-        <Content
-          className={clsx(
-            'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
-            preview
-              ? 'flex-1'
-              : 'min-h-screen sm:mt-[60px] sm:min-h-[calc(100vh-60px)] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
-          )}
-        >
-          <div
+        <Frame phone={!preview}>
+          <Content
             className={clsx(
-              'absolute inset-0 overflow-clip',
-              !preview && 'sm:rounded-t-[64px]',
-            )}
-            aria-hidden
-          >
-            <div
-              className={clsx(
-                'sticky top-0 overflow-hidden',
-                preview ? 'h-[862px]' : 'h-screen',
-              )}
-              style={backgroundOf(design)}
-            >
-              <BackgroundEffect design={design} />
-            </div>
-          </div>
-          <div
-            className={clsx(
-              'relative',
-              !preview && 'sm:overflow-hidden sm:rounded-t-[64px]',
+              'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
+              preview ? 'flex-1' : 'min-h-screen sm:min-h-[var(--phone)]',
             )}
           >
-            {notices.map((block) => {
-              if (closed.includes(block.id)) return null;
-              return (
-                <NoticeBar
-                  key={block.id}
-                  block={block}
-                  onClose={() => setClosed([...closed, block.id])}
-                />
-              );
-            })}
-            <div
-              ref={top}
-              className={clsx(
-                'absolute inset-x-0 z-20 flex justify-between px-[18px] pt-[18px]',
-                !preview && 'sm:px-7 sm:pt-7',
-              )}
-            >
-              {shareButton}
-              {subscribeButton}
-            </div>
-            {profile.visible ? (
+            <div className="absolute inset-0 overflow-clip" aria-hidden>
               <div
-                data-block="profile"
-                onClickCapture={preview && (() => preview.onSelect('profile'))}
                 className={clsx(
-                  preview?.activeId === 'profile' && 'bio-active-inset',
+                  'sticky top-0 overflow-hidden',
+                  preview ? 'h-[862px]' : 'h-screen sm:h-[var(--phone)]',
+                )}
+                style={backgroundOf(design)}
+              >
+                <BackgroundEffect design={design} />
+              </div>
+            </div>
+            <div className="relative">
+              {notices.map((block) => {
+                if (closed.includes(block.id)) return null;
+                return (
+                  <NoticeBar
+                    key={block.id}
+                    block={block}
+                    onClose={() => setClosed([...closed, block.id])}
+                  />
+                );
+              })}
+              <div
+                ref={top}
+                className={clsx(
+                  'absolute inset-x-0 z-20 flex justify-between px-[18px] pt-[18px]',
+                  !preview && 'sm:px-7 sm:pt-7',
                 )}
               >
-                <ProfileHeader
-                  profile={profile}
-                  onProposal={() => setDialog('proposal')}
-                />
+                {shareButton}
+                {subscribeButton}
               </div>
-            ) : (
-              <div className="h-[68px]" />
-            )}
-          </div>
-          {scrolled && design.scrollMenu !== 'none' && (
-            <div className="bio-topbar fixed inset-x-0 top-3 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl [&_button]:bg-transparent">
-              {shareButton}
-              <span className="flex min-w-0 items-center gap-2">
-                {design.scrollMenu === 'profile' && (
-                  <Avatar
-                    profile={profile}
-                    className="size-9 shrink-0 rounded-full"
-                  />
-                )}
-                <span className="truncate text-[15px] font-semibold">
-                  {profile.title}
-                </span>
-              </span>
-              {subscribeButton}
-            </div>
-          )}
-          <div
-            className={clsx(
-              'relative flex flex-col gap-3.5 px-[15px]',
-              !preview && 'sm:px-7',
-            )}
-          >
-            {others.map((block) => {
-              const reason = reasonOf(block);
-              if (reason && !preview) return null;
-              return (
+              {profile.visible ? (
                 <div
-                  key={block.id}
-                  data-block={block.id}
-                  onClickCapture={preview && (() => preview.onSelect(block.id))}
+                  data-block="profile"
+                  onClickCapture={
+                    preview && (() => preview.onSelect('profile'))
+                  }
                   className={clsx(
-                    'min-w-0 scroll-my-24 rounded-[var(--radius)]',
-                    block.highlight && !reason && 'bio-highlight',
-                    preview?.activeId === block.id && 'bio-active',
+                    preview?.activeId === 'profile' && 'bio-active-inset',
                   )}
                 >
-                  {reason ? (
-                    <Placeholder block={block} reason={reason} />
-                  ) : (
-                    <BlockView block={block} query={query} onQuery={setQuery} />
-                  )}
+                  <ProfileHeader
+                    profile={profile}
+                    onProposal={() => setDialog('proposal')}
+                  />
                 </div>
-              );
-            })}
-            {word && others.every((b) => b.type === 'search') && (
-              <p className="py-6 text-center text-sm">찾는 내용이 없습니다</p>
+              ) : (
+                <div className="h-[68px]" />
+              )}
+            </div>
+            {scrolled && design.scrollMenu !== 'none' && (
+              <div className="bio-topbar fixed inset-x-0 top-3 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl [&_button]:bg-transparent">
+                {shareButton}
+                <span className="flex min-w-0 items-center gap-2">
+                  {design.scrollMenu === 'profile' && (
+                    <Avatar
+                      profile={profile}
+                      className="size-9 shrink-0 rounded-full"
+                    />
+                  )}
+                  <span className="truncate text-[15px] font-semibold">
+                    {profile.title}
+                  </span>
+                </span>
+                {subscribeButton}
+              </div>
             )}
-          </div>
-          {design.logo === 'image' && design.logoImage && (
-            <div className="relative mt-auto flex justify-center pt-12">
-              <Img
-                src={design.logoImage}
-                alt="로고"
-                className="h-10 object-contain"
-              />
+            <div
+              className={clsx(
+                'relative flex flex-col gap-3.5 px-[15px]',
+                !preview && 'sm:px-7',
+              )}
+            >
+              {others.map((block) => {
+                const reason = reasonOf(block);
+                if (reason && !preview) return null;
+                return (
+                  <div
+                    key={block.id}
+                    data-block={block.id}
+                    onClickCapture={
+                      preview && (() => preview.onSelect(block.id))
+                    }
+                    className={clsx(
+                      'min-w-0 scroll-my-24 rounded-[var(--radius)]',
+                      block.highlight && !reason && 'bio-highlight',
+                      preview?.activeId === block.id && 'bio-active',
+                    )}
+                  >
+                    {reason ? (
+                      <Placeholder block={block} reason={reason} />
+                    ) : (
+                      <BlockView
+                        block={block}
+                        query={query}
+                        onQuery={setQuery}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+              {word && others.every((b) => b.type === 'search') && (
+                <p className="py-6 text-center text-sm">찾는 내용이 없습니다</p>
+              )}
             </div>
-          )}
-          {design.logo === 'brand' && (
-            <div className="relative mt-auto flex justify-center pt-14">
-              <span className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-semibold text-[#111]">
-                <LogoMark size={18} /> <Wordmark />
-              </span>
-            </div>
-          )}
-          <StickerLayer
-            stickers={design.stickers}
-            onMove={preview?.onStickerMove}
-          />
-        </Content>
+            {design.logo === 'image' && design.logoImage && (
+              <div className="relative mt-auto flex justify-center pt-12">
+                <Img
+                  src={design.logoImage}
+                  alt="로고"
+                  className="h-10 object-contain"
+                />
+              </div>
+            )}
+            {design.logo === 'brand' && (
+              <div className="relative mt-auto flex justify-center pt-14">
+                <span className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-semibold text-[#111]">
+                  <LogoMark size={18} /> <Wordmark />
+                </span>
+              </div>
+            )}
+            <StickerLayer
+              stickers={design.stickers}
+              onMove={preview?.onStickerMove}
+            />
+          </Content>
+        </Frame>
         {dialog === 'share' && (
           <Sheet title="페이지 공유" bare onClose={() => setDialog(null)}>
             <SharePanel url={url} hero={dialogAvatar} cover={profile.image} />
