@@ -1,5 +1,7 @@
 import { PaymentType, ProgramInfoType } from '@/api/payment/paymentSchema';
 import { ReportType } from '@/api/report';
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import { twMerge } from '@/lib/twMerge';
 import Link from 'next/link';
 import CardStatus from './CardStatus';
@@ -71,20 +73,35 @@ export default function CreditListItem({
         }
       />
       <div className="flex w-full items-center gap-x-[14px]">
-        <img
-          alt="thumbnail"
-          src={
-            programInfo.programType === 'REPORT'
-              ? getReportThumbnail(programInfo.reportType || null)
-              : programInfo.thumbnail || ''
-          }
-          className={twMerge(
-            'h-[97px] w-[137px] rounded-sm object-cover',
-            ((tossInfo && tossInfo?.status !== 'DONE') ||
-              programInfo.isCanceled) &&
-              'grayscale',
-          )}
-        />
+        {!programInfo.thumbnail &&
+        programInfo.programType === 'CHALLENGE' &&
+        resolveChallengeThumbnail(programInfo.title ?? '') ? (
+          <div
+            className={twMerge(
+              'h-[97px] w-[137px] shrink-0 overflow-hidden rounded-sm',
+              ((tossInfo && tossInfo?.status !== 'DONE') ||
+                programInfo.isCanceled) &&
+                'grayscale',
+            )}
+          >
+            <ChallengeThumbnail title={programInfo.title ?? ''} />
+          </div>
+        ) : (
+          <img
+            alt="thumbnail"
+            src={
+              programInfo.programType === 'REPORT'
+                ? getReportThumbnail(programInfo.reportType || null)
+                : programInfo.thumbnail || ''
+            }
+            className={twMerge(
+              'h-[97px] w-[137px] rounded-sm object-cover',
+              ((tossInfo && tossInfo?.status !== 'DONE') ||
+                programInfo.isCanceled) &&
+                'grayscale',
+            )}
+          />
+        )}
         <div className="flex grow flex-col items-start justify-between gap-2 self-stretch">
           <div className="text-xs font-semibold text-neutral-0 md:text-sm">
             {programInfo.title}

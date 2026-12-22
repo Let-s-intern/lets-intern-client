@@ -2,6 +2,8 @@ import { MypageApplication } from '@/api/application';
 import HybridLink from '@/common/HybridLink';
 import LiveMentoringReviewModal from '@/domain/live-mentoring/entry/ui/LiveMentoringReviewModal';
 import { getReportThumbnail } from '@/domain/mypage/credit/ui/CreditListItem';
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import dayjs from '@/lib/dayjs';
 import { ChallengePricePlan } from '@/schema';
 import { challengePricePlanToText } from '@/utils/convert';
@@ -72,11 +74,19 @@ const ApplicationCard = ({
         })}
       >
         <HybridLink href={programLink} className="flex-shrink-0 md:w-[11rem]">
-          <img
-            src={thumbnail}
-            alt="프로그램 썸네일"
-            className="h-[7.5rem] w-full bg-primary-light object-cover md:h-[9rem] md:w-[11rem] md:rounded-xs"
-          />
+          {!thumbnail &&
+          application.programType === 'CHALLENGE' &&
+          resolveChallengeThumbnail(application.programTitle ?? '') ? (
+            <div className="h-[7.5rem] w-full overflow-hidden md:h-[9rem] md:w-[11rem] md:rounded-xs">
+              <ChallengeThumbnail title={application.programTitle ?? ''} />
+            </div>
+          ) : (
+            <img
+              src={thumbnail}
+              alt="프로그램 썸네일"
+              className="h-[7.5rem] w-full bg-primary-light object-cover md:h-[9rem] md:w-[11rem] md:rounded-xs"
+            />
+          )}
         </HybridLink>
         <div className="flex flex-col justify-between gap-2 py-2">
           <div className="flex w-full flex-col gap-y-0.5">

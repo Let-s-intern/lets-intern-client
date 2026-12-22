@@ -30,6 +30,7 @@ export const useUsageChallenge = (applicationId: number): UsageChallenge => {
       programId: c.challengeId,
       title: c.title ?? '',
       thumbnail: c.thumbnail,
+      isChallenge: true,
       periodText: periodText(c.startDate, c.endDate),
       beginning: c.beginning,
       deadline: c.deadline,
@@ -48,6 +49,7 @@ export const useUsageChallenge = (applicationId: number): UsageChallenge => {
       programId: a.programId as number,
       title: a.programTitle ?? '',
       thumbnail: a.programThumbnail,
+      isChallenge: true,
       periodText: periodText(
         a.programStartDate?.toISOString(),
         a.programEndDate?.toISOString(),

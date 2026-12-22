@@ -126,3 +126,17 @@ describe('CreditListItem 금액 표시', () => {
     expect(screen.queryByText('89,000원')).not.toBeInTheDocument();
   });
 });
+
+describe('CreditListItem 썸네일', () => {
+  it('썸네일이 없는 챌린지는 유형별 기본 썸네일을 쓴다', () => {
+    const { container } = render(
+      <CreditListItem
+        payment={makePayment({ title: '기필코 경험정리 챌린지 38기' })}
+      />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      '/images/challenge-default-thumbnail/experience-summary.png',
+    );
+  });
+});
