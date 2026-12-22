@@ -7,8 +7,6 @@ import type { Profile } from '@/common/doc/schema';
 import {
   Field,
   ImageField,
-  Options,
-  Segmented,
   SwitchRow,
   TextArea,
   TextInput,
@@ -121,25 +119,34 @@ export function ProfileForm() {
         />
       </Field>
       <SizeField value={profile.size} onChange={(size) => set({ size })} />
-      <Options>
-        <SwitchRow
-          label="협업 제안 받기"
-          hint="프로필 아래에 협업 제안 버튼이 생깁니다"
-          checked={profile.proposal}
-          onChange={(proposal) => set({ proposal })}
-        />
-        {profile.proposal && (
-          <Segmented
-            label="제안 대상"
-            value={profile.proposalTarget}
-            onChange={(proposalTarget) => set({ proposalTarget })}
-            choices={[
-              { id: 'brand', name: '브랜드만 받기' },
-              { id: 'anyone', name: '누구에게나 받기' },
-            ]}
-          />
-        )}
-      </Options>
+      <SwitchRow
+        label="협업 제안 버튼"
+        hint="켜면 프로필 아래에 제안을 받는 버튼이 생깁니다"
+        checked={profile.proposal}
+        onChange={(proposal) => set({ proposal })}
+      />
+      {profile.proposal && (
+        <>
+          <Field label="버튼 이름">
+            <TextInput
+              label="협업 제안 버튼 이름"
+              maxLength={30}
+              placeholder="협업 제안"
+              value={profile.proposalButton}
+              onChange={(proposalButton) => set({ proposalButton })}
+            />
+          </Field>
+          <Field label="안내 문구" hint="버튼을 누르면 열리는 창에 보입니다">
+            <TextArea
+              label="협업 제안 안내 문구"
+              maxLength={300}
+              placeholder="비워 두면 표시하지 않습니다"
+              value={profile.proposalText}
+              onChange={(proposalText) => set({ proposalText })}
+            />
+          </Field>
+        </>
+      )}
     </div>
   );
 }

@@ -254,8 +254,11 @@ export const profileSchema = z.object({
   title: text(100),
   description: text(1000),
   size: z.enum(['s', 'm', 'l']).default('s'),
-  proposal: flag(true),
-  proposalTarget: z.enum(['brand', 'anyone']).default('brand'),
+  proposal: flag(),
+  /** 비어 있으면 '협업 제안' */
+  proposalButton: text(30),
+  /** 비어 있으면 보여주지 않는다 */
+  proposalText: text(300),
 });
 
 export const settingsSchema = z.object({

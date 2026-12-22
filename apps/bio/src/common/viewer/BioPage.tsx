@@ -112,7 +112,8 @@ function ProfileHeader({
           onClick={onProposal}
           className="relative mt-5 flex h-[38px] items-center gap-1 rounded-[14px] bg-white px-3 text-base font-medium text-[#111]"
         >
-          <Mail size={17} strokeWidth={1.8} /> 협업 제안
+          <Mail size={17} strokeWidth={1.8} />{' '}
+          {profile.proposalButton || '협업 제안'}
         </button>
       )}
     </header>
@@ -449,12 +450,8 @@ export function BioPage({
         )}
         {dialog === 'proposal' && (
           <Sheet
-            title="협업 제안"
-            description={
-              profile.proposalTarget === 'brand'
-                ? '브랜드와 기업의 제안을 받고 있습니다'
-                : undefined
-            }
+            title={profile.proposalButton || '협업 제안'}
+            description={profile.proposalText}
             hero={dialogAvatar}
             onClose={() => setDialog(null)}
           >
