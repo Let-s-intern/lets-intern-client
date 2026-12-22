@@ -171,7 +171,7 @@ export function SettingsModal({
             onChange={(favicon) => set({ favicon })}
           />
         </Item>
-        <Item title="SNS 공유 데이터">
+        <Item title="SNS 공유 데이터 (오픈그래프)">
           <Field label="제목">
             <TextInput
               label="공유 제목"
