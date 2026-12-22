@@ -303,7 +303,13 @@ export function BioPage({
             className="fixed inset-0 hidden overflow-hidden sm:block"
             aria-hidden
           >
-            <div className="size-full" style={outerOf(design)} />
+            <div
+              className="size-full"
+              style={outerOf(
+                design,
+                profile.layout === 'center' ? '' : profile.cover,
+              )}
+            />
           </div>
         )}
         <Content
@@ -311,7 +317,7 @@ export function BioPage({
             'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
             preview
               ? 'flex-1'
-              : 'min-h-screen sm:min-h-[calc(100vh-66px)] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
+              : 'min-h-screen sm:min-h-[calc(100vh-66px)] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/55%),0_0_0_15px_rgb(15_20_40/10%),0_20px_80px_rgb(10_15_40/24%)]',
           )}
         >
           <div

@@ -254,11 +254,21 @@ export function presetOf(id: string): Background {
 }
 
 /** 큰 화면에서 휴대폰 틀 바깥에 까는 배경. */
-export function outerOf(design: Design): CSSProperties {
+export function outerOf(design: Design, cover = ''): CSSProperties {
   const { kind, color, preset } = design.background;
   if (kind === 'preset') return { background: presetOf(preset).outer };
   if (kind === 'color') {
-    return { background: `color-mix(in srgb, ${color} 92%, #6B7A90)` };
+    // 단색을 그대로 깔면 페이지와 바깥이 붙어 보인다. 표지가 있으면 표지 왼쪽 위 색을 번지게 한다
+    if (cover) {
+      return {
+        background: `0 0 / 300% 600% no-repeat url("${encodeURI(cover)}")`,
+        filter: 'blur(80px)',
+        transform: 'scale(1.4)',
+      };
+    }
+    const base = `color-mix(in srgb, ${color} 80%, #4A5676)`;
+    const tint = `color-mix(in srgb, ${design.buttonColor} 16%, ${base})`;
+    return { background: `linear-gradient(160deg, ${base}, ${tint})` };
   }
   return {
     ...backgroundOf(design),
