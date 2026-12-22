@@ -1,4 +1,4 @@
-import type { CouponRegistration } from '@/api/coupon/couponRegistrations';
+import type { CouponUser } from '@/api/coupon/couponUsers';
 import dayjs from '@/lib/dayjs';
 
 export const marketingAgreeToText = (value?: boolean | null) => {
@@ -22,7 +22,7 @@ const HEADERS = [
 const escapeCsvValue = (value: string) =>
   /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 
-export const buildCouponRegistrationCsv = (rows: CouponRegistration[]) =>
+export const buildCouponRegistrationCsv = (rows: CouponUser[]) =>
   [
     HEADERS,
     ...rows.map((row) => [
@@ -39,7 +39,7 @@ export const buildCouponRegistrationCsv = (rows: CouponRegistration[]) =>
 
 export const downloadCouponRegistrationCsv = (
   couponCode: string,
-  rows: CouponRegistration[],
+  rows: CouponUser[],
 ) => {
   // BOM 이 없으면 엑셀이 한글을 깨뜨린다
   const blob = new Blob([`\uFEFF${buildCouponRegistrationCsv(rows)}`], {

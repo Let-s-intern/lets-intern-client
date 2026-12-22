@@ -20,6 +20,8 @@ interface Coupon {
   name: string;
   /** 유저가 코드를 직접 등록한 건수. 서버 배포 전에는 오지 않는다 */
   registrationCount?: number | null;
+  /** 이 쿠폰으로 결제한(취소 제외) 서로 다른 유저 수. 서버 배포 전에는 오지 않는다 */
+  usedUserCount?: number | null;
 }
 
 const Coupons = () => {

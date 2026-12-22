@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
 import { IoCloseOutline } from 'react-icons/io5';
 import { Link } from 'react-router-dom';
 
-import { useCouponRegistrationsQuery } from '@/api/coupon/couponRegistrations';
+import { useCouponUsersQuery } from '@/api/coupon/couponUsers';
 import {
   downloadCouponRegistrationCsv,
   formatRegisteredAt,
@@ -19,8 +19,8 @@ const BODY_CELL = 'px-3 py-2 text-zinc-600';
 
 /** 쿠폰 코드를 직접 등록한 유저 목록. 결제·수강 이력으로 발급 대상이 된 유저는 나오지 않는다. */
 const CouponRegistrationsDialog = ({ coupon, onClose }: Props) => {
-  const { data, isLoading, error } = useCouponRegistrationsQuery(coupon.id);
-  const registrations = data ?? [];
+  const { data, isLoading, error } = useCouponUsersQuery(coupon.id);
+  const registrations = data?.userList ?? [];
 
   return (
     <Dialog open onClose={onClose} maxWidth="md" fullWidth>
