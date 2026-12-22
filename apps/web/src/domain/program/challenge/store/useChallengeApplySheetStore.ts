@@ -16,6 +16,9 @@ interface ChallengeApplySheetState {
   /** '템플릿으로 혼자' 선택 여부. 가격·하단 바·상세 본문이 가이드북으로 바뀐다 (LC-3631) */
   isTemplateMode: boolean;
   setTemplateMode: (isTemplateMode: boolean) => void;
+  /** 가이드북 모드에서 고른 가이드북 버전. null 이면 지금 챌린지 버전에 맞는 것을 보인다 */
+  templateGuidebookId: number | null;
+  setTemplateGuidebookId: (templateGuidebookId: number | null) => void;
   /**
    * 참여 대상·시작일을 바꿔 다음 페이지로 갈 때 맨 위로 올리지 않도록 표시한다.
    * 다음 페이지의 ChallengeScrollToTop 이 한 번 읽고 지운다 (LC-3632)
@@ -45,7 +48,12 @@ export const useChallengeApplySheetStore = create<ChallengeApplySheetState>(
     close: () => set({ isOpen: false }),
     setPlan: (plan) => set({ plan }),
     isTemplateMode: false,
-    setTemplateMode: (isTemplateMode) => set({ isTemplateMode }),
+    // 모드를 바꾸면 고른 가이드북 버전을 비워, 다시 들어올 때 지금 챌린지 버전에 맞춘다
+    setTemplateMode: (isTemplateMode) =>
+      set({ isTemplateMode, templateGuidebookId: null }),
+    templateGuidebookId: null,
+    setTemplateGuidebookId: (templateGuidebookId) =>
+      set({ templateGuidebookId }),
     keepScroll: false,
     keepScrollOnNextPage: () => set({ keepScroll: true }),
     isNotiOpen: false,

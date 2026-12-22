@@ -90,7 +90,12 @@ export const useChallengeApplyPanel = ({
     selectedPlan ?? cheapestPlan,
   );
 
-  const { guidebook } = useTemplateGuidebook(challenge.challengeType);
+  const {
+    guidebook,
+    guidebookId,
+    options: guidebookOptions,
+    selectGuidebook,
+  } = useTemplateGuidebook(challenge);
 
   const isTemplateMode = useChallengeApplySheetStore(
     (state) => state.isTemplateMode,
@@ -106,20 +111,33 @@ export const useChallengeApplyPanel = ({
     setSheetPlan(cheapestPlan);
   }, [cheapestPlan, setSheetPlan]);
 
-  /* 참여 대상 = 버전 (LC-3247). 고르면 해당 버전 URL 로 이동한다 */
-  const targetOptions: TargetOption[] = [...(challenge.versionList ?? [])]
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((version) => ({
-      key: String(version.challengeVersionId),
-      label: version.title,
-      selected: version.challengeVersionId === currentVersionId,
-      href: getProgramPathname({
-        programType: 'challenge',
-        id: numericChallengeId,
-        title: version.programTitle ?? challenge.title ?? '',
-        challengeVersionId: version.challengeVersionId,
-      }),
-    }));
+  /*
+   * 참여 대상 = 버전 (LC-3247). 고르면 해당 버전 URL 로 이동한다.
+   * 가이드북 모드에서 가이드북 버전이 둘 이상이면 챌린지 버전 대신 가이드북 버전을 고른다.
+   * 가이드북 버전은 챌린지 버전과 따로라 페이지를 옮기지 않고 가이드북만 바꾼다
+   */
+  const targetOptions: TargetOption[] =
+    showTemplate && guidebookOptions.length > 1
+      ? guidebookOptions.map((option) => ({
+          key: `guidebook-${option.guidebookId}`,
+          label: option.label,
+          selected: option.guidebookId === guidebookId,
+          href: '',
+          onSelect: () => selectGuidebook(option.guidebookId),
+        }))
+      : [...(challenge.versionList ?? [])]
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((version) => ({
+            key: String(version.challengeVersionId),
+            label: version.title,
+            selected: version.challengeVersionId === currentVersionId,
+            href: getProgramPathname({
+              programType: 'challenge',
+              id: numericChallengeId,
+              title: version.programTitle ?? challenge.title ?? '',
+              challengeVersionId: version.challengeVersionId,
+            }),
+          }));
 
   const currentVersionTitle =
     challenge.versionList?.find(
