@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { themeVars } from '@/common/viewer/theme';
 import {
   type Block,
   blockData,
@@ -20,11 +21,31 @@ const block = <T extends BlockType>(type: T, data: object, extra = {}) =>
   }) as Block;
 
 describe('문서 스키마', () => {
-  it('블럭 17종이 저장 후 다시 읽어도 같다', () => {
+  it('블럭 24종이 저장 후 다시 읽어도 같다', () => {
     const doc = createDoc();
-    doc.blocks = (Object.keys(blockData) as BlockType[]).map(createBlock);
-    expect(doc.blocks).toHaveLength(17);
+    doc.blocks = (Object.keys(blockData) as BlockType[]).map((type) =>
+      createBlock(type),
+    );
+    expect(doc.blocks).toHaveLength(24);
     expect(docSchema.parse(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
+  });
+
+  it('빨간 버튼에는 흰 글자, 밝은 버튼에는 검은 글자를 쓴다', () => {
+    const on = (buttonColor: string) =>
+      (
+        themeVars({ ...createDoc().design, buttonColor }) as Record<
+          string,
+          string
+        >
+      )['--on-btn'];
+    expect(on('#D63A55')).toBe('#FFFFFF');
+    expect(on('#C9FF5B')).toBe('#111111');
+  });
+
+  it('텍스트 블럭 글자색은 비우거나 색 코드만 받는다', () => {
+    expect(blockData.text.parse({}).color).toBe('');
+    expect(blockData.text.safeParse({ color: '#4D55F5' }).success).toBe(true);
+    expect(blockData.text.safeParse({ color: 'red;x:y' }).success).toBe(false);
   });
 
   it('스크립트에 들어가는 추적 ID 는 정해진 형식만 받는다', () => {
@@ -124,7 +145,9 @@ describe('공개 여부', () => {
       block('file', { title: '자료', files, collect: { email: true } }),
       block('file', { title: '공개 자료', files }),
     ];
+    doc.settings.shortLinks = [{ from: 'https://a.com', to: 'https://b.co/1' }];
     const out = toPublicDoc(doc, at);
+    expect(out.settings.shortLinks).toEqual([]);
     expect(out.blocks).toHaveLength(3);
     expect(JSON.stringify(out.blocks[1])).not.toContain('secret');
     expect(JSON.stringify(out.blocks[2])).toContain('secret');

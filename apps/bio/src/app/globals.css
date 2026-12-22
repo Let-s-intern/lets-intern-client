@@ -91,11 +91,11 @@
 .bio-active-inset::before {
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: 2px;
   z-index: 5;
   pointer-events: none;
-  border: 8px solid rgb(72 129 247 / 50%);
-  border-radius: 42px 42px 20px 20px;
+  border: 3px solid rgb(72 129 247 / 80%);
+  border-radius: 45px 45px 16px 16px;
   animation: bio-active 1.2s ease-in-out infinite alternate;
 }
 .bio-topbar {
@@ -110,11 +110,11 @@
 .bio-active::before {
   content: '';
   position: absolute;
-  inset: -9px;
+  inset: -5px;
   z-index: 5;
   pointer-events: none;
-  border: 8px solid rgb(72 129 247 / 50%);
-  border-radius: 20px;
+  border: 3px solid rgb(72 129 247 / 80%);
+  border-radius: 17px;
   animation: bio-active 1.2s ease-in-out infinite alternate;
 }
 @keyframes bio-active {

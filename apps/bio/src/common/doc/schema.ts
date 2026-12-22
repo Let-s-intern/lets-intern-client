@@ -23,7 +23,42 @@ const listLayout = z
   .enum(['list', 'grid2', 'grid3', 'carousel1', 'carousel2'])
   .default('list');
 
+/** 렛츠커리어 서버에서 목록을 자동으로 가져오는 블럭 */
+export const FEED_TYPES = [
+  'challenge',
+  'live',
+  'mentoring',
+  'vod',
+  'guidebook',
+  'blog',
+  'library',
+] as const;
+export type FeedType = (typeof FEED_TYPES)[number];
+
+const feed = z.object({
+  title: text(200),
+  layout: z
+    .enum(['large', 'list', 'grid2', 'grid3', 'carousel1', 'carousel2'])
+    .default('large'),
+  count: z.number().int().min(1).max(20).default(3),
+  /** 켜면 picked 에 고른 것만, 끄면 앞에서부터 count 개를 자동으로 보여준다 */
+  pick: flag(),
+  picked: list(z.string().max(64), 200),
+  /** 자동일 때 뺄 항목의 id. 직접 선택이 생기기 전에 숨긴 것이 남아 있다 */
+  hidden: list(z.string().max(64), 200),
+  /** 마감일, 가격 */
+  info: flag(true),
+  more: flag(true),
+});
+
 export const blockData = {
+  challenge: feed,
+  live: feed,
+  mentoring: feed,
+  vod: feed,
+  guidebook: feed,
+  blog: feed,
+  library: feed,
   link: z.object({
     ...linkFields,
     layout: z.enum(['small', 'medium', 'large']).default('small'),
@@ -48,6 +83,12 @@ export const blockData = {
     layout: z.enum(['basic', 'toggle']).default('basic'),
     align: z.enum(['left', 'center', 'right']).default('center'),
     size: z.enum(['s', 'm', 'l']).default('s'),
+    /** 비어 있으면 페이지 디자인을 따른다 */
+    color: z
+      .string()
+      .regex(/^(#[0-9a-fA-F]{6})?$/)
+      .default(''),
+    font: text(40),
   }),
   gallery: z.object({
     images: list(z.object({ id, src: text() }), 30),
@@ -222,8 +263,11 @@ export const profileSchema = z.object({
   title: text(100),
   description: text(1000),
   size: z.enum(['s', 'm', 'l']).default('s'),
-  proposal: flag(true),
-  proposalTarget: z.enum(['brand', 'anyone']).default('brand'),
+  proposal: flag(),
+  /** 비어 있으면 '협업 제안' */
+  proposalButton: text(30),
+  /** 비어 있으면 보여주지 않는다 */
+  proposalText: text(300),
 });
 
 export const settingsSchema = z.object({
@@ -248,7 +292,11 @@ export const settingsSchema = z.object({
   utmSource: text(100),
   utmCampaign: text(100),
   /** 페이지 주소를 줄인 단축 URL. from 이 지금 주소와 다르면 옛 주소의 것이다 */
-  shortUrl: z.object({ from: text(), to: text() }).default({}),
+  shortUrl: z
+    .object({ from: text(), to: text(), shown: flag(true) })
+    .default({}),
+  /** 단축 URL 로 바꾼 링크들. 토글을 끄면 원래 주소(from)로 되돌린다 */
+  shortLinks: list(z.object({ from: text(), to: text() }), 500),
   searchable: flag(true),
   linkTarget: z.enum(['new', 'same']).default('new'),
 });
@@ -280,8 +328,12 @@ export function newId(): string {
   return crypto.randomUUID().slice(0, 12);
 }
 
-export function createBlock<T extends BlockType>(type: T): Block {
-  const data: Record<string, unknown> = {};
+/** 새 블럭. 처음 내용을 정해 주면 그대로 채운다. */
+export function createBlock<T extends BlockType>(
+  type: T,
+  initial: Record<string, unknown> = {},
+): Block {
+  const data: Record<string, unknown> = { ...initial };
   if (type === 'sns') {
     data.items = [{ id: newId(), channel: 'instagram', value: '' }];
   }

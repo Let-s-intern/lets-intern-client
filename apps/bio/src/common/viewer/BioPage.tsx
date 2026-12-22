@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { Bell, Mail, Share } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LogoMark, Wordmark } from '@/common/brand/Logo';
+import { type Feeds, feedItems, isFeedBlock } from '@/common/doc/feed';
 import { PersonShape } from '@/common/doc/icons';
 import { searchText } from '@/common/doc/label';
 import type { BioDoc, Block, Profile } from '@/common/doc/schema';
@@ -11,7 +12,7 @@ import { utmOf } from '@/common/doc/url';
 import { missingReason } from '@/common/doc/visibility';
 import { BackgroundEffect } from './BackgroundEffect';
 import { BlockView, Placeholder } from './BlockView';
-import { type GuestbookEntry, ViewerContext } from './context';
+import { type GuestbookEntry, useViewer, ViewerContext } from './context';
 import { Img, Sheet, TrackedLink } from './parts';
 import { SharePanel } from './SharePanel';
 import { StickerLayer } from './Sticker';
@@ -51,7 +52,6 @@ function ProfileHeader({
   onProposal: () => void;
 }) {
   const { layout, cover } = profile;
-  const banner = layout === 'banner' || layout === 'cover';
   return (
     <header className="relative flex flex-col items-center pb-5 text-center">
       {layout === 'backdrop' && (
@@ -64,14 +64,27 @@ function ProfileHeader({
           )}
         </div>
       )}
-      {banner && (
-        <div
-          className={clsx(
-            'w-full bg-black/10',
-            layout === 'cover' ? 'h-[240px]' : 'h-[150px]',
+      {(layout === 'banner' || layout === 'cover') && (
+        // 아래쪽이 페이지 배경으로 스며든다
+        <div className="w-full [mask-image:linear-gradient(#000_calc(100%-96px),transparent)]">
+          {cover ? (
+            <Img
+              src={cover}
+              className={clsx(
+                'w-full object-cover',
+                layout === 'cover'
+                  ? 'max-h-[440px] min-h-[240px]'
+                  : 'h-[210px]',
+              )}
+            />
+          ) : (
+            <div
+              className={clsx(
+                'bg-black/10',
+                layout === 'cover' ? 'h-[240px]' : 'h-[210px]',
+              )}
+            />
           )}
-        >
-          {cover && <Img src={cover} className="size-full object-cover" />}
         </div>
       )}
       {layout !== 'cover' && (
@@ -79,8 +92,8 @@ function ProfileHeader({
           profile={profile}
           className={clsx(
             'relative size-[96px] rounded-[38px]',
-            banner
-              ? '-mt-11 ring-4 ring-white'
+            layout === 'banner'
+              ? '-mt-[74px] ring-4 ring-white'
               : 'mt-[63px] border border-white/70',
           )}
         />
@@ -111,7 +124,8 @@ function ProfileHeader({
           onClick={onProposal}
           className="relative mt-5 flex h-[38px] items-center gap-1 rounded-[14px] bg-white px-3 text-base font-medium text-[#111]"
         >
-          <Mail size={17} strokeWidth={1.8} /> 협업 제안
+          <Mail size={17} strokeWidth={1.8} />{' '}
+          {profile.proposalButton || '협업 제안'}
         </button>
       )}
     </header>
@@ -125,6 +139,7 @@ function NoticeBar({
   block: Block<'notice'>;
   onClose: () => void;
 }) {
+  const { preview } = useViewer();
   const { text, url, layout } = block.data;
   if (layout === 'popup') {
     return (
@@ -148,7 +163,10 @@ function NoticeBar({
     <TrackedLink
       url={url}
       blockId={block.id}
-      className="relative z-20 block truncate px-5 py-3 text-center text-sm font-semibold"
+      className={clsx(
+        'relative z-20 block truncate px-5 py-3 text-center text-sm font-semibold',
+        preview && 'first:pt-11',
+      )}
       style={{ background: 'var(--btn)', color: 'var(--on-btn)' }}
     >
       {text}
@@ -161,6 +179,7 @@ export interface BioPageProps {
   pageId: string;
   url: string;
   guestbook: GuestbookEntry[];
+  feeds: Feeds;
   track?: (blockId: string, item?: string) => void;
   /** 편집기 미리보기 */
   preview?: {
@@ -177,6 +196,7 @@ export function BioPage({
   pageId,
   url,
   guestbook,
+  feeds,
   track = noop,
   preview,
 }: BioPageProps) {
@@ -204,12 +224,25 @@ export function BioPage({
       settings,
       utm: utmOf(settings, new URL(url).pathname.slice(1)),
       guestbook,
+      feeds,
       track,
     }),
-    [pageId, preview, design, settings, url, guestbook, track],
+    [pageId, preview, design, settings, url, guestbook, feeds, track],
   );
   const canShare = design.share === 'both' || design.share === 'share';
   const canSubscribe = design.share === 'both' || design.share === 'subscribe';
+  const reasonOf = (b: Block) =>
+    isFeedBlock(b) && !feedItems(b, feeds).length
+      ? b.data.pick && !b.data.picked.length
+        ? '보여줄 항목을 켜 주세요'
+        : '지금 보여줄 항목이 없습니다'
+      : missingReason(b);
+  const textOf = (b: Block) =>
+    isFeedBlock(b)
+      ? [b.data.title, ...feedItems(b, feeds).map((i) => i.title)]
+          .join(' ')
+          .toLowerCase()
+      : searchText(b);
   const word = query.trim().toLowerCase();
   const notices = blocks.filter(
     (b): b is Block<'notice'> => b.type === 'notice' && !missingReason(b),
@@ -218,7 +251,7 @@ export function BioPage({
     (b) =>
       // 미완성 공지는 다른 블럭처럼 목록에 자리만 보여준다
       (b.type !== 'notice' || missingReason(b)) &&
-      (!word || b.type === 'search' || searchText(b).includes(word)),
+      (!word || b.type === 'search' || textOf(b).includes(word)),
   );
   const dialogAvatar = (
     <Avatar profile={profile} className="size-[90px] rounded-[35px]" />
@@ -261,7 +294,7 @@ export function BioPage({
       <div
         className={clsx(
           'relative',
-          preview ? 'flex min-h-full flex-col' : 'min-h-screen',
+          preview ? 'flex min-h-full flex-col' : 'min-h-screen sm:pt-[66px]',
         )}
         style={themeVars(design)}
       >
@@ -270,15 +303,21 @@ export function BioPage({
             className="fixed inset-0 hidden overflow-hidden sm:block"
             aria-hidden
           >
-            <div className="size-full" style={outerOf(design)} />
+            <div
+              className="size-full"
+              style={outerOf(
+                design,
+                profile.layout === 'center' ? '' : profile.cover,
+              )}
+            />
           </div>
         )}
         <Content
           className={clsx(
-            'relative mx-auto w-full max-w-[473px] pb-16',
+            'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
             preview
               ? 'flex-1'
-              : 'min-h-screen sm:mt-[60px] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
+              : 'min-h-screen sm:min-h-[calc(100vh-66px)] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/55%),0_0_0_15px_rgb(15_20_40/10%),0_20px_80px_rgb(10_15_40/24%)]',
           )}
         >
           <div
@@ -318,7 +357,7 @@ export function BioPage({
               ref={top}
               className={clsx(
                 'absolute inset-x-0 z-20 flex justify-between px-[18px] pt-[18px]',
-                !preview && 'sm:px-7 sm:pt-7',
+                !preview && 'sm:px-8 sm:pt-[25px]',
               )}
             >
               {shareButton}
@@ -342,7 +381,12 @@ export function BioPage({
             )}
           </div>
           {scrolled && design.scrollMenu !== 'none' && (
-            <div className="bio-topbar fixed inset-x-0 top-3 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl [&_button]:bg-transparent">
+            <div
+              className={clsx(
+                'bio-topbar fixed inset-x-0 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl [&_button]:bg-transparent',
+                preview ? 'top-[46px]' : 'top-3',
+              )}
+            >
               {shareButton}
               <span className="flex min-w-0 items-center gap-2">
                 {design.scrollMenu === 'profile' && (
@@ -365,7 +409,7 @@ export function BioPage({
             )}
           >
             {others.map((block) => {
-              const reason = missingReason(block);
+              const reason = reasonOf(block);
               if (reason && !preview) return null;
               return (
                 <div
@@ -391,7 +435,7 @@ export function BioPage({
             )}
           </div>
           {design.logo === 'image' && design.logoImage && (
-            <div className="relative mt-12 flex justify-center">
+            <div className="relative mt-auto flex justify-center pt-12">
               <Img
                 src={design.logoImage}
                 alt="로고"
@@ -400,7 +444,7 @@ export function BioPage({
             </div>
           )}
           {design.logo === 'brand' && (
-            <div className="relative mt-14 flex justify-center">
+            <div className="relative mt-auto flex justify-center pt-14">
               <span className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-semibold text-[#111]">
                 <LogoMark size={18} /> <Wordmark />
               </span>
@@ -435,12 +479,8 @@ export function BioPage({
         )}
         {dialog === 'proposal' && (
           <Sheet
-            title="협업 제안"
-            description={
-              profile.proposalTarget === 'brand'
-                ? '브랜드와 기업의 제안을 받고 있습니다'
-                : undefined
-            }
+            title={profile.proposalButton || '협업 제안'}
+            description={profile.proposalText}
             hero={dialogAvatar}
             onClose={() => setDialog(null)}
           >

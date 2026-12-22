@@ -1,6 +1,6 @@
 'use client';
 
-import { BLOCK_META } from '@/common/doc/blockMeta';
+import { BLOCK_META, CATEGORIES } from '@/common/doc/blockMeta';
 import type { Block, BlockType } from '@/common/doc/schema';
 import { DateHour, nowKst } from '@/common/ui/DateHour';
 import { Field, Toggle } from '@/common/ui/form';
@@ -39,7 +39,7 @@ export function BlockPicker({
 }) {
   return (
     <Modal title="블럭 추가" wide onClose={onClose}>
-      {(['콘텐츠', '커뮤니케이션'] as const).map((category) => (
+      {CATEGORIES.map((category) => (
         <section key={category} className="mb-9">
           <h3 className="mb-3 px-[10px] text-base">{category}</h3>
           <div className="grid grid-cols-2 gap-y-[10px] md:grid-cols-4">

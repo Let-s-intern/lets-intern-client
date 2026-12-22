@@ -1,5 +1,6 @@
 'use client';
 
+import { isFeedBlock } from '@/common/doc/feed';
 import type { Block } from '@/common/doc/schema';
 import {
   CustomerForm,
@@ -18,6 +19,7 @@ import {
   TextForm,
   VideoForm,
 } from './forms/content';
+import { FeedForm } from './forms/feed';
 import { ContactForm, GroupForm, LinkForm, SnsForm } from './forms/links';
 
 export function BlockForm({
@@ -27,6 +29,7 @@ export function BlockForm({
   block: Block;
   set: (patch: object) => void;
 }) {
+  if (isFeedBlock(block)) return <FeedForm block={block} set={set} />;
   switch (block.type) {
     case 'link':
       return <LinkForm block={block} set={set} />;

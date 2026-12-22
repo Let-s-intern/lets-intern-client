@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { toPublicDoc } from '@/common/doc/visibility';
 import { PublicPage } from '@/common/viewer/PublicPage';
+import { getFeeds } from '@/domain/feed/server/feed';
 import { getPageBySlug } from '@/domain/page/server/repo';
 import { listGuestbook } from '@/domain/submission/server/submission';
 import { getDb } from '@/lib/db';
@@ -45,12 +46,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const page = await load((await params).slug);
   if (!page) notFound();
+  const doc = toPublicDoc(page.doc);
+  const [guestbook, feeds] = await Promise.all([
+    getDb().then((db) => listGuestbook(db, page.id)),
+    getFeeds(doc),
+  ]);
   return (
     <PublicPage
-      doc={toPublicDoc(page.doc)}
+      doc={doc}
       pageId={page.id}
       url={`${originOf(await headers())}/${page.slug}`}
-      guestbook={await listGuestbook(await getDb(), page.id)}
+      guestbook={guestbook}
+      feeds={feeds}
     />
   );
 }

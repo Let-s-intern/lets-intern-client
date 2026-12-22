@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { Feeds } from '@/common/doc/feed';
 import type { BioDoc, Block } from '@/common/doc/schema';
 
 export type SaveStatus = 'saved' | 'saving' | 'error' | 'conflict';
@@ -18,6 +19,7 @@ interface EditorValue {
   slug: string;
   setSlug: (slug: string) => void;
   doc: BioDoc;
+  feeds: Feeds;
   update: (change: (draft: BioDoc) => void) => void;
   updateBlock: (id: string, change: (draft: Block) => void) => void;
   status: SaveStatus;
@@ -38,9 +40,11 @@ const DELAY = 800;
 
 export function EditorProvider({
   page,
+  feeds,
   children,
 }: {
   page: { id: string; slug: string; doc: BioDoc; version: number };
+  feeds: Feeds;
   children: React.ReactNode;
 }) {
   const [doc, setDoc] = useState(page.doc);
@@ -115,6 +119,7 @@ export function EditorProvider({
       slug,
       setSlug,
       doc,
+      feeds,
       update,
       updateBlock,
       status,
@@ -122,7 +127,7 @@ export function EditorProvider({
       activeId,
       setActiveId,
     }),
-    [page.id, slug, doc, update, updateBlock, status, flush, activeId],
+    [page.id, slug, doc, feeds, update, updateBlock, status, flush, activeId],
   );
   return (
     <EditorContext.Provider value={value}>{children}</EditorContext.Provider>

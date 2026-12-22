@@ -2,6 +2,7 @@
 
 import { FaCircleExclamation } from 'react-icons/fa6';
 import { metaOf } from '@/common/doc/blockMeta';
+import { isFeedBlock } from '@/common/doc/feed';
 import type { Block } from '@/common/doc/schema';
 import {
   CustomerBlock,
@@ -19,7 +20,13 @@ import {
   TextBlock,
   VideoBlock,
 } from './blocks/content';
-import { ContactBlock, GroupBlock, LinkBlock, SnsBlock } from './blocks/links';
+import {
+  ContactBlock,
+  FeedBlock,
+  GroupBlock,
+  LinkBlock,
+  SnsBlock,
+} from './blocks/links';
 
 export function BlockView({
   block,
@@ -30,6 +37,7 @@ export function BlockView({
   query: string;
   onQuery: (value: string) => void;
 }) {
+  if (isFeedBlock(block)) return <FeedBlock block={block} />;
   switch (block.type) {
     case 'link':
       return <LinkBlock block={block} />;

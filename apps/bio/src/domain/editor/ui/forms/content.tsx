@@ -1,11 +1,13 @@
 'use client';
 
+import clsx from 'clsx';
 import { AlignCenter, AlignLeft, AlignRight, Plus, X } from 'lucide-react';
 import { useId } from 'react';
 import { type Block, type Collect, newId } from '@/common/doc/schema';
 import {
   CheckBox,
   ChoiceCards,
+  ColorPicker,
   Field,
   ImageField,
   Options,
@@ -15,7 +17,9 @@ import {
   TextInput,
   UploadButton,
 } from '@/common/ui/form';
+import { Select } from '@/common/ui/Select';
 import { SortableList } from '@/common/ui/SortableList';
+import { FONTS } from '@/common/viewer/theme';
 import { LayoutIcon } from '../LayoutIcon';
 import {
   AddButton,
@@ -25,6 +29,11 @@ import {
   RemoveButton,
 } from './links';
 import { UrlField } from './UrlField';
+
+const FONT_OPTIONS = [
+  { id: '', name: '페이지 설정' },
+  ...FONTS.map(({ id, name }) => ({ id, name })),
+];
 
 const SIZES = [
   { id: 's', name: '소' },
@@ -180,7 +189,7 @@ const ALIGNS = [
 ] as const;
 
 export function TextForm({ block, set }: FormProps<Block<'text'>>) {
-  const { title, body, layout, align, size } = block.data;
+  const { title, body, layout, align, size, color, font } = block.data;
   return (
     <>
       <Field label="대표문구">
@@ -234,6 +243,44 @@ export function TextForm({ block, set }: FormProps<Block<'text'>>) {
           />
         </Field>
         <SizeField value={size} onChange={(value) => set({ size: value })} />
+        <Field label="폰트">
+          <Select
+            label="폰트"
+            value={font}
+            options={FONT_OPTIONS}
+            onChange={(value) => set({ font: value })}
+          />
+        </Field>
+        <Field label="글자색">
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              aria-pressed={!color}
+              onClick={() => set({ color: '' })}
+              className={clsx(
+                'h-12 rounded-[8px] border text-sm font-semibold',
+                color ? 'border-line text-sub' : 'border-black',
+              )}
+            >
+              페이지 설정
+            </button>
+            <ColorPicker
+              label="글자색 직접 선택"
+              value={color || '#4D55F5'}
+              className={clsx(
+                'flex h-12 items-center justify-center gap-2 rounded-[8px] border !bg-none text-sm font-semibold',
+                color ? 'border-black' : 'border-line text-sub',
+              )}
+              onChange={(value) => set({ color: value })}
+            >
+              <span
+                className="size-5 rounded-full border border-black/10"
+                style={{ background: color || '#4D55F5' }}
+              />
+              직접 선택
+            </ColorPicker>
+          </div>
+        </Field>
       </Options>
     </>
   );

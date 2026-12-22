@@ -3,13 +3,14 @@ import { isLoggedIn } from '@/domain/auth/server/session';
 import { getPage } from '@/domain/page/server/repo';
 import { recordEvent } from '@/domain/report/server/report';
 import { isBot, toChannel, toDevice } from '@/domain/report/utils/channel';
+import { isScrollStep } from '@/domain/report/utils/scroll';
 import { getDb } from '@/lib/db';
 import { readBody } from '@/lib/http';
 import { allowHit, clientKey } from '@/lib/rateLimit';
 
 const schema = z.object({
   pageId: z.string().max(64),
-  type: z.enum(['view', 'click', 'leave']),
+  type: z.enum(['view', 'click', 'leave', 'scroll']),
   visitor: z.string().min(8).max(64),
   session: z.string().min(8).max(64),
   blockId: z.string().max(64).optional(),
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
   if (!(await allowHit(db, `track:${clientKey(headers)}`, 300, 60_000))) {
     return done();
   }
+  if (input.type === 'scroll' && !isScrollStep(input.item)) return done();
   if (!(await getPage(db, input.pageId))) return done();
 
   const { referrer, utmSource, ...event } = input;

@@ -2,9 +2,15 @@ import type { ComponentType } from 'react';
 import {
   FaAddressCard,
   FaBorderTopLeft,
+  FaBookOpen,
   FaBullhorn,
+  FaChalkboardUser,
+  FaCirclePlay,
   FaCommentDots,
+  FaComments,
   FaDownload,
+  FaFire,
+  FaGift,
   FaImages,
   FaInstagram,
   FaLink,
@@ -12,6 +18,7 @@ import {
   FaMagnifyingGlass,
   FaMobileScreenButton,
   FaMusic,
+  FaNewspaper,
   FaPaintbrush,
   FaTextHeight,
   FaYoutube,
@@ -19,11 +26,13 @@ import {
 import { CalendarIcon, GroupLinkIcon, type IconProps } from './icons';
 import type { BlockType } from './schema';
 
+export const CATEGORIES = ['렛츠커리어', '콘텐츠', '커뮤니케이션'] as const;
+
 export interface BlockMeta {
   type: BlockType;
   name: string;
   description: string;
-  category: '콘텐츠' | '커뮤니케이션';
+  category: (typeof CATEGORIES)[number];
   icon: ComponentType<IconProps>;
   bg: string;
   fg: string;
@@ -39,7 +48,21 @@ const meta = (
   fg = '#111111',
 ): BlockMeta => ({ type, name, description, category, icon, bg, fg });
 
+const feedMeta = (
+  type: BlockType,
+  name: string,
+  description: string,
+  icon: ComponentType<IconProps>,
+) => meta(type, name, description, '렛츠커리어', icon, '#4D55F5', '#FFFFFF');
+
 export const BLOCK_META: BlockMeta[] = [
+  feedMeta('challenge', '챌린지', '모집 중인 챌린지', FaFire),
+  feedMeta('live', 'LIVE 클래스', '모집 중인 라이브', FaChalkboardUser),
+  feedMeta('mentoring', '1:1 멘토링', '1:1 LIVE 멘토링', FaComments),
+  feedMeta('vod', 'VOD', 'VOD 클래스', FaCirclePlay),
+  feedMeta('guidebook', '가이드북', '판매 중인 가이드북', FaBookOpen),
+  feedMeta('blog', '블로그', '최신 글', FaNewspaper),
+  feedMeta('library', '무료 자료집', '템플릿과 자료', FaGift),
   meta('link', '단일 링크', '링크 하나 강조', '콘텐츠', FaLink, '#4CFF7E'),
   meta(
     'group',

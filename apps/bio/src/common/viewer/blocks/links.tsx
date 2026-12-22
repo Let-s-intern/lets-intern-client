@@ -1,9 +1,10 @@
 'use client';
 
 import clsx from 'clsx';
-import { ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import type { Block, LinkItem } from '@/common/doc/schema';
+import { FEED_INFO, feedItems } from '@/common/doc/feed';
+import type { Block, FeedType, LinkItem } from '@/common/doc/schema';
 import { SNS_CHANNELS, snsHref } from '@/common/doc/sns';
 import { isFilledLink } from '@/common/doc/visibility';
 import { useViewer } from '../context';
@@ -19,7 +20,15 @@ function price(value: string): string {
     : value;
 }
 
-function Details({ data, center }: { data: LinkContent; center?: boolean }) {
+function Details({
+  data,
+  center,
+  large,
+}: {
+  data: LinkContent;
+  center?: boolean;
+  large?: boolean;
+}) {
   // 색을 채운 카드에서는 빨간 글자가 묻히므로 카드 글자색을 그대로 쓴다
   const { design } = useViewer();
   const now = Number(data.price.replace(/,/g, ''));
@@ -42,7 +51,11 @@ function Details({ data, center }: { data: LinkContent; center?: boolean }) {
               style={{
                 background: 'var(--btn)',
                 color: 'var(--on-btn)',
-                outline: '1px solid currentColor',
+                // 카드까지 같은 색으로 채우면 태그 경계가 사라진다
+                outline:
+                  design.buttonScope === 'full'
+                    ? '1px solid currentColor'
+                    : undefined,
               }}
             >
               {tag}
@@ -50,7 +63,14 @@ function Details({ data, center }: { data: LinkContent; center?: boolean }) {
           ))}
         </div>
       )}
-      <p className="line-clamp-2 text-[15px] font-semibold leading-snug">
+      <p
+        className={clsx(
+          'line-clamp-2 leading-snug',
+          large
+            ? 'text-[17px] font-bold tracking-[-0.01em]'
+            : 'text-[15px] font-semibold',
+        )}
+      >
         {data.title}
       </p>
       {data.price && (
@@ -120,16 +140,19 @@ function RowCard({
   );
 }
 
+/** ratio 를 주지 않으면 이미지를 자르지 않고 원본 비율로 보여준다. */
 function ImageCard({
   blockId,
   data,
   item,
   ratio,
+  large,
 }: {
   blockId: string;
   data: LinkContent;
   item?: string;
-  ratio: string;
+  ratio?: string;
+  large?: boolean;
 }) {
   const action = useActionClass();
   return (
@@ -143,11 +166,27 @@ function ImageCard({
       {data.image ? (
         <Img src={data.image} className={clsx('w-full object-cover', ratio)} />
       ) : (
-        <div className={clsx('w-full bg-black/5', ratio)} />
+        <div className={clsx('w-full bg-black/5', ratio ?? 'aspect-[16/9]')} />
       )}
-      <div className="p-3">
-        <Details data={data} />
-      </div>
+      {large ? (
+        <div className="flex items-center gap-3 px-[18px] py-4">
+          <div className="min-w-0 flex-1">
+            <Details data={data} large />
+          </div>
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full"
+            style={{
+              background: 'color-mix(in srgb, currentColor 8%, transparent)',
+            }}
+          >
+            <ArrowUpRight size={17} strokeWidth={2.2} />
+          </span>
+        </div>
+      ) : (
+        <div className="p-3">
+          <Details data={data} />
+        </div>
+      )}
     </TrackedLink>
   );
 }
@@ -155,33 +194,61 @@ function ImageCard({
 export function LinkBlock({ block }: { block: Block<'link'> }) {
   const { data } = block;
   return data.layout === 'large' ? (
-    <ImageCard blockId={block.id} data={data} ratio="aspect-[16/9]" />
+    <ImageCard blockId={block.id} data={data} large />
   ) : (
     <RowCard blockId={block.id} data={data} large={data.layout === 'medium'} />
+  );
+}
+
+/** 링크 여러 개를 고른 배치로 늘어놓는다. ratio 를 주면 배치와 상관없이 그 비율로 자른다. */
+function Cards({
+  blockId,
+  items,
+  layout,
+  ratio,
+}: {
+  blockId: string;
+  items: LinkItem[];
+  layout: Block<FeedType>['data']['layout'];
+  ratio?: string;
+}) {
+  const wide = layout === 'carousel1' || layout === 'large';
+  return (
+    <div
+      className={clsx(
+        (layout === 'list' || layout === 'large') && 'flex flex-col gap-2.5',
+        layout === 'grid2' && 'grid grid-cols-2 gap-2.5',
+        layout === 'grid3' && 'grid grid-cols-3 gap-2',
+        layout.startsWith('carousel') &&
+          'no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2',
+      )}
+    >
+      {items.map((item) => {
+        const props = { blockId, data: item, item: item.title };
+        if (layout === 'list') return <RowCard key={item.id} {...props} />;
+        return (
+          <div
+            key={item.id}
+            className={clsx(
+              layout === 'carousel1' && 'w-[82%] shrink-0 snap-center',
+              layout === 'carousel2' && 'w-[46%] shrink-0 snap-start',
+            )}
+          >
+            <ImageCard
+              {...props}
+              large={wide}
+              ratio={ratio ?? (wide ? 'aspect-[16/9]' : 'aspect-square')}
+            />
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 export function GroupBlock({ block }: { block: Block<'group'> }) {
   const { title, items, layout, collapse } = block.data;
   const [open, setOpen] = useState(!collapse);
-  const cards = items.filter(isFilledLink).map((item) => {
-    const props = { blockId: block.id, data: item, item: item.title };
-    if (layout === 'list') return <RowCard key={item.id} {...props} />;
-    return (
-      <div
-        key={item.id}
-        className={clsx(
-          layout === 'carousel1' && 'w-[82%] shrink-0 snap-center',
-          layout === 'carousel2' && 'w-[46%] shrink-0 snap-start',
-        )}
-      >
-        <ImageCard
-          {...props}
-          ratio={layout === 'carousel1' ? 'aspect-[16/9]' : 'aspect-square'}
-        />
-      </div>
-    );
-  });
   return (
     <section>
       {collapse ? (
@@ -204,18 +271,43 @@ export function GroupBlock({ block }: { block: Block<'group'> }) {
         )
       )}
       {open && (
-        <div
-          className={clsx(
-            collapse && 'mt-2.5',
-            layout === 'list' && 'flex flex-col gap-2.5',
-            layout === 'grid2' && 'grid grid-cols-2 gap-2.5',
-            layout === 'grid3' && 'grid grid-cols-3 gap-2',
-            layout.startsWith('carousel') &&
-              'no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2',
-          )}
-        >
-          {cards}
+        <div className={clsx(collapse && 'mt-2.5')}>
+          <Cards
+            blockId={block.id}
+            items={items.filter(isFilledLink)}
+            layout={layout}
+          />
         </div>
+      )}
+    </section>
+  );
+}
+
+/** 렛츠커리어에서 자동으로 가져온 목록. */
+export function FeedBlock({ block }: { block: Block<FeedType> }) {
+  const { feeds } = useViewer();
+  const { title, layout, more } = block.data;
+  return (
+    <section>
+      {title && (
+        <h2 className="mb-3 text-center text-base font-bold">{title}</h2>
+      )}
+      <Cards
+        blockId={block.id}
+        items={feedItems(block, feeds)}
+        layout={layout}
+        // 썸네일이 모두 4:3 이라 글자가 잘리지 않게 맞춘다
+        ratio="aspect-[4/3]"
+      />
+      {more && (
+        <TrackedLink
+          url={FEED_INFO[block.type].more}
+          blockId={block.id}
+          item="전체 보기"
+          className="mt-2.5 flex items-center justify-center gap-0.5 py-2 text-sm font-semibold"
+        >
+          전체 보기 <ChevronRight size={16} />
+        </TrackedLink>
       )}
     </section>
   );

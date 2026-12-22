@@ -15,6 +15,7 @@ import {
   useActionClass,
 } from '../parts';
 import { SubmitForm, type SubmitResult } from '../SubmitForm';
+import { fontOf } from '../theme';
 
 export function VideoBlock({ block }: { block: Block<'video'> }) {
   const { items, layout, autoplay } = block.data;
@@ -53,7 +54,17 @@ const TITLE_SIZE = { s: 'text-base', m: 'text-xl', l: 'text-[26px]' };
 const BODY_SIZE = { s: 'text-sm', m: 'text-base', l: 'text-lg' };
 
 export function TextBlock({ block }: { block: Block<'text'> }) {
-  const { title, body, layout, align, size } = block.data;
+  const { title, body, layout, align, size, color } = block.data;
+  const font = block.data.font ? fontOf(block.data.font) : null;
+  const style = {
+    ...(color && { color }),
+    ...(font && {
+      fontFamily: `'${font.family}', 'SUIT Variable', sans-serif`,
+    }),
+  };
+  const fontLink = font?.css && (
+    <link rel="stylesheet" href={font.css} precedence="default" />
+  );
   const [open, setOpen] = useState(false);
   const alignClass = {
     left: 'text-left',
@@ -67,7 +78,8 @@ export function TextBlock({ block }: { block: Block<'text'> }) {
   );
   if (layout === 'toggle') {
     return (
-      <div style={cardStyle} className={alignClass}>
+      <div style={{ ...cardStyle, ...style }} className={alignClass}>
+        {fontLink}
         <button
           type="button"
           aria-expanded={open}
@@ -92,7 +104,11 @@ export function TextBlock({ block }: { block: Block<'text'> }) {
     );
   }
   return (
-    <div className={clsx('flex flex-col gap-2 px-1 py-1', alignClass)}>
+    <div
+      style={style}
+      className={clsx('flex flex-col gap-2 px-1 py-1', alignClass)}
+    >
+      {fontLink}
       {title && (
         <h2
           className={clsx(

@@ -229,13 +229,13 @@ export function fontOf(id: string) {
 }
 
 /** 배경색 위에서 더 잘 읽히는 글자색. */
-export function readableOn(hex: string): string {
+export function readableOn(hex: string, limit = 0.179): string {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.179 ? '#111111' : '#FFFFFF';
+  return luminance > limit ? '#111111' : '#FFFFFF';
 }
 
 export function backgroundOf(design: Design): CSSProperties {
@@ -254,11 +254,21 @@ export function presetOf(id: string): Background {
 }
 
 /** 큰 화면에서 휴대폰 틀 바깥에 까는 배경. */
-export function outerOf(design: Design): CSSProperties {
+export function outerOf(design: Design, cover = ''): CSSProperties {
   const { kind, color, preset } = design.background;
   if (kind === 'preset') return { background: presetOf(preset).outer };
   if (kind === 'color') {
-    return { background: `color-mix(in srgb, ${color} 92%, #6B7A90)` };
+    // 단색을 그대로 깔면 페이지와 바깥이 붙어 보인다. 표지가 있으면 표지 왼쪽 위 색을 번지게 한다
+    if (cover) {
+      return {
+        background: `0 0 / 300% 600% no-repeat url("${encodeURI(cover)}")`,
+        filter: 'blur(80px)',
+        transform: 'scale(1.4)',
+      };
+    }
+    const base = `color-mix(in srgb, ${color} 80%, #4A5676)`;
+    const tint = `color-mix(in srgb, ${design.buttonColor} 16%, ${base})`;
+    return { background: `linear-gradient(160deg, ${base}, ${tint})` };
   }
   return {
     ...backgroundOf(design),
@@ -277,7 +287,8 @@ function textColorOf(design: Design): string {
 
 export function themeVars(design: Design): CSSProperties {
   const { shadow, buttonColor, buttonScope } = design;
-  const onButton = readableOn(buttonColor);
+  // 굵은 글자라 빨강, 주황 같은 중간 밝기에서는 흰 글자가 더 잘 보인다
+  const onButton = readableOn(buttonColor, 0.3);
   const full = buttonScope === 'full';
   return {
     '--btn': buttonColor,

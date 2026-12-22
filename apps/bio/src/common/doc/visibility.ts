@@ -87,6 +87,8 @@ function needsForm(block: Block<'file'>): boolean {
 export function toPublicDoc(doc: BioDoc, now = Date.now()): BioDoc {
   return {
     ...doc,
+    // 편집기에서만 쓴다
+    settings: { ...doc.settings, shortLinks: [] },
     blocks: doc.blocks
       .filter(
         (b) => b.visible && isScheduledVisible(b, now) && !missingReason(b),

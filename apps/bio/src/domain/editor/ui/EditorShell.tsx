@@ -26,10 +26,11 @@ import {
 import { Modal } from '@/common/ui/Modal';
 import { BioPage } from '@/common/viewer/BioPage';
 import type { GuestbookEntry } from '@/common/viewer/context';
+import { PhoneFrame } from '@/common/viewer/PhoneFrame';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
-import { PageShortUrl } from './PageShortUrl';
+import { PageShortUrl, usePageAddress } from './PageShortUrl';
 import { SettingsModal, SlugField } from './SettingsModal';
 
 const TABS = [
@@ -98,7 +99,7 @@ function Preview({
   url: string;
   guestbook: GuestbookEntry[];
 }) {
-  const { doc, pageId, activeId, setActiveId, update } = useEditor();
+  const { doc, feeds, pageId, activeId, setActiveId, update } = useEditor();
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
 
@@ -132,40 +133,20 @@ function Preview({
     [activeId, select, moveSticker],
   );
   return (
-    <div className="relative h-[820px] w-[386px] rounded-[58px] bg-gradient-to-br from-[#4A4C55] via-[#17181C] to-[#3A3C44] p-[3px] shadow-[0_2px_6px_rgb(20_30_60/18%),0_30px_60px_-12px_rgb(40_55_100/35%)]">
-      {SIDE_KEYS.map((position) => (
-        <span
-          key={position}
-          className={clsx('absolute w-[3px] bg-[#2B2D33]', position)}
+    <PhoneFrame className="h-[820px] w-[386px]">
+      <div ref={box} className="no-scrollbar h-full overflow-y-auto">
+        <BioPage
+          doc={doc}
+          pageId={pageId}
+          url={url}
+          guestbook={guestbook}
+          feeds={feeds}
+          preview={preview}
         />
-      ))}
-      <div className="size-full rounded-[55px] bg-[#0B0C0E] p-[8px]">
-        {/* transform 이 있어야 안쪽의 fixed 요소가 휴대폰 틀 안에 갇힌다 */}
-        <div
-          className="size-full overflow-hidden rounded-[47px] bg-white"
-          style={{ transform: 'translateZ(0)' }}
-        >
-          <div ref={box} className="no-scrollbar h-full overflow-y-auto">
-            <BioPage
-              doc={doc}
-              pageId={pageId}
-              url={url}
-              guestbook={guestbook}
-              preview={preview}
-            />
-          </div>
-        </div>
       </div>
-    </div>
+    </PhoneFrame>
   );
 }
-
-const SIDE_KEYS = [
-  '-left-[3px] top-[150px] h-[30px] rounded-l-[3px]',
-  '-left-[3px] top-[205px] h-[56px] rounded-l-[3px]',
-  '-left-[3px] top-[275px] h-[56px] rounded-l-[3px]',
-  '-right-[3px] top-[225px] h-[86px] rounded-r-[3px]',
-];
 
 const PHONE = { width: 386, height: 890 };
 
@@ -204,11 +185,12 @@ export function EditorShell({
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
+  const shownUrl = usePageAddress(url);
   const developer = `/admin/developer?from=${pageId}`;
   const close = () => setModal(null);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(shownUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -220,12 +202,12 @@ export function EditorShell({
   const address = (
     <div className="relative z-10 flex h-12 w-[320px] min-w-0 max-w-full items-center gap-3 rounded-full bg-white px-5 text-base font-medium">
       <a
-        href={url}
+        href={shownUrl}
         target="_blank"
         rel="noreferrer"
         className="min-w-0 flex-1 truncate text-accent underline"
       >
-        {copied ? '복사했습니다' : url.replace(/^https?:\/\//, '')}
+        {copied ? '복사했습니다' : shownUrl.replace(/^https?:\/\//, '')}
       </a>
       <button
         type="button"

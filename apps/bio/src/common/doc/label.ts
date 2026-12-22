@@ -1,7 +1,9 @@
+import { isFeedBlock } from './feed';
 import type { Block } from './schema';
 
 /** 편집기 목록과 통계에서 블럭을 알아볼 수 있는 짧은 이름. 없으면 빈 문자열. */
 export function blockLabel(block: Block): string {
+  if (isFeedBlock(block)) return block.data.title;
   switch (block.type) {
     case 'notice':
       return block.data.text;
