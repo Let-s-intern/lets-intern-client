@@ -15,18 +15,27 @@ import {
   Toggle,
 } from '@/common/ui/form';
 import { Modal } from '@/common/ui/Modal';
+import { SortableList } from '@/common/ui/SortableList';
 import { useEditor } from '../../hooks/useEditor';
 import { LayoutIcon } from '../LayoutIcon';
 import type { FormProps } from './links';
 
 export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
   const { feeds } = useEditor();
-  const { title, layout, count, pick, info, more } = block.data;
+  const { title, layout, count, pick, picked, info, more } = block.data;
   const items = (feeds[block.type] ?? []).filter((item) => !item.upcoming);
   const { name } = metaOf(block.type);
-  const shown = feedItems(block, feeds).map((item) => item.id);
-  // 하나라도 직접 켜고 끄면 그때 보이던 것에서 이어서 고른다
-  const choose = (picked: string[]) => set({ pick: true, picked });
+  const shown = feedItems(
+    { ...block, data: { ...block.data, info: true } },
+    feeds,
+  );
+  // 켜고 끄거나 옮기면 그때 보이던 것에서 이어서 직접 고른다
+  const base = pick ? picked : shown.map((item) => item.id);
+  const choose = (next: string[]) => set({ pick: true, picked: next });
+  const reorder = (next: FeedItem[]) => {
+    const ids = next.map((item) => item.id);
+    choose([...ids, ...base.filter((id) => !ids.includes(id))]);
+  };
   return (
     <>
       <Field label="대표 문구">
@@ -109,41 +118,31 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
       />
       <Field
         label={`지금 가져온 ${name} ${items.length}개 중 ${shown.length}개 표시`}
-        hint="켜진 것이 페이지에 보입니다. 직접 켜거나 끄면 직접 선택으로 바뀝니다"
+        hint="켜진 것이 위에서부터 이 순서대로 보입니다. 점 모양 손잡이를 끌어 순서를 바꿉니다. 직접 켜고 끄거나 옮기면 직접 선택으로 바뀝니다"
       >
         {items.length ? (
-          <ul className="max-h-[320px] divide-y divide-[#ECECF0] overflow-y-auto rounded-[5px] border border-line">
-            {items.map((item) => {
-              const on = shown.includes(item.id);
-              return (
-                <li key={item.id} className="flex items-center gap-3 px-3 py-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt=""
-                    loading="lazy"
-                    className="size-9 shrink-0 rounded-[4px] object-cover"
-                  />
-                  <span
-                    className={`line-clamp-2 min-w-0 flex-1 text-sm font-semibold ${on ? '' : 'opacity-40'}`}
-                  >
-                    {item.title}
-                  </span>
-                  <Toggle
-                    label={`${item.title} 노출`}
-                    checked={on}
-                    onChange={(next) =>
-                      choose(
-                        next
-                          ? [...shown, item.id]
-                          : shown.filter((id) => id !== item.id),
-                      )
-                    }
-                  />
-                </li>
-              );
-            })}
-          </ul>
+          <div className="max-h-[420px] overflow-y-auto rounded-[5px] border border-line">
+            <SortableList items={shown} onChange={reorder}>
+              {(item, handle) => (
+                <ItemRow
+                  item={item}
+                  handle={handle}
+                  onToggle={() => choose(base.filter((id) => id !== item.id))}
+                />
+              )}
+            </SortableList>
+            {items
+              .filter((item) => !shown.includes(item))
+              .map((item) => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  onToggle={() =>
+                    choose([...base.filter((id) => id !== item.id), item.id])
+                  }
+                />
+              ))}
+          </div>
         ) : (
           <p className="rounded-[5px] border border-line py-6 text-center text-sm text-sub">
             지금 보여줄 항목이 없습니다. 생기면 자동으로 나옵니다
@@ -151,6 +150,43 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
         )}
       </Field>
     </>
+  );
+}
+
+function ItemRow({
+  item,
+  handle,
+  onToggle,
+}: {
+  item: FeedItem;
+  /** 있으면 켜진 항목이다 */
+  handle?: React.ReactNode;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-3 border-b border-[#ECECF0] bg-white px-3 py-2">
+      {handle ?? <span className="w-5 shrink-0" />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={item.image}
+        alt=""
+        loading="lazy"
+        className="size-9 shrink-0 rounded-[4px] object-cover"
+      />
+      <span
+        className={clsx(
+          'line-clamp-2 min-w-0 flex-1 text-sm font-semibold',
+          !handle && 'opacity-40',
+        )}
+      >
+        {item.title}
+      </span>
+      <Toggle
+        label={`${item.title} 노출`}
+        checked={Boolean(handle)}
+        onChange={onToggle}
+      />
+    </div>
   );
 }
 
