@@ -40,7 +40,7 @@ const ChallengeCTAButtons = ({
     isVodPassChecked,
     vodPassMonths,
   } = useChallengeApplySheetStore();
-  const { guidebook } = useTemplateGuidebook(challenge.challengeType);
+  const { guidebook } = useTemplateGuidebook(challenge);
   const openApply = useOpenChallengeApply();
   const isDesktop = useMediaQuery('(min-width:1025px)');
 
@@ -69,6 +69,7 @@ const ChallengeCTAButtons = ({
         isOpen: false,
         plan: null,
         isTemplateMode: false,
+        templateGuidebookId: null,
         isNotiOpen: false,
         isVodPassChecked: false,
         vodPassMonths: 1,

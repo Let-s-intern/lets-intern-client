@@ -81,7 +81,7 @@ const ChallengeView: React.FC<{
         {/* 헤더와 같은 1160px 가운데 정렬 — 본문 폭은 줄이고 패널은 본문 쪽으로 붙인다 */}
         <div className="mx-auto flex w-full max-w-[1160px] min-[1025px]:gap-8 min-[1025px]:px-10 xl:px-0">
           <div className="min-w-0 flex-1">
-            <TemplateModeBody challengeType={challenge.challengeType}>
+            <TemplateModeBody challenge={challenge}>
               <ProgramDetailNavigation
                 challengeType={challenge.challengeType}
                 programType="challenge"

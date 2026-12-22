@@ -121,6 +121,8 @@ export interface TargetOption {
   label: string;
   selected: boolean;
   href: string;
+  /** 있으면 페이지를 옮기지 않고 이 선택만 바꾼다 (가이드북 버전) */
+  onSelect?: () => void;
 }
 
 /** 진행 방식 카드 위의 상품 유형 뱃지 */
@@ -156,7 +158,8 @@ function ApplyOptionCard({
   targetOptions,
   startDateOptions,
 }: Props) {
-  // 템플릿(가이드북)은 기수·버전과 무관해 참여 대상·시작일을 고를 수 없게 한다
+  // 템플릿(가이드북)은 기수·챌린지 버전과 무관해 시작일과 챌린지 버전을 고를 수 없게 한다.
+  // 가이드북 버전(onSelect)은 가이드북 모드에서도 고를 수 있다
   const isTemplate = mode === 'TEMPLATE';
 
   // 선택된 시작일 카드가 처음부터 보이게 한다. 페이지가 세로로 움직이지 않도록 scrollIntoView 대신 가로 스크롤만 옮긴다.
@@ -210,16 +213,30 @@ function ApplyOptionCard({
       {targetOptions.length > 1 && (
         <OptionGroup title="현재 나의 상황">
           <div className="flex flex-col gap-2.5 md:flex-row md:gap-4">
-            {targetOptions.map((option) => (
-              <OptionLink
-                key={option.key}
-                selected={option.selected}
-                href={option.href}
-                disabled={isTemplate}
-              >
-                <span className="text-xsmall16 font-bold">{option.label}</span>
-              </OptionLink>
-            ))}
+            {targetOptions.map((option) =>
+              option.onSelect ? (
+                <OptionButton
+                  key={option.key}
+                  selected={option.selected}
+                  onClick={option.onSelect}
+                >
+                  <span className="text-xsmall16 font-bold">
+                    {option.label}
+                  </span>
+                </OptionButton>
+              ) : (
+                <OptionLink
+                  key={option.key}
+                  selected={option.selected}
+                  href={option.href}
+                  disabled={isTemplate}
+                >
+                  <span className="text-xsmall16 font-bold">
+                    {option.label}
+                  </span>
+                </OptionLink>
+              ),
+            )}
           </div>
         </OptionGroup>
       )}

@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import ApplyOptionCard, { StartDateOption } from './ApplyOptionCard';
 
@@ -136,5 +136,45 @@ describe('ApplyOptionCard 챌린지 시작일', () => {
 
       expect(getRow().scrollLeft).toBe(0);
     });
+  });
+});
+
+describe('ApplyOptionCard 참여 대상', () => {
+  const renderTargets = (onSelect?: () => void) =>
+    render(
+      <ApplyOptionCard
+        showModeSelect
+        mode="TEMPLATE"
+        onChangeMode={() => {}}
+        targetOptions={[
+          { key: 'a', label: '대학생·무경력자 Ver.', selected: true, href: '' },
+          {
+            key: 'b',
+            label: '인턴·실무 경험자 Ver.',
+            selected: false,
+            href: '/program/challenge/1?version=2',
+            onSelect,
+          },
+        ]}
+        startDateOptions={[]}
+      />,
+    );
+
+  it('가이드북 모드에서 챌린지 버전은 고를 수 없다', () => {
+    renderTargets();
+
+    expect(
+      screen.getByText('인턴·실무 경험자 Ver.').closest('button'),
+    ).toBeDisabled();
+  });
+
+  it('가이드북 모드에서도 가이드북 버전은 누르면 선택만 바꾼다', () => {
+    const onSelect = jest.fn();
+    renderTargets(onSelect);
+
+    const button = screen.getByText('인턴·실무 경험자 Ver.').closest('button');
+    expect(button).toBeEnabled();
+    fireEvent.click(button as HTMLElement);
+    expect(onSelect).toHaveBeenCalledTimes(1);
   });
 });

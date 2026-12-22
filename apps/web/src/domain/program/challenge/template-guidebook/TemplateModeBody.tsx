@@ -1,6 +1,6 @@
 'use client';
 
-import { ChallengeType } from '@/schema';
+import { ChallengeIdPrimitive } from '@/schema';
 import { ReactNode } from 'react';
 import { useChallengeApplySheetStore } from '../store/useChallengeApplySheetStore';
 import TemplateGuidebookDetail from './TemplateGuidebookDetail';
@@ -11,16 +11,16 @@ import { useTemplateGuidebook } from './useTemplateGuidebook';
  * 챌린지 본문은 숨기기만 해 다시 '실시간으로 함께' 를 고르면 그대로 돌아온다 (LC-3631).
  */
 function TemplateModeBody({
-  challengeType,
+  challenge,
   children,
 }: {
-  challengeType: ChallengeType;
+  challenge: Pick<ChallengeIdPrimitive, 'challengeType' | 'versionList'>;
   children: ReactNode;
 }) {
   const isTemplateMode = useChallengeApplySheetStore(
     (state) => state.isTemplateMode,
   );
-  const { guidebook } = useTemplateGuidebook(challengeType);
+  const { guidebook } = useTemplateGuidebook(challenge);
   const showTemplate = isTemplateMode && guidebook !== null;
 
   return (
