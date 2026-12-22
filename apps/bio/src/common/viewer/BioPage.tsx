@@ -289,10 +289,10 @@ export function BioPage({
         )}
         <Content
           className={clsx(
-            'relative mx-auto w-full max-w-[473px] pb-16',
+            'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
             preview
               ? 'flex-1'
-              : 'min-h-screen sm:mt-[60px] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
+              : 'min-h-screen sm:mt-[60px] sm:min-h-[calc(100vh-60px)] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
           )}
         >
           <div
@@ -405,7 +405,7 @@ export function BioPage({
             )}
           </div>
           {design.logo === 'image' && design.logoImage && (
-            <div className="relative mt-12 flex justify-center">
+            <div className="relative mt-auto flex justify-center pt-12">
               <Img
                 src={design.logoImage}
                 alt="로고"
@@ -414,7 +414,7 @@ export function BioPage({
             </div>
           )}
           {design.logo === 'brand' && (
-            <div className="relative mt-14 flex justify-center">
+            <div className="relative mt-auto flex justify-center pt-14">
               <span className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-semibold text-[#111]">
                 <LogoMark size={18} /> <Wordmark />
               </span>

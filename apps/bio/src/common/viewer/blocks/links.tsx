@@ -1,7 +1,7 @@
 'use client';
 
 import clsx from 'clsx';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { FEED_INFO, feedItems } from '@/common/doc/feed';
 import type { Block, FeedType, LinkItem } from '@/common/doc/schema';
@@ -20,7 +20,15 @@ function price(value: string): string {
     : value;
 }
 
-function Details({ data, center }: { data: LinkContent; center?: boolean }) {
+function Details({
+  data,
+  center,
+  large,
+}: {
+  data: LinkContent;
+  center?: boolean;
+  large?: boolean;
+}) {
   // 색을 채운 카드에서는 빨간 글자가 묻히므로 카드 글자색을 그대로 쓴다
   const { design } = useViewer();
   const now = Number(data.price.replace(/,/g, ''));
@@ -51,7 +59,14 @@ function Details({ data, center }: { data: LinkContent; center?: boolean }) {
           ))}
         </div>
       )}
-      <p className="line-clamp-2 text-[15px] font-semibold leading-snug">
+      <p
+        className={clsx(
+          'line-clamp-2 leading-snug',
+          large
+            ? 'text-[17px] font-bold tracking-[-0.01em]'
+            : 'text-[15px] font-semibold',
+        )}
+      >
         {data.title}
       </p>
       {data.price && (
@@ -121,16 +136,19 @@ function RowCard({
   );
 }
 
+/** ratio 를 주지 않으면 이미지를 자르지 않고 원본 비율로 보여준다. */
 function ImageCard({
   blockId,
   data,
   item,
   ratio,
+  large,
 }: {
   blockId: string;
   data: LinkContent;
   item?: string;
-  ratio: string;
+  ratio?: string;
+  large?: boolean;
 }) {
   const action = useActionClass();
   return (
@@ -144,11 +162,27 @@ function ImageCard({
       {data.image ? (
         <Img src={data.image} className={clsx('w-full object-cover', ratio)} />
       ) : (
-        <div className={clsx('w-full bg-black/5', ratio)} />
+        <div className={clsx('w-full bg-black/5', ratio ?? 'aspect-[16/9]')} />
       )}
-      <div className="p-3">
-        <Details data={data} />
-      </div>
+      {large ? (
+        <div className="flex items-center gap-3 px-[18px] py-4">
+          <div className="min-w-0 flex-1">
+            <Details data={data} large />
+          </div>
+          <span
+            className="flex size-8 shrink-0 items-center justify-center rounded-full"
+            style={{
+              background: 'color-mix(in srgb, currentColor 8%, transparent)',
+            }}
+          >
+            <ArrowUpRight size={17} strokeWidth={2.2} />
+          </span>
+        </div>
+      ) : (
+        <div className="p-3">
+          <Details data={data} />
+        </div>
+      )}
     </TrackedLink>
   );
 }
@@ -156,7 +190,7 @@ function ImageCard({
 export function LinkBlock({ block }: { block: Block<'link'> }) {
   const { data } = block;
   return data.layout === 'large' ? (
-    <ImageCard blockId={block.id} data={data} ratio="aspect-[16/9]" />
+    <ImageCard blockId={block.id} data={data} large />
   ) : (
     <RowCard blockId={block.id} data={data} large={data.layout === 'medium'} />
   );
@@ -198,6 +232,7 @@ function Cards({
           >
             <ImageCard
               {...props}
+              large={wide}
               ratio={ratio ?? (wide ? 'aspect-[16/9]' : 'aspect-square')}
             />
           </div>
