@@ -12,6 +12,8 @@ export interface CareerGrowthCardConfig {
   id: number;
   programId: number;
   thumbnail: string;
+  /** 챌린지면 true. 썸네일이 없을 때 유형별 기본 썸네일을 쓴다 */
+  isChallenge?: boolean;
   title: string;
   description: string;
   statusLabel: string;
@@ -76,6 +78,7 @@ export const toProgramCardConfig = (
     id: item.id,
     programId: item.programId,
     thumbnail: item.thumbnail,
+    isChallenge,
     title: item.title,
     description: item.description,
     statusLabel: item.status,

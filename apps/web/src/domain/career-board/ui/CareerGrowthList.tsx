@@ -4,6 +4,8 @@ import AlertModal from '@/common/alert/AlertModal';
 import HybridLink from '@/common/HybridLink';
 import { downloadContentAndTrack } from '@/domain/career-board/utils/contentDownload';
 import OpenChatLink from '@/domain/mypage/application/ui/OpenChatLink';
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import { useDownloadAction } from '@/hooks/useDownloadAction';
 import { twMerge } from '@/lib/twMerge';
 import { useRouter } from 'next/navigation';
@@ -78,6 +80,10 @@ const CareerGrowthItemCard = ({ config }: CareerGrowthItemCardProps) => {
             alt={config.title}
             className="h-[85px] w-[113px] shrink-0 rounded-xs object-cover md:h-[119px] md:w-[158px]"
           />
+        ) : config.isChallenge && resolveChallengeThumbnail(config.title) ? (
+          <div className="h-[85px] w-[113px] shrink-0 overflow-hidden rounded-xs md:h-[119px] md:w-[158px]">
+            <ChallengeThumbnail title={config.title} />
+          </div>
         ) : (
           <div className="h-[85px] w-[113px] shrink-0 rounded-xs bg-neutral-80 md:h-[119px] md:w-[158px]" />
         )}

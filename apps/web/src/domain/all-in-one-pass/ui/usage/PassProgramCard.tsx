@@ -1,6 +1,8 @@
 // 나의 패스 이용 탭 공용 프로그램 카드.
 'use client';
 
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import dayjs from '@/lib/dayjs';
 import { twMerge } from '@/lib/twMerge';
 import type { ProgramStatus } from '@/schema';
@@ -11,6 +13,8 @@ export interface PassProgramCardData {
   programId: number;
   title: string;
   thumbnail?: string | null;
+  /** 챌린지면 true. 썸네일이 없을 때 유형별 기본 썸네일을 쓴다 */
+  isChallenge?: boolean;
   /** 진행기간 표시 문자열. 없으면 라인 생략(가이드북). 탭마다 포맷 다름(챌린지=날짜, 라이브=시각 포함) */
   periodText?: string;
   beginning?: string | null;
@@ -57,14 +61,27 @@ const PassProgramCard = ({ item, onClick }: Props) => {
       className="flex h-full cursor-pointer flex-col gap-3"
       data-program-text={item.title}
     >
-      <img
-        className={twMerge(
-          'aspect-[540/421] h-auto w-full rounded-sm bg-neutral-80 object-cover md:rounded-xs',
-          isDone && 'opacity-80 grayscale',
-        )}
-        src={item.thumbnail || undefined}
-        alt=""
-      />
+      {!item.thumbnail &&
+      item.isChallenge &&
+      resolveChallengeThumbnail(item.title) ? (
+        <div
+          className={twMerge(
+            'aspect-[540/421] w-full overflow-hidden rounded-sm md:rounded-xs',
+            isDone && 'opacity-80 grayscale',
+          )}
+        >
+          <ChallengeThumbnail title={item.title} />
+        </div>
+      ) : (
+        <img
+          className={twMerge(
+            'aspect-[540/421] h-auto w-full rounded-sm bg-neutral-80 object-cover md:rounded-xs',
+            isDone && 'opacity-80 grayscale',
+          )}
+          src={item.thumbnail || undefined}
+          alt=""
+        />
+      )}
 
       <div className="flex flex-1 flex-col justify-between gap-2.5">
         <div className="flex flex-col gap-1.5">
