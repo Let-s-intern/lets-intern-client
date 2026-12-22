@@ -15,7 +15,6 @@ import {
 import { ConfirmModal, Modal } from '@/common/ui/Modal';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
-import { ShortUrlSettings } from './ShortUrlSettings';
 
 function Item({
   title,
@@ -234,9 +233,6 @@ export function SettingsModal({
         </Item>
         <Item title="QR코드">
           <SharePanel url={url} />
-        </Item>
-        <Item title="단축 URL 연결 (Shlink)">
-          <ShortUrlSettings />
         </Item>
         <Item title="UTM 자동 추가">
           <p className="text-sm text-sub">

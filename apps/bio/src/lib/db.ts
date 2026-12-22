@@ -52,6 +52,15 @@ const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS submissions_page ON submissions (page_id, kind, created_at)`,
   `CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS error_logs (
+    id TEXT PRIMARY KEY,
+    source TEXT NOT NULL,
+    path TEXT NOT NULL,
+    message TEXT NOT NULL,
+    stack TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    last_at INTEGER NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS rate_hits (bucket TEXT NOT NULL, ts INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS rate_hits_bucket ON rate_hits (bucket, ts)`,
 ];

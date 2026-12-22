@@ -6,6 +6,8 @@ export interface ShlinkConfig {
 export interface Failure {
   message: string;
   status: number;
+  /** 화면에는 보이지 않고 에러 로그에만 남기는 이유 */
+  detail?: string;
 }
 
 const BAD_KEY: Failure = {
@@ -47,39 +49,49 @@ export async function checkConfig(
   return { message: '단축 URL 서버에 연결하지 못했습니다', status: 400 };
 }
 
+/** Shlink 목록에서 어디서 만든 링크인지 알아보게 붙이는 태그. 쉼표는 태그 구분자라 뺀다. */
+export function toTags(labels: string[]): string[] {
+  const clean = labels.map((l) => l.replace(/[,\s]+/g, ' ').trim());
+  return [...new Set(['bio', ...clean.filter(Boolean)])];
+}
+
 export async function shorten(
   longUrl: string,
+  tags: string[],
   config: ShlinkConfig,
   request: typeof fetch = fetch,
 ): Promise<{ shortUrl: string } | Failure> {
   if (!config.baseUrl || !config.apiKey) {
     return {
-      message: '페이지 설정에서 단축 URL 서버를 먼저 연결해 주세요',
+      message: '개발자 설정에서 단축 URL 서버를 먼저 연결해 주세요',
       status: 400,
     };
   }
   if (new URL(longUrl).host === new URL(config.baseUrl).host) {
     return { message: '이미 단축된 주소입니다', status: 400 };
   }
+  let detail: string;
   try {
-    // 같은 주소를 다시 줄이면 이미 만든 것을 돌려받는다
+    // 주소와 태그가 같으면 이미 만든 것을 돌려받는다
     const response = await call(config, '/short-urls', request, {
       longUrl,
       findIfExists: true,
       // 짧은 주소에 붙은 UTM 을 원래 주소까지 넘긴다
       forwardQuery: true,
-      tags: ['bio'],
+      tags: toTags(tags),
     });
     if (denied(response)) return BAD_KEY;
     const result = response.ok ? await response.json() : null;
     if (typeof result?.shortUrl === 'string') {
       return { shortUrl: result.shortUrl };
     }
-  } catch {
-    // 아래에서 같은 안내로 처리한다
+    detail = `HTTP ${response.status}`;
+  } catch (e) {
+    detail = String(e);
   }
   return {
     message: '단축 URL을 만들지 못했습니다. 다시 시도해 주세요',
     status: 502,
+    detail,
   };
 }

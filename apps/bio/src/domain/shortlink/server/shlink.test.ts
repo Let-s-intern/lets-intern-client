@@ -11,7 +11,12 @@ const reply = (body: unknown, status = 200) =>
 describe('shorten', () => {
   it('키를 헤더로 보내고 짧은 주소를 돌려준다', async () => {
     const request = reply({ shortUrl: 'https://s.example.com/abc' });
-    const result = await shorten('https://a.com/x', config, request);
+    const result = await shorten(
+      'https://a.com/x',
+      ['렛츠커리어, 공식', 'lets', 'lets', '', '단일 링크'],
+      config,
+      request,
+    );
     expect(result).toEqual({ shortUrl: 'https://s.example.com/abc' });
     const [url, init] = request.mock.calls[0];
     expect(url).toBe('https://s.example.com/rest/v3/short-urls');
@@ -19,25 +24,26 @@ describe('shorten', () => {
     expect(JSON.parse(String(init?.body))).toMatchObject({
       longUrl: 'https://a.com/x',
       findIfExists: true,
+      tags: ['bio', '렛츠커리어 공식', 'lets', '단일 링크'],
     });
   });
   it('연결 전이거나 이미 짧은 주소면 서버를 부르지 않는다', async () => {
     const request = reply({});
     const empty = { baseUrl: '', apiKey: '' };
-    expect(await shorten('https://a.com', empty, request)).toMatchObject({
-      message: expect.stringContaining('페이지 설정'),
+    expect(await shorten('https://a.com', [], empty, request)).toMatchObject({
+      message: expect.stringContaining('개발자 설정'),
     });
     expect(
-      await shorten('https://s.example.com/abc', config, request),
+      await shorten('https://s.example.com/abc', [], config, request),
     ).toMatchObject({ status: 400 });
     expect(request).not.toHaveBeenCalled();
   });
   it('키가 틀리거나 서버가 실패하면 안내를 돌려준다', async () => {
     expect(
-      await shorten('https://a.com', config, reply({}, 401)),
+      await shorten('https://a.com', [], config, reply({}, 401)),
     ).toMatchObject({ message: expect.stringContaining('API 키') });
     const broken = vi.fn<typeof fetch>().mockRejectedValue(new Error('x'));
-    expect(await shorten('https://a.com', config, broken)).toMatchObject({
+    expect(await shorten('https://a.com', [], config, broken)).toMatchObject({
       status: 502,
     });
   });

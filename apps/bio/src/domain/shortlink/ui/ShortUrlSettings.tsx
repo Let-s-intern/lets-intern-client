@@ -61,7 +61,7 @@ export function ShortUrlSettings() {
         );
       }}
     >
-      <Field label="Shlink 서버 주소" hint="모든 페이지에 함께 적용됩니다">
+      <Field label="Shlink 서버 주소">
         <TextInput
           label="Shlink 서버 주소"
           type="url"

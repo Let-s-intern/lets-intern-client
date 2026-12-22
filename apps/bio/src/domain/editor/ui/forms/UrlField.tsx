@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { metaOf } from '@/common/doc/blockMeta';
 import { TextInput } from '@/common/ui/form';
+import { useEditor } from '../../hooks/useEditor';
 import { requestShortUrl } from '../requestShortUrl';
 
 /** 주소 입력 칸. 단축 버튼을 누르면 단축 URL 로 바꾸고, 원래 주소로 되돌릴 수 있다. */
@@ -14,6 +16,7 @@ export function UrlField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { doc, slug, activeId } = useEditor();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<{ from: string; to: string } | null>(null);
@@ -23,7 +26,12 @@ export function UrlField({
     setBusy(true);
     setError('');
     try {
-      const to = await requestShortUrl(value);
+      const block = doc.blocks.find((b) => b.id === activeId);
+      const to = await requestShortUrl(value, [
+        doc.profile.title,
+        slug,
+        block ? metaOf(block.type).name : '',
+      ]);
       setMade({ from: value, to });
       onChange(to);
     } catch (e) {

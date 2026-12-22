@@ -4,7 +4,7 @@ import { requestShortUrl } from './requestShortUrl';
 
 /** 페이지 주소의 단축 URL. 만든 주소는 페이지에 저장해 두고 다시 보여준다. */
 export function PageShortUrl({ url }: { url: string }) {
-  const { doc, update } = useEditor();
+  const { doc, slug, update } = useEditor();
   const { from, to } = doc.settings.shortUrl;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -15,7 +15,11 @@ export function PageShortUrl({ url }: { url: string }) {
     setBusy(true);
     setError('');
     try {
-      const made = await requestShortUrl(url);
+      const made = await requestShortUrl(url, [
+        doc.profile.title,
+        slug,
+        '페이지',
+      ]);
       update((draft) => {
         draft.settings.shortUrl = { from: url, to: made };
       });

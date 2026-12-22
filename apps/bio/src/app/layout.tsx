@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { SERVICE_NAME } from '@/common/brand/Logo';
+import { ErrorReporter } from '@/domain/errorlog/ui/ErrorReporter';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -19,7 +20,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body>
+        {children}
+        <ErrorReporter />
+      </body>
     </html>
   );
 }

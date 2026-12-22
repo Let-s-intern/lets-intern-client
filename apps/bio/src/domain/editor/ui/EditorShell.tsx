@@ -2,6 +2,7 @@
 
 import clsx from 'clsx';
 import {
+  CodeXml,
   Copy,
   Link2,
   LogOut,
@@ -203,6 +204,7 @@ export function EditorShell({
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
+  const developer = `/admin/developer?from=${pageId}`;
   const close = () => setModal(null);
 
   const copy = async () => {
@@ -325,6 +327,15 @@ export function EditorShell({
           </div>
           <div className="absolute bottom-10 left-8 flex flex-col items-center gap-2">
             <SaveState />
+            <Link
+              href={developer}
+              className="mb-2 flex flex-col items-center gap-1.5 text-xs font-semibold text-sub hover:text-black"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-black text-white">
+                <CodeXml size={18} />
+              </span>
+              개발자 설정
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -382,6 +393,9 @@ export function EditorShell({
               >
                 <Plus size={20} />
               </button>
+              <Link href={developer} aria-label="개발자 설정">
+                <CodeXml size={20} />
+              </Link>
               <button type="button" aria-label="로그아웃" onClick={logout}>
                 <LogOut size={20} />
               </button>
