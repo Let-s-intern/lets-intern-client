@@ -10,6 +10,7 @@ import { countryName } from '../utils/country';
 import { percent } from '../utils/format';
 import { PERIODS } from '../utils/period';
 import { Dimension } from './Dimension';
+import { ScrollDepth } from './ScrollDepth';
 import { TrendChart } from './TrendChart';
 
 const WorldMap = dynamic(() => import('./WorldMap'), { ssr: false });
@@ -239,6 +240,7 @@ export function ReportPanel({
               </p>
             )}
           </section>
+          <ScrollDepth scroll={report.scroll} />
           <Dimension
             title="유입 채널"
             column="채널"

@@ -25,6 +25,7 @@ import {
 } from './report/server/report';
 import { isBot, toChannel, toDevice } from './report/utils/channel';
 import { toRange } from './report/utils/period';
+import { scrollDepth } from './report/utils/scroll';
 import {
   insertSubmission,
   listGuestbook,
@@ -103,6 +104,8 @@ describe('통계', () => {
     await recordEvent(db, { ...click, item: '첫째' }, now);
     await recordEvent(db, { ...click, item: '둘째' }, now);
     await recordEvent(db, event({ pageId: 'other' }), now);
+    await recordEvent(db, event({ type: 'scroll', item: '0' }), now);
+    await recordEvent(db, event({ type: 'scroll', item: '25' }), now);
 
     const { from, to } = toRange('week', '', '', now);
     const report = await getReport(db, 'p', from, to);
@@ -112,6 +115,9 @@ describe('통계', () => {
     expect(report.days[6]).toEqual({ day: '2026-12-22', views: 2, clicks: 2 });
     expect(report.blocks).toEqual([{ blockId: 'b', clicks: 2 }]);
     expect(report.items).toHaveLength(2);
+    expect(report.scroll.map((s) => s.views)).toEqual([1, 1, 0, 0, 0]);
+    expect(scrollDepth(0, 800, 800)).toBe(100);
+    expect(scrollDepth(400, 800, 2400)).toBe(50);
     expect(report.channel[0]).toEqual({
       name: '인스타그램',
       views: 2,

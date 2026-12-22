@@ -4,6 +4,7 @@ import Script from 'next/script';
 import { useCallback, useEffect, useRef } from 'react';
 import type { Feeds } from '@/common/doc/feed';
 import type { BioDoc } from '@/common/doc/schema';
+import { SCROLL_STEPS, scrollDepth } from '@/domain/report/utils/scroll';
 import { BioPage } from './BioPage';
 import type { GuestbookEntry } from './context';
 
@@ -68,6 +69,27 @@ export function PublicPage({
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, [pageId]);
+
+  useEffect(() => {
+    let next = 0;
+    const measure = () => {
+      const { scrollHeight } = document.documentElement;
+      const depth = scrollDepth(scrollY, innerHeight, scrollHeight);
+      while (next < SCROLL_STEPS.length && SCROLL_STEPS[next] <= depth) {
+        send({ pageId, type: 'scroll', item: String(SCROLL_STEPS[next]) });
+        next += 1;
+      }
+    };
+    // 이미지가 자리를 잡기 전에 재면 깊이가 부풀려진다
+    const timer = setTimeout(() => {
+      measure();
+      addEventListener('scroll', measure, { passive: true });
+    }, 1000);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener('scroll', measure);
+    };
   }, [pageId]);
 
   const track = useCallback(

@@ -1,9 +1,10 @@
 import type { Client } from '@libsql/client';
 import { fillDays } from '../utils/period';
+import { SCROLL_STEPS } from '../utils/scroll';
 
 export interface EventInput {
   pageId: string;
-  type: 'view' | 'click' | 'leave';
+  type: 'view' | 'click' | 'leave' | 'scroll';
   visitor: string;
   session: string;
   blockId?: string;
@@ -58,6 +59,8 @@ export interface Report {
   days: { day: string; views: number; clicks: number }[];
   blocks: { blockId: string; clicks: number }[];
   items: { blockId: string; item: string; clicks: number }[];
+  /** 구간마다 그 깊이까지 본 방문 수. 0 은 측정한 전체 방문이다 */
+  scroll: { depth: number; views: number }[];
   channel: DimensionRow[];
   country: DimensionRow[];
   city: DimensionRow[];
@@ -101,6 +104,11 @@ export async function getReport(
           GROUP BY block_id, item ORDER BY clicks DESC`,
         args,
       },
+      {
+        sql: `SELECT item, COUNT(*) AS views
+          FROM events ${where} AND type = 'scroll' GROUP BY item`,
+        args,
+      },
       dimension('channel'),
       dimension('country'),
       dimension('city'),
@@ -108,7 +116,9 @@ export async function getReport(
     ],
     'read',
   );
-  const [total, days, clicks, ...dimensions] = results.map((r) => r.rows);
+  const [total, days, clicks, scroll, ...dimensions] = results.map(
+    (r) => r.rows,
+  );
 
   const items = clicks.map((r) => ({
     blockId: String(r.block_id),
@@ -150,6 +160,12 @@ export async function getReport(
       .map(([blockId, count]) => ({ blockId, clicks: count }))
       .sort((a, b) => b.clicks - a.clicks),
     items: items.filter((i) => i.item),
+    scroll: SCROLL_STEPS.map((depth) => ({
+      depth,
+      views: Number(
+        scroll.find((r) => String(r.item) === String(depth))?.views ?? 0,
+      ),
+    })),
     channel,
     country,
     city,
