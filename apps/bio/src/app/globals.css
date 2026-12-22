@@ -1,0 +1,124 @@
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'Pretendard Variable', Pretendard, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid #4880ee;
+    outline-offset: 2px;
+  }
+}
+
+/* 버튼 액션: 마우스를 올리거나 누를 때 */
+.bio-card,
+.bio-button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.bio-act::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.bio-act-ripple:hover::after {
+  background: radial-gradient(circle, currentColor 10%, transparent 60%);
+  animation: bio-ripple 0.8s ease-out;
+}
+.bio-act-wave:hover::after {
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    currentColor 50%,
+    transparent 70%
+  );
+  animation: bio-wave 0.9s ease-in-out;
+}
+.bio-act-fill::after {
+  background: currentColor;
+  opacity: 0.12;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s;
+}
+.bio-act-fill:hover::after {
+  transform: scaleX(1);
+}
+.bio-act-lift:hover {
+  transform: translateY(-4px);
+}
+.bio-act-shake:hover {
+  animation: bio-shake 0.4s;
+}
+.bio-act-glow:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 18px var(--btn);
+}
+.bio-highlight {
+  animation: bio-highlight 1.8s ease-in-out infinite;
+}
+@keyframes bio-ripple {
+  from {
+    opacity: 0.25;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+@keyframes bio-wave {
+  from {
+    opacity: 0.2;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 0.2;
+    transform: translateX(100%);
+  }
+}
+@keyframes bio-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes bio-highlight {
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--btn) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
