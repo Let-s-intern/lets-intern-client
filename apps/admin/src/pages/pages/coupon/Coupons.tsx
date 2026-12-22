@@ -8,7 +8,7 @@ import AlertModal from '@/common/alert/AlertModal';
 import dayjs from '@/lib/dayjs';
 import axios from '@/utils/axios';
 import { couponTypeToText } from '@/utils/convert';
-import CouponRegistrationsDialog from './CouponRegistrationsDialog';
+import CouponUsersDialog from './CouponUsersDialog';
 
 interface Coupon {
   id: number;
@@ -31,8 +31,7 @@ const Coupons = () => {
   const [couponIdForDelete, setCouponIdForDelete] = useState<number | null>(
     null,
   );
-  const [couponForRegistrations, setCouponForRegistrations] =
-    useState<Coupon | null>(null);
+  const [couponForUsers, setCouponForUsers] = useState<Coupon | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['coupon', 'admin'],
@@ -189,7 +188,7 @@ const Coupons = () => {
                     <button
                       type="button"
                       className="text-blue-500 underline"
-                      onClick={() => setCouponForRegistrations(coupon)}
+                      onClick={() => setCouponForUsers(coupon)}
                     >
                       {coupon.registrationCount ?? 0}건
                     </button>
@@ -232,10 +231,10 @@ const Coupons = () => {
           정말로 쿠폰을 삭제하시겠습니까?
         </AlertModal>
       )}
-      {couponForRegistrations && (
-        <CouponRegistrationsDialog
-          coupon={couponForRegistrations}
-          onClose={() => setCouponForRegistrations(null)}
+      {couponForUsers && (
+        <CouponUsersDialog
+          coupon={couponForUsers}
+          onClose={() => setCouponForUsers(null)}
         />
       )}
     </>
