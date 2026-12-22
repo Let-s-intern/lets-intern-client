@@ -2,7 +2,9 @@
 
 import clsx from 'clsx';
 import {
+  CodeXml,
   Copy,
+  Link2,
   LogOut,
   Megaphone,
   Plus,
@@ -27,6 +29,7 @@ import type { GuestbookEntry } from '@/common/viewer/context';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
+import { PageShortUrl } from './PageShortUrl';
 import { SettingsModal, SlugField } from './SettingsModal';
 
 const TABS = [
@@ -196,11 +199,12 @@ export function EditorShell({
   const pathname = usePathname();
   const router = useRouter();
   const [modal, setModal] = useState<
-    'settings' | 'share' | 'slug' | 'new' | null
+    'settings' | 'share' | 'slug' | 'short' | 'new' | null
   >(null);
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
+  const developer = `/admin/developer?from=${pageId}`;
   const close = () => setModal(null);
 
   const copy = async () => {
@@ -232,6 +236,14 @@ export function EditorShell({
       </button>
       <button type="button" aria-label="주소 복사" onClick={copy}>
         <Copy size={18} strokeWidth={1.8} />
+      </button>
+      <button
+        type="button"
+        aria-label="단축 링크"
+        title="단축 링크"
+        onClick={() => setModal('short')}
+      >
+        <Link2 size={19} strokeWidth={1.8} />
       </button>
       <button type="button" aria-label="공유" onClick={() => setModal('share')}>
         <Share size={18} strokeWidth={1.8} />
@@ -315,6 +327,15 @@ export function EditorShell({
           </div>
           <div className="absolute bottom-10 left-8 flex flex-col items-center gap-2">
             <SaveState />
+            <Link
+              href={developer}
+              className="mb-2 flex flex-col items-center gap-1.5 text-xs font-semibold text-sub hover:text-black"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-black text-white">
+                <CodeXml size={18} />
+              </span>
+              개발자 설정
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -372,6 +393,9 @@ export function EditorShell({
               >
                 <Plus size={20} />
               </button>
+              <Link href={developer} aria-label="개발자 설정">
+                <CodeXml size={20} />
+              </Link>
               <button type="button" aria-label="로그아웃" onClick={logout}>
                 <LogOut size={20} />
               </button>
@@ -384,6 +408,11 @@ export function EditorShell({
       {modal === 'share' && (
         <Modal title="페이지 공유" onClose={close}>
           <SharePanel url={url} />
+        </Modal>
+      )}
+      {modal === 'short' && (
+        <Modal title="단축 링크" onClose={close}>
+          <PageShortUrl url={url} />
         </Modal>
       )}
       {modal === 'slug' && (

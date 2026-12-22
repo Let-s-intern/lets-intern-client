@@ -1,7 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { metaOf } from '@/common/doc/blockMeta';
 import { TextInput } from '@/common/ui/form';
+import { useEditor } from '../../hooks/useEditor';
+import { requestShortUrl } from '../requestShortUrl';
 
 /** 주소 입력 칸. 단축 버튼을 누르면 단축 URL 로 바꾸고, 원래 주소로 되돌릴 수 있다. */
 export function UrlField({
@@ -13,6 +16,7 @@ export function UrlField({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { doc, slug, activeId } = useEditor();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [made, setMade] = useState<{ from: string; to: string } | null>(null);
@@ -22,21 +26,16 @@ export function UrlField({
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/short-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: value }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      setMade({ from: value, to: result.shortUrl });
-      onChange(result.shortUrl);
+      const block = doc.blocks.find((b) => b.id === activeId);
+      const to = await requestShortUrl(value, [
+        doc.profile.title,
+        slug,
+        block ? metaOf(block.type).name : '',
+      ]);
+      setMade({ from: value, to });
+      onChange(to);
     } catch (e) {
-      setError(
-        e instanceof Error && e.message
-          ? e.message
-          : '단축 URL을 만들지 못했습니다',
-      );
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }

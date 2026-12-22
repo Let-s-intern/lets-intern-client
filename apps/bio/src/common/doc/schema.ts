@@ -247,6 +247,8 @@ export const settingsSchema = z.object({
   utmMedium: text(100),
   utmSource: text(100),
   utmCampaign: text(100),
+  /** 페이지 주소를 줄인 단축 URL. from 이 지금 주소와 다르면 옛 주소의 것이다 */
+  shortUrl: z.object({ from: text(), to: text() }).default({}),
   searchable: flag(true),
   linkTarget: z.enum(['new', 'same']).default('new'),
 });
