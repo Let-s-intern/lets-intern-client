@@ -9,6 +9,14 @@ jest.mock('@/utils/axios', () => ({
   default: { get: jest.fn() },
 }));
 
+// AI 상담은 자체 API·유저 조회를 부르므로 배치 여부만 본다
+jest.mock('@/domain/ai-chat/AiChat', () => ({
+  __esModule: true,
+  default: ({ placement }: { placement: string }) => (
+    <div data-testid="ai-chat">{placement}</div>
+  ),
+}));
+
 const axiosGet = axios.get as jest.Mock;
 
 /** 모든 목록 호출에 공통으로 붙는 axios 옵션(배열 파라미터 직렬화 교정). */
@@ -115,6 +123,21 @@ describe('LiveMentoringListPage', () => {
       ).toBeInTheDocument(),
     );
     expect(screen.getAllByRole('link')).toHaveLength(12);
+  });
+
+  it('목록 위에 멘토링 AI 검색 영역을 보인다', async () => {
+    renderPage();
+    expect(
+      screen.getByRole('heading', { name: '어떤 멘토의 도움이 필요하세요?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('ai-chat')).toHaveTextContent(
+      'mentoring_catalog',
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByText('멘토1 멘토의 1:1 LIVE 멘토링'),
+      ).toBeInTheDocument(),
+    );
   });
 
   it('기본은 1페이지·최신순으로 조회한다', async () => {

@@ -155,7 +155,7 @@ export interface AiChatUserSnapshot {
 }
 
 /** 로그용: AI 상담 입력창을 배치한 화면. 어디서 묻고 눌렀는지 구분한다 */
-export type AiChatPlacement = 'home' | 'program_catalog';
+export type AiChatPlacement = 'home' | 'program_catalog' | 'mentoring_catalog';
 
 /** 로그용: 대화·기기 정보 */
 export interface AiChatLogMeta {
