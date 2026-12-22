@@ -29,6 +29,12 @@ describe('문서 스키마', () => {
     expect(docSchema.parse(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 
+  it('텍스트 블럭 글자색은 비우거나 색 코드만 받는다', () => {
+    expect(blockData.text.parse({}).color).toBe('');
+    expect(blockData.text.safeParse({ color: '#4D55F5' }).success).toBe(true);
+    expect(blockData.text.safeParse({ color: 'red;x:y' }).success).toBe(false);
+  });
+
   it('스크립트에 들어가는 추적 ID 는 정해진 형식만 받는다', () => {
     const parse = (ga4: string) => docSchema.safeParse({ settings: { ga4 } });
     expect(parse('G-ABC123').success).toBe(true);

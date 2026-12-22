@@ -83,6 +83,12 @@ export const blockData = {
     layout: z.enum(['basic', 'toggle']).default('basic'),
     align: z.enum(['left', 'center', 'right']).default('center'),
     size: z.enum(['s', 'm', 'l']).default('s'),
+    /** 비어 있으면 페이지 디자인을 따른다 */
+    color: z
+      .string()
+      .regex(/^(#[0-9a-fA-F]{6})?$/)
+      .default(''),
+    font: text(40),
   }),
   gallery: z.object({
     images: list(z.object({ id, src: text() }), 30),
