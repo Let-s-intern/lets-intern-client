@@ -31,7 +31,8 @@ const isUnique = (error: unknown) =>
 export async function listPages(db: Client): Promise<PageSummary[]> {
   const { rows } = await db.execute(
     `SELECT id, slug, json_extract(doc, '$.profile.title') AS title,
-            json_extract(doc, '$.profile.image') AS image
+            COALESCE(NULLIF(json_extract(doc, '$.profile.image'), ''),
+                     json_extract(doc, '$.profile.cover')) AS image
      FROM pages ORDER BY created_at`,
   );
   return rows.map((row) => ({

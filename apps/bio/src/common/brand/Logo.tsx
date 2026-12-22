@@ -52,11 +52,17 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
+/** 직원 화면용 로고. 방문자가 보는 페이지에는 쓰지 않는다. */
 export function Logo({ textClass }: { textClass?: string }) {
   return (
     <span className="flex items-center gap-2 text-xl text-black">
       <LogoMark />
-      <Wordmark className={textClass} />
+      <span className={clsx('relative', textClass)}>
+        <Wordmark />
+        <span className="absolute left-0 top-full whitespace-nowrap text-[11px] font-normal leading-none text-[#85889A]">
+          made by seongbin
+        </span>
+      </span>
     </span>
   );
 }
