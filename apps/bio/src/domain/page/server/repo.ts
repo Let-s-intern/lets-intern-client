@@ -59,13 +59,19 @@ export async function getPageBySlug(db: Client, slug: string) {
 }
 
 /** 이미 쓰는 주소면 null. */
-export async function createPage(db: Client, slug: string) {
+export async function createPage(
+  db: Client,
+  slug: string,
+  settings: Partial<BioDoc['settings']> = {},
+) {
   const id = newId();
   const now = Date.now();
+  const doc = createDoc();
+  Object.assign(doc.settings, settings);
   try {
     await db.execute({
       sql: 'INSERT INTO pages (id, slug, doc, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-      args: [id, slug, JSON.stringify(createDoc()), now, now],
+      args: [id, slug, JSON.stringify(doc), now, now],
     });
     return id;
   } catch (error) {

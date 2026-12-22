@@ -44,6 +44,9 @@ describe('페이지 저장', () => {
     const a = await createPage(db, 'one');
     await createPage(db, 'two');
     expect(await createPage(db, 'one')).toBeNull();
+    const c = await createPage(db, 'three', { utmSource: 'instagram' });
+    expect((await getPage(db, c!))?.doc.settings.utmSource).toBe('instagram');
+    await deletePage(db, c!);
     expect(await renamePage(db, a!, 'two')).toBe(false);
     expect(await renamePage(db, a!, 'three')).toBe(true);
     expect((await getPageBySlug(db, 'three'))?.id).toBe(a);
