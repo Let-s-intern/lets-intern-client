@@ -133,7 +133,7 @@ function Preview({
     [activeId, select, moveSticker],
   );
   return (
-    <PhoneFrame className="sm:h-[820px] sm:w-[386px]">
+    <PhoneFrame className="h-[820px] w-[386px]">
       <div ref={box} className="no-scrollbar h-full overflow-y-auto">
         <BioPage
           doc={doc}
