@@ -1,4 +1,9 @@
-import { PlanChangeOption } from '@/api/planChange';
+import {
+  PlanChangeOption,
+  PlanDowngradeInfo,
+  PlanDowngradeRefundMethod,
+  PlanDowngradeResult,
+} from '@/api/planChange';
 import { ChallengePricePlan } from '@/schema';
 
 const PLAN_LABEL: Record<ChallengePricePlan, string> = {
@@ -79,11 +84,61 @@ export const getPlanChangeDisabledReason = ({
   if (challengePricePlanType === 'LIGHT') {
     return '라이트 플랜은 변경할 수 없습니다';
   }
-  if (challengePricePlanType === 'PREMIUM') {
-    return '이미 가장 높은 플랜입니다';
-  }
   return null;
 };
 
 export const buildPlanChangeSuccessMessage = (toPlan: ChallengePricePlan) =>
   `플랜을 ${withRo(formatPlan(toPlan))} 변경했습니다`;
+
+export const REFUND_METHOD_LABEL: Record<PlanDowngradeRefundMethod, string> = {
+  TOSS: '토스로 지금 환불',
+  TOSS_CONSOLE: '토스 콘솔에서 이미 환불함 (기록만)',
+  EXTERNAL: '계좌이체 등으로 이미 환불함 (기록만)',
+};
+
+/** 다운그레이드 환불 금액을 막는 사유. 서버도 같은 조건으로 거절한다 (LC-3777) */
+export const getDowngradeRefundError = (
+  amount: number | null,
+  method: PlanDowngradeRefundMethod | '',
+  { refundableAmount, tossRefundableAmount }: PlanDowngradeInfo,
+): string | null => {
+  if (amount === null || amount === 0) return null;
+  if (amount >= refundableAmount) {
+    return `남은 결제액 ${refundableAmount.toLocaleString()}원보다 적어야 합니다. 전액이면 전체 환불을 사용하세요`;
+  }
+  if (method !== '' && method !== 'EXTERNAL' && amount > tossRefundableAmount) {
+    return `토스로 환불할 수 있는 금액은 ${tossRefundableAmount.toLocaleString()}원까지입니다`;
+  }
+  return null;
+};
+
+export interface PlanDowngradeConfirmInput {
+  name: string;
+  fromPlan: ChallengePricePlan;
+  toPlan: ChallengePricePlan;
+  refundAmount: number;
+  refundMethod: PlanDowngradeRefundMethod | '';
+}
+
+export const buildPlanDowngradeConfirmSentence = ({
+  name,
+  fromPlan,
+  toPlan,
+  refundAmount,
+  refundMethod,
+}: PlanDowngradeConfirmInput): string => {
+  const change = `${name}님을 ${formatPlan(fromPlan)}에서 ${withRo(formatPlan(toPlan))}`;
+  if (refundAmount === 0) return `${change} 환불 없이 변경합니다`;
+  const won = `${refundAmount.toLocaleString()}원`;
+  return refundMethod === 'TOSS'
+    ? `${change} 변경하고 토스로 ${won}을 바로 환불합니다`
+    : `${change} 변경하고 이미 환불한 ${won}을 기록합니다`;
+};
+
+export const buildPlanDowngradeSuccessMessage = ({
+  toPlan,
+  canceledFeedbackCount,
+}: PlanDowngradeResult) =>
+  canceledFeedbackCount > 0
+    ? `${buildPlanChangeSuccessMessage(toPlan)}. 취소된 피드백 예약 ${canceledFeedbackCount}건을 멘토에게 알려주세요`
+    : buildPlanChangeSuccessMessage(toPlan);

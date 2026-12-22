@@ -4,6 +4,19 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
 /**
+ * 플랜을 내리며 돈을 돌려준 방법 (LC-3777).
+ * TOSS 는 요청과 함께 토스로 취소하고, 나머지는 이미 돌려준 돈을 기록만 한다.
+ */
+export const planDowngradeRefundMethodSchema = z.enum([
+  'TOSS',
+  'TOSS_CONSOLE',
+  'EXTERNAL',
+]);
+export type PlanDowngradeRefundMethod = z.infer<
+  typeof planDowngradeRefundMethodSchema
+>;
+
+/**
  * 플랜 변경 로그 한 건. 운영진 변경과 참여자 셀프 변경이 같은 모양으로 쌓인다.
  * 환불 로그와 금액 방향이 반대라 테이블을 따로 둔다 (설계안 "플랜 변경 로그" 절).
  */
@@ -29,6 +42,9 @@ export const planChangeLogSchema = z.object({
   manualRefundedAt: z.string().nullable().optional(),
   manualRefundedBy: z.string().nullable().optional(),
   createDate: z.string().nullable().optional(),
+  /** 플랜을 내리며 돌려준 금액. 올린 로그는 null 이다 (LC-3777) */
+  refundAmount: z.number().nullish(),
+  refundMethod: planDowngradeRefundMethodSchema.nullish(),
 });
 export type PlanChangeLog = z.infer<typeof planChangeLogSchema>;
 
@@ -41,11 +57,30 @@ export const planChangeOptionSchema = z.object({
 });
 export type PlanChangeOption = z.infer<typeof planChangeOptionSchema>;
 
+/** 내릴 수 있는 플랜과 환불 상한 (LC-3777) */
+export const planDowngradeInfoSchema = z.object({
+  options: z.array(
+    z.object({
+      planType: ChallengePricePlanEnum,
+      title: z.string().nullish(),
+      /** 두 플랜의 현재 판매가 차이. 참고값이고 상한이 아니다 */
+      priceDifference: z.number(),
+    }),
+  ),
+  /** 이미 돌려준 돈을 뺀 남은 결제액 */
+  refundableAmount: z.number(),
+  /** 그중 토스로 취소할 수 있는 금액 */
+  tossRefundableAmount: z.number(),
+});
+export type PlanDowngradeInfo = z.infer<typeof planDowngradeInfoSchema>;
+
 export const planChangeInfoSchema = z.object({
   /** 옵션 도입 전 레거시 챌린지는 결제 플랜부터 없어 null 로 온다. 이런 신청은 바꿀 수 없다 */
   currentPlan: ChallengePricePlanEnum.nullable(),
   options: z.array(planChangeOptionSchema),
   logs: z.array(planChangeLogSchema),
+  /** 내릴 플랜이 없으면 null, 서버 배포 전 응답은 필드가 없다 */
+  downgrade: planDowngradeInfoSchema.nullish(),
 });
 export type PlanChangeInfo = z.infer<typeof planChangeInfoSchema>;
 
@@ -67,6 +102,24 @@ export const planChangeResultSchema = z.object({
   additionalAmount: z.number(),
 });
 export type PlanChangeResult = z.infer<typeof planChangeResultSchema>;
+
+export const planDowngradeRequestSchema = z.object({
+  toPlan: ChallengePricePlanEnum,
+  refundAmount: z.number().int().nonnegative(),
+  /** 환불 금액이 0원이면 null */
+  refundMethod: planDowngradeRefundMethodSchema.nullable(),
+  managerName: z.string().min(1),
+  reason: z.string().min(1),
+});
+export type PlanDowngradeRequest = z.infer<typeof planDowngradeRequestSchema>;
+
+export const planDowngradeResultSchema = z.object({
+  toPlan: ChallengePricePlanEnum,
+  refundAmount: z.number(),
+  /** 함께 취소한 라이브 피드백 예약 수 */
+  canceledFeedbackCount: z.number(),
+});
+export type PlanDowngradeResult = z.infer<typeof planDowngradeResultSchema>;
 
 export const planChangeHistorySchema = z.object({
   planChangeLogList: z.array(planChangeLogSchema),
@@ -146,6 +199,47 @@ export const usePlanChangeMutation = ({
     },
     onError: (error) => {
       onError?.(toErrorMessage(error, '플랜 변경에 실패했습니다.'));
+    },
+  });
+};
+
+/** POST /api/v1/admin/application/{applicationId}/plan-downgrade */
+export const usePlanDowngradeMutation = ({
+  challengeId,
+  onSuccess,
+  onError,
+}: {
+  challengeId: string | number;
+  onSuccess?: (result: PlanDowngradeResult) => void;
+  onError?: (message: string) => void;
+}) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      body,
+    }: {
+      applicationId: number;
+      body: PlanDowngradeRequest;
+    }) => {
+      const res = await axios.post(
+        `/admin/application/${applicationId}/plan-downgrade`,
+        planDowngradeRequestSchema.parse(body),
+      );
+      return planDowngradeResultSchema.parse(res.data.data);
+    },
+    onSuccess: (data) => onSuccess?.(data),
+    onError: (error) => {
+      onError?.(toErrorMessage(error, '플랜 변경에 실패했습니다.'));
+    },
+    // 응답을 못 받았어도 서버에서는 끝났을 수 있어 실패해도 다시 읽는다
+    onSettled: () => {
+      queryClient.invalidateQueries({
+        queryKey: participantsQueryKey(challengeId),
+      });
+      queryClient.invalidateQueries({ queryKey: [PLAN_CHANGE_HISTORY_KEY] });
+      queryClient.invalidateQueries({ queryKey: [PLAN_CHANGE_KEY] });
     },
   });
 };

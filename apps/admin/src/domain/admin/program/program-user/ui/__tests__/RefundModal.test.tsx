@@ -456,3 +456,26 @@ describe('RefundModal 실행 조건', () => {
     expect(submitButton()).toBeEnabled();
   });
 });
+
+describe('플랜을 내리며 이미 환불한 신청 (LC-3777)', () => {
+  it('전체 환불은 이미 환불한 금액을 뺀 금액을 안내한다', () => {
+    renderModal('full', { additionalPaidAmount: -30000 });
+
+    expect(screen.getByText('이미 환불')).toBeInTheDocument();
+    expect(
+      screen.getByText(/이미 환불한 30,000원을 뺀 300,000원을 환불합니다/),
+    ).toBeInTheDocument();
+  });
+
+  it('부분 환불 상한도 그만큼 줄어든다', async () => {
+    renderModal('partial', { additionalPaidAmount: -30000 });
+
+    await userEvent
+      .setup()
+      .type(screen.getByRole('textbox', { name: /환불 금액/ }), '300000');
+
+    expect(
+      screen.getByText(/남은 결제액 300,000원보다 적어야 합니다/),
+    ).toBeInTheDocument();
+  });
+});

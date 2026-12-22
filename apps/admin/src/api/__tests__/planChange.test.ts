@@ -16,11 +16,16 @@ import {
   useManualRefundCompleteMutation,
   usePlanChangeHistoryQuery,
   usePlanChangeMutation,
+  usePlanDowngradeMutation,
 } from '../planChange';
 
-const { get, patch } = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
+const { get, patch, post } = vi.hoisted(() => ({
+  get: vi.fn(),
+  patch: vi.fn(),
+  post: vi.fn(),
+}));
 
-vi.mock('@/utils/axios', () => ({ default: { get, patch } }));
+vi.mock('@/utils/axios', () => ({ default: { get, patch, post } }));
 
 /** 운영이 계좌이체로 받고 금액을 고친 건. 결제 키가 없어 별도 환불 대상이다 */
 const adminLog = {
@@ -65,6 +70,7 @@ const setup = () => {
 afterEach(() => {
   get.mockReset();
   patch.mockReset();
+  post.mockReset();
 });
 
 describe('planChangeLogSchema', () => {
@@ -436,5 +442,57 @@ describe('usePlanChangeHistoryQuery', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(get).toHaveBeenCalledWith('/admin/plan-change-history', { params });
     expect(result.current.data?.planChangeLogList).toHaveLength(1);
+  });
+});
+
+describe('usePlanDowngradeMutation (LC-3777)', () => {
+  const body = {
+    toPlan: 'BASIC',
+    refundAmount: 14000,
+    refundMethod: 'TOSS',
+    managerName: '임호정',
+    reason: '옵션 환불',
+  } as const;
+
+  it('다운그레이드 경로로 보내고 결과를 넘긴다', async () => {
+    const result = {
+      toPlan: 'BASIC',
+      refundAmount: 14000,
+      canceledFeedbackCount: 1,
+    };
+    post.mockResolvedValue({ data: { data: result } });
+    const onSuccess = vi.fn();
+    const { wrapper } = setup();
+    const { result: hook } = renderHook(
+      () => usePlanDowngradeMutation({ challengeId: '439', onSuccess }),
+      { wrapper },
+    );
+    await act(() => hook.current.mutateAsync({ applicationId: 18975, body }));
+
+    expect(post).toHaveBeenCalledWith(
+      '/admin/application/18975/plan-downgrade',
+      body,
+    );
+    expect(onSuccess).toHaveBeenCalledWith(result);
+  });
+
+  it('실패해도 플랜과 상한을 다시 읽는다', async () => {
+    post.mockRejectedValue(new Error('토스에 남은 금액이 기록과 다릅니다'));
+    const onError = vi.fn();
+    const { wrapper, invalidatedKeys } = setup();
+    const { result: hook } = renderHook(
+      () => usePlanDowngradeMutation({ challengeId: '439', onError }),
+      { wrapper },
+    );
+    await act(() =>
+      hook.current.mutateAsync({ applicationId: 18975, body }).catch(() => {}),
+    );
+
+    expect(onError).toHaveBeenCalledWith('토스에 남은 금액이 기록과 다릅니다');
+    expect(invalidatedKeys()).toEqual([
+      ['admin', 'challenge', '439', 'participants'],
+      ['adminPlanChangeHistory'],
+      ['adminPlanChange'],
+    ]);
   });
 });

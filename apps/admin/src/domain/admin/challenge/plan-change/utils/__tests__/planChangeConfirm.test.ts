@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   buildPlanChangeConfirmSentence,
   buildPlanChangeSuccessMessage,
+  buildPlanDowngradeConfirmSentence,
+  buildPlanDowngradeSuccessMessage,
+  getDowngradeRefundError,
   getPlanChangeDisabledReason,
   getUpgradeOptions,
 } from '../planChangeConfirm';
@@ -74,13 +77,13 @@ describe('getPlanChangeDisabledReason', () => {
     ).toBe('라이트 플랜은 변경할 수 없습니다');
   });
 
-  it('프리미엄은 올릴 플랜이 없어 막는다', () => {
+  it('프리미엄은 내릴 수 있어 막지 않는다 (LC-3777)', () => {
     expect(
       getPlanChangeDisabledReason({
         isCanceled: false,
         challengePricePlanType: 'PREMIUM',
       }),
-    ).toBe('이미 가장 높은 플랜입니다');
+    ).toBeNull();
   });
 
   it('취소된 신청은 플랜과 상관없이 막는다', () => {
@@ -143,5 +146,56 @@ describe('buildPlanChangeSuccessMessage', () => {
     expect(buildPlanChangeSuccessMessage('STANDARD')).toBe(
       '플랜을 스탠다드로 변경했습니다',
     );
+  });
+});
+
+describe('다운그레이드 문구와 한도 (LC-3777)', () => {
+  const info = {
+    options: [],
+    refundableAmount: 113000,
+    tossRefundableAmount: 100000,
+  };
+
+  it('남은 결제액 전부는 막고, 토스 한도는 토스 방법에만 적용한다', () => {
+    expect(getDowngradeRefundError(0, '', info)).toBeNull();
+    expect(getDowngradeRefundError(113000, 'EXTERNAL', info)).toContain(
+      '113,000원보다 적어야',
+    );
+    expect(getDowngradeRefundError(100001, 'TOSS_CONSOLE', info)).toContain(
+      '100,000원까지',
+    );
+    expect(getDowngradeRefundError(100001, 'EXTERNAL', info)).toBeNull();
+  });
+
+  it('지금 나가는 돈과 이미 나간 돈을 다르게 적는다', () => {
+    const base = {
+      name: '김렛츠',
+      fromPlan: 'STANDARD',
+      toPlan: 'BASIC',
+      refundAmount: 14000,
+    } as const;
+    expect(
+      buildPlanDowngradeConfirmSentence({ ...base, refundMethod: 'TOSS' }),
+    ).toContain('토스로 14,000원을 바로 환불합니다');
+    expect(
+      buildPlanDowngradeConfirmSentence({ ...base, refundMethod: 'EXTERNAL' }),
+    ).toContain('이미 환불한 14,000원을 기록합니다');
+    expect(
+      buildPlanDowngradeConfirmSentence({
+        ...base,
+        refundAmount: 0,
+        refundMethod: '',
+      }),
+    ).toContain('환불 없이 변경합니다');
+  });
+
+  it('피드백 예약이 취소됐으면 멘토 안내를 덧붙인다', () => {
+    expect(
+      buildPlanDowngradeSuccessMessage({
+        toPlan: 'BASIC',
+        refundAmount: 0,
+        canceledFeedbackCount: 1,
+      }),
+    ).toContain('예약 1건을 멘토에게');
   });
 });
