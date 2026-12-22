@@ -229,13 +229,13 @@ export function fontOf(id: string) {
 }
 
 /** 배경색 위에서 더 잘 읽히는 글자색. */
-export function readableOn(hex: string): string {
+export function readableOn(hex: string, limit = 0.179): string {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const v = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
   });
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.179 ? '#111111' : '#FFFFFF';
+  return luminance > limit ? '#111111' : '#FFFFFF';
 }
 
 export function backgroundOf(design: Design): CSSProperties {
@@ -277,7 +277,8 @@ function textColorOf(design: Design): string {
 
 export function themeVars(design: Design): CSSProperties {
   const { shadow, buttonColor, buttonScope } = design;
-  const onButton = readableOn(buttonColor);
+  // 굵은 글자라 빨강, 주황 같은 중간 밝기에서는 흰 글자가 더 잘 보인다
+  const onButton = readableOn(buttonColor, 0.3);
   const full = buttonScope === 'full';
   return {
     '--btn': buttonColor,

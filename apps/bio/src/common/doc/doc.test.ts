@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { themeVars } from '@/common/viewer/theme';
 import {
   type Block,
   blockData,
@@ -27,6 +28,18 @@ describe('문서 스키마', () => {
     );
     expect(doc.blocks).toHaveLength(24);
     expect(docSchema.parse(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
+  });
+
+  it('빨간 버튼에는 흰 글자, 밝은 버튼에는 검은 글자를 쓴다', () => {
+    const on = (buttonColor: string) =>
+      (
+        themeVars({ ...createDoc().design, buttonColor }) as Record<
+          string,
+          string
+        >
+      )['--on-btn'];
+    expect(on('#D63A55')).toBe('#FFFFFF');
+    expect(on('#C9FF5B')).toBe('#111111');
   });
 
   it('텍스트 블럭 글자색은 비우거나 색 코드만 받는다', () => {

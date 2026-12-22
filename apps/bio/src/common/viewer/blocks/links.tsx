@@ -51,7 +51,11 @@ function Details({
               style={{
                 background: 'var(--btn)',
                 color: 'var(--on-btn)',
-                outline: '1px solid currentColor',
+                // 카드까지 같은 색으로 채우면 태그 경계가 사라진다
+                outline:
+                  design.buttonScope === 'full'
+                    ? '1px solid currentColor'
+                    : undefined,
               }}
             >
               {tag}
