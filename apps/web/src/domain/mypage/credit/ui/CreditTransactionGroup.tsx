@@ -1,4 +1,6 @@
 import type { PaymentType } from '@/api/payment/paymentSchema';
+import { resolveChallengeThumbnail } from '@/domain/program/catalog/challengeThumbnail';
+import ChallengeThumbnail from '@/domain/program/catalog/ui/ChallengeThumbnail';
 import { twMerge } from '@/lib/twMerge';
 import Link from 'next/link';
 import CardStatus from './CardStatus';
@@ -44,18 +46,33 @@ export default function CreditTransactionGroup({
 
   return (
     <div className="flex w-full items-start gap-x-[14px]">
-      <img
-        alt="thumbnail"
-        src={
-          representative.programInfo.programType === 'REPORT'
-            ? getReportThumbnail(representative.programInfo.reportType || null)
-            : representative.programInfo.thumbnail || ''
-        }
-        className={twMerge(
-          'h-[97px] w-[137px] shrink-0 rounded-sm object-cover',
-          isRepresentativeCanceled && 'grayscale',
-        )}
-      />
+      {!representative.programInfo.thumbnail &&
+      representative.programInfo.programType === 'CHALLENGE' &&
+      resolveChallengeThumbnail(representative.programInfo.title ?? '') ? (
+        <div
+          className={twMerge(
+            'h-[97px] w-[137px] shrink-0 overflow-hidden rounded-sm',
+            isRepresentativeCanceled && 'grayscale',
+          )}
+        >
+          <ChallengeThumbnail title={representative.programInfo.title ?? ''} />
+        </div>
+      ) : (
+        <img
+          alt="thumbnail"
+          src={
+            representative.programInfo.programType === 'REPORT'
+              ? getReportThumbnail(
+                  representative.programInfo.reportType || null,
+                )
+              : representative.programInfo.thumbnail || ''
+          }
+          className={twMerge(
+            'h-[97px] w-[137px] shrink-0 rounded-sm object-cover',
+            isRepresentativeCanceled && 'grayscale',
+          )}
+        />
+      )}
       <div className="flex grow flex-col gap-y-2">
         <ul className="flex flex-col gap-y-2">
           {payments.map((payment) => {

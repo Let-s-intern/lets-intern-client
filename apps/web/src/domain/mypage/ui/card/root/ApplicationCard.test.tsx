@@ -89,3 +89,28 @@ describe('ApplicationCard 후기 버튼', () => {
     );
   });
 });
+
+describe('ApplicationCard 썸네일', () => {
+  const renderSrc = (programThumbnail: string) =>
+    render(
+      <ApplicationCard
+        application={makeApplication({
+          programType: 'CHALLENGE',
+          programTitle: '포트폴리오 10일 완성 챌린지 46기',
+          programThumbnail,
+        })}
+      />,
+    )
+      .container.querySelector('img')
+      ?.getAttribute('src');
+
+  it('썸네일이 없는 챌린지는 유형별 기본 썸네일을 쓴다', () => {
+    expect(renderSrc('')).toBe(
+      '/images/challenge-default-thumbnail/portfolio.png',
+    );
+  });
+
+  it('등록된 썸네일이 있으면 그대로 쓴다', () => {
+    expect(renderSrc('/a.png')).toBe('/a.png');
+  });
+});

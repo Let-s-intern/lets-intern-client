@@ -114,3 +114,20 @@ describe('CreditTransactionGroup', () => {
     expect(within(pass).getByText('결제완료')).toBeInTheDocument();
   });
 });
+
+describe('CreditTransactionGroup 썸네일', () => {
+  it('대표 챌린지에 썸네일이 없으면 유형별 기본 썸네일을 쓴다', () => {
+    const { container } = render(
+      <CreditTransactionGroup
+        payments={[
+          makeRow(0, { thumbnail: '', title: '이력서 1주 완성 챌린지 29기' }),
+          makeRow(1),
+        ]}
+      />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      '/images/challenge-default-thumbnail/career-start-ver.png',
+    );
+  });
+});

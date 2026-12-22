@@ -1,6 +1,8 @@
 import { twMerge } from '@/lib/twMerge';
 import { Dayjs } from 'dayjs';
 import Link from 'next/link';
+import { resolveChallengeThumbnail } from './catalog/challengeThumbnail';
+import ChallengeThumbnail from './catalog/ui/ChallengeThumbnail';
 
 const ProgramCard = ({
   endDate,
@@ -48,14 +50,27 @@ const ProgramCard = ({
           thumbnailLinkClassName,
         )}
       >
-        <img
-          src={thumbnail}
-          alt={`${title} 썸네일`}
-          className={twMerge(
-            'min-h-[104px] min-w-[124px] rounded-sm object-cover',
-            thumbnailClassName,
-          )}
-        />
+        {!thumbnail &&
+        type === 'challenge' &&
+        resolveChallengeThumbnail(title) ? (
+          <div
+            className={twMerge(
+              'h-[104px] w-[124px] overflow-hidden rounded-sm',
+              thumbnailClassName,
+            )}
+          >
+            <ChallengeThumbnail title={title} />
+          </div>
+        ) : (
+          <img
+            src={thumbnail}
+            alt={`${title} 썸네일`}
+            className={twMerge(
+              'min-h-[104px] min-w-[124px] rounded-sm object-cover',
+              thumbnailClassName,
+            )}
+          />
+        )}
       </Link>
       <div>
         <div className="flex justify-between">
