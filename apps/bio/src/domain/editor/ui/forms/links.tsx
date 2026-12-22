@@ -3,6 +3,8 @@
 import { Plus, Search } from 'lucide-react';
 import { useState } from 'react';
 import { FaTrash } from 'react-icons/fa6';
+import { LogoMark } from '@/common/brand/Logo';
+import { type FeedItem, scheduleOf } from '@/common/doc/feed';
 import { type Block, type LinkItem, newId } from '@/common/doc/schema';
 import { SNS_CHANNELS } from '@/common/doc/sns';
 import {
@@ -17,7 +19,9 @@ import {
 import { Modal } from '@/common/ui/Modal';
 import { SortableList } from '@/common/ui/SortableList';
 import { SnsIcon } from '@/common/viewer/SnsIcon';
+import { useEditor } from '../../hooks/useEditor';
 import { LayoutIcon } from '../LayoutIcon';
+import { FeedPicker, periodText } from './feed';
 import { UrlField } from './UrlField';
 
 export interface FormProps<T extends Block> {
@@ -251,8 +255,47 @@ function PriceFields({
 
 export function LinkForm({ block, set }: FormProps<Block<'link'>>) {
   const { data } = block;
+  const { updateBlock } = useEditor();
+  const [picking, setPicking] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  const load = (item: FeedItem) => {
+    const period = periodText(item);
+    updateBlock(block.id, (draft) => {
+      Object.assign(draft.data, {
+        url: item.url,
+        title: item.title,
+        image: item.image,
+        layout: 'large',
+        // 남은 날짜는 저장해 두면 틀려지므로 넣지 않는다
+        tags: period ? [] : item.tags,
+        price: '',
+        originalPrice: '',
+      });
+      draft.schedule = scheduleOf(item);
+    });
+    setNotice(period && `신청기간에만 보이게 예약했습니다. ${period}`);
+    setPicking(false);
+  };
   return (
     <>
+      <div>
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[5px] bg-[#EEEFFE] text-sm font-semibold text-[#4D55F5]"
+        >
+          <LogoMark size={18} /> 렛츠커리어에서 불러오기
+        </button>
+        {notice && (
+          <p role="status" className="mt-1.5 text-xs font-medium text-accent">
+            {notice}
+          </p>
+        )}
+      </div>
+      {picking && (
+        <FeedPicker onPick={load} onClose={() => setPicking(false)} />
+      )}
       <Field label="연결 URL" required>
         <div className="flex items-start gap-[5px]">
           <UrlField

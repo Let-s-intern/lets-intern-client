@@ -19,17 +19,38 @@ export const FEED_INFO: Record<FeedType, { title: string; more: string }> = {
   library: { title: '무료 자료집', more: `${SITE}/library/list` },
 };
 
-export type Feeds = Partial<Record<FeedType, LinkItem[]>>;
+export interface FeedItem extends LinkItem {
+  /** 신청기간. 한국 시간이며 정해지지 않은 쪽은 빈 문자열이다 */
+  start: string;
+  end: string;
+  /** 아직 신청을 받지 않는다. 자동 목록에는 나오지 않고 불러오기에서만 고를 수 있다 */
+  upcoming: boolean;
+}
+
+export type Feeds = Partial<Record<FeedType, FeedItem[]>>;
+
+/** 신청기간에만 보이게 하는 예약 설정. 기간이 없으면 예약을 끈다. */
+export function scheduleOf({
+  start,
+  end,
+}: Pick<FeedItem, 'start' | 'end'>): Block['schedule'] {
+  return {
+    enabled: Boolean(start || end),
+    mode: start && end ? 'range' : end ? 'hide' : 'show',
+    start: start.slice(0, 16),
+    end: end.slice(0, 16),
+  };
+}
 
 export function isFeedBlock(block: Block): block is Block<FeedType> {
   return block.type in FEED_INFO;
 }
 
 /** 블럭 설정대로 숨길 것을 빼고 개수만큼 자른다. */
-export function feedItems(block: Block<FeedType>, feeds: Feeds): LinkItem[] {
+export function feedItems(block: Block<FeedType>, feeds: Feeds): FeedItem[] {
   const { hidden, count, info } = block.data;
   return (feeds[block.type] ?? [])
-    .filter((item) => !hidden.includes(item.id))
+    .filter((item) => !item.upcoming && !hidden.includes(item.id))
     .slice(0, count)
     .map((item) => (info ? item : { ...item, tags: [] }));
 }

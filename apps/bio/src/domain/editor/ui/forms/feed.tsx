@@ -1,7 +1,10 @@
 'use client';
 
+import clsx from 'clsx';
+import { useState } from 'react';
 import { metaOf } from '@/common/doc/blockMeta';
-import type { Block, FeedType } from '@/common/doc/schema';
+import type { FeedItem } from '@/common/doc/feed';
+import { type Block, FEED_TYPES, type FeedType } from '@/common/doc/schema';
 import {
   ChoiceCards,
   Field,
@@ -10,6 +13,7 @@ import {
   TextInput,
   Toggle,
 } from '@/common/ui/form';
+import { Modal } from '@/common/ui/Modal';
 import { useEditor } from '../../hooks/useEditor';
 import { LayoutIcon } from '../LayoutIcon';
 import type { FormProps } from './links';
@@ -17,7 +21,7 @@ import type { FormProps } from './links';
 export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
   const { feeds } = useEditor();
   const { title, layout, count, hidden, info, more } = block.data;
-  const items = feeds[block.type] ?? [];
+  const items = (feeds[block.type] ?? []).filter((item) => !item.upcoming);
   const { name } = metaOf(block.type);
   return (
     <>
@@ -125,5 +129,100 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
         )}
       </Field>
     </>
+  );
+}
+
+const day = (value: string) => value.slice(0, 16).replace('T', ' ');
+
+/** 신청기간을 읽기 좋게. 기간이 없으면 빈 문자열. */
+export function periodText({
+  start,
+  end,
+}: Pick<FeedItem, 'start' | 'end'>): string {
+  return start || end ? `${day(start)} ~ ${day(end)}` : '';
+}
+
+/** 렛츠커리어 상품이나 글 하나를 골라 링크를 채운다. */
+export function FeedPicker({
+  onPick,
+  onClose,
+}: {
+  onPick: (item: FeedItem) => void;
+  onClose: () => void;
+}) {
+  const { feeds } = useEditor();
+  const [type, setType] = useState<FeedType>('challenge');
+  const [query, setQuery] = useState('');
+  const word = query.trim().toLowerCase();
+  const items = (feeds[type] ?? []).filter((item) =>
+    item.title.toLowerCase().includes(word),
+  );
+  return (
+    <Modal title="렛츠커리어에서 불러오기" onClose={onClose}>
+      <div
+        role="radiogroup"
+        aria-label="종류"
+        className="mb-3 flex flex-wrap gap-1.5"
+      >
+        {FEED_TYPES.map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={type === id}
+            onClick={() => setType(id)}
+            className={clsx(
+              'h-9 rounded-full px-3.5 text-sm font-semibold',
+              type === id ? 'bg-black text-white' : 'bg-[#F3F4F7] text-sub',
+            )}
+          >
+            {metaOf(id).name}
+          </button>
+        ))}
+      </div>
+      <TextInput
+        label="제목으로 찾기"
+        placeholder="제목으로 찾기"
+        value={query}
+        onChange={setQuery}
+      />
+      <ul className="mt-3 h-[380px] overflow-y-auto">
+        {items.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              onClick={() => onPick(item)}
+              className="flex w-full items-center gap-3 rounded-[8px] p-2 text-left hover:bg-[#F3F4F7]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.image}
+                alt=""
+                loading="lazy"
+                className="h-12 w-16 shrink-0 rounded-[5px] bg-[#F3F4F7] object-cover"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="line-clamp-2 text-sm font-semibold">
+                  {item.title}
+                </span>
+                {periodText(item) && (
+                  <span className="mt-0.5 block text-xs text-sub">
+                    {item.upcoming && (
+                      <b className="mr-1 text-accent">모집 예정</b>
+                    )}
+                    {periodText(item)}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
+        ))}
+        {!items.length && (
+          <li className="py-16 text-center text-sm text-sub">
+            {word ? '찾는 항목이 없습니다' : '지금 불러올 항목이 없습니다'}
+          </li>
+        )}
+      </ul>
+    </Modal>
   );
 }

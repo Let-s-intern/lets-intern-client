@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { feedItems } from '@/common/doc/feed';
+import { feedItems, scheduleOf } from '@/common/doc/feed';
 import { type Block, createBlock, type FeedType } from '@/common/doc/schema';
 import { captureServerError } from '@/domain/errorlog/server/errorLog';
 import { deadlineTag, getFeed } from './feed';
@@ -122,6 +122,9 @@ it('블럭 설정대로 숨기고 자른다', () => {
     url: 'https://a.com',
     image: '',
     tags: ['마감 D-1'],
+    start: '',
+    end: '',
+    upcoming: id === 'z',
     price: '',
     originalPrice: '',
   });
@@ -130,7 +133,22 @@ it('블럭 설정대로 숨기고 자른다', () => {
     count: 1,
     info: false,
   }) as Block<FeedType>;
-  const feeds = { live: ['a', 'b', 'c'].map(item) };
+  const feeds = { live: ['a', 'z', 'b', 'c'].map(item) };
   expect(feedItems(block, feeds)).toEqual([{ ...item('b'), tags: [] }]);
   expect(feedItems(block, {})).toEqual([]);
+});
+
+it('모집 예정은 표시하고, 예약은 신청기간으로 맞춘다', async () => {
+  const soon = program(5, '다음 기수', '2027-02-01T23:59:00');
+  Object.assign(soon.programInfo, { beginning: '2027-01-05T10:00:00' });
+  const [item] = await getFeed('live', reply({ programList: [soon] }), now);
+  expect(item.upcoming).toBe(true);
+  expect(scheduleOf(item)).toEqual({
+    enabled: true,
+    mode: 'range',
+    start: '2027-01-05T10:00',
+    end: '2027-02-01T23:59',
+  });
+  expect(scheduleOf({ start: '', end: item.end }).mode).toBe('hide');
+  expect(scheduleOf({ start: '', end: '' }).enabled).toBe(false);
 });

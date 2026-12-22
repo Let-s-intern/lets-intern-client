@@ -1,11 +1,6 @@
 import { z } from 'zod';
-import type { Feeds } from '@/common/doc/feed';
-import {
-  FEED_TYPES,
-  type BioDoc,
-  type FeedType,
-  type LinkItem,
-} from '@/common/doc/schema';
+import type { FeedItem, Feeds } from '@/common/doc/feed';
+import { FEED_TYPES, type BioDoc, type FeedType } from '@/common/doc/schema';
 import { parseKst } from '@/common/doc/visibility';
 import { captureServerError } from '@/domain/errorlog/server/errorLog';
 
@@ -29,6 +24,7 @@ const programs = z.object({
         challengeVersionId: z.number().nullish(),
         title: text,
         thumbnail: text,
+        beginning: text,
         deadline: text,
       }),
     }),
@@ -91,7 +87,7 @@ function card(
   image: string,
   url: string,
   tag = '',
-): LinkItem {
+): FeedItem {
   return {
     id: String(id),
     title,
@@ -100,6 +96,9 @@ function card(
     tags: tag ? [tag] : [],
     price: '',
     originalPrice: '',
+    start: '',
+    end: '',
+    upcoming: false,
   };
 }
 
@@ -111,7 +110,7 @@ export function deadlineTag(deadline: string, now: number): string {
   return left > 0 ? `마감 D-${left}` : '오늘 마감';
 }
 
-function toPrograms(type: string, data: unknown, now: number): LinkItem[] {
+function toPrograms(type: string, data: unknown, now: number): FeedItem[] {
   const seen = new Set<number>();
   return programs
     .parse(data)
@@ -124,24 +123,30 @@ function toPrograms(type: string, data: unknown, now: number): LinkItem[] {
       const title = p.challengeVersionId
         ? p.title.replace(/^\[[^\]]*ver\.?\]\s*/i, '')
         : p.title;
-      return card(
+      const item = card(
         p.id,
         title,
         p.thumbnail,
         detailUrl(`program/${type}/${p.id}`, title),
         deadlineTag(p.deadline, now),
       );
+      return {
+        ...item,
+        start: p.beginning,
+        end: p.deadline,
+        upcoming: Boolean(p.beginning) && parseKst(p.beginning) > now,
+      };
     });
 }
 
 const program = (type: string) => ({
-  path: `/program?type=${type.toUpperCase()}&status=PROCEEDING&page=1&size=100`,
+  path: `/program?type=${type.toUpperCase()}&status=PROCEEDING&status=PREV&page=1&size=100`,
   parse: (data: unknown, now: number) => toPrograms(type, data, now),
 });
 
 const SOURCES: Record<
   FeedType,
-  { path: string; parse: (data: unknown, now: number) => LinkItem[] }
+  { path: string; parse: (data: unknown, now: number) => FeedItem[] }
 > = {
   challenge: program('challenge'),
   live: program('live'),
@@ -208,7 +213,7 @@ export async function getFeed(
   type: FeedType,
   request: typeof fetch = fetch,
   now = Date.now(),
-): Promise<LinkItem[]> {
+): Promise<FeedItem[]> {
   const { path, parse } = SOURCES[type];
   try {
     const response = await request(API + path, {

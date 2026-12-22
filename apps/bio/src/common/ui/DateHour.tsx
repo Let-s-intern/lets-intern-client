@@ -128,6 +128,8 @@ export function DateHour({
 }) {
   const [open, setOpen] = useState(false);
   const hour = value ? Number(value.slice(11, 13)) : 0;
+  // 불러온 신청기간은 23:59 처럼 분이 있을 수 있다
+  const minute = value.slice(14, 16) || '00';
   const box =
     'h-[46px] rounded-[5px] border border-[#8B8D9C] bg-white px-3 text-left text-base font-medium';
   return (
@@ -156,7 +158,7 @@ export function DateHour({
           >
             {Array.from({ length: 24 }, (_, i) => (
               <option key={i} value={i}>
-                {pad(i)}시
+                {pad(i)}시{i === hour && minute !== '00' && ` ${minute}분`}
               </option>
             ))}
           </select>
@@ -171,7 +173,7 @@ export function DateHour({
           <Calendar
             value={value}
             onChange={(date) => {
-              onChange(`${date}T${value.slice(11, 13) || '00'}:00`);
+              onChange(`${date}T${value.slice(11, 16) || '00:00'}`);
               setOpen(false);
             }}
           />
