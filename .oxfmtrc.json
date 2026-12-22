@@ -34,6 +34,15 @@
           "functions": ["clsx", "twMerge"]
         }
       }
+    },
+    {
+      "files": ["apps/bio/**"],
+      "options": {
+        "sortTailwindcss": {
+          "config": "./apps/bio/tailwind.config.js",
+          "functions": ["clsx", "twMerge"]
+        }
+      }
     }
   ]
 }

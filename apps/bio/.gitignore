@@ -1,0 +1,6 @@
+.env
+.env.local
+local.db*
+next-env.d.ts
+*.tsbuildinfo
+.vercel

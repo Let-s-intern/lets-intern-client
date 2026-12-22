@@ -1,0 +1,221 @@
+@import url('https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'IBM Plex Sans KR', 'SUIT Variable', sans-serif;
+    letter-spacing: -0.75px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    letter-spacing: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid #4880ee;
+    outline-offset: 2px;
+  }
+}
+
+/* 버튼 액션: 마우스를 올리거나 누를 때 */
+.bio-card,
+.bio-button {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.bio-act::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.bio-act-ripple:hover::after {
+  background: radial-gradient(circle, currentColor 10%, transparent 60%);
+  animation: bio-ripple 0.8s ease-out;
+}
+.bio-act-wave:hover::after {
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    currentColor 50%,
+    transparent 70%
+  );
+  animation: bio-wave 0.9s ease-in-out;
+}
+.bio-act-fill::after {
+  background: currentColor;
+  opacity: 0.12;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s;
+}
+.bio-act-fill:hover::after {
+  transform: scaleX(1);
+}
+.bio-act-lift:hover {
+  transform: translateY(-4px);
+}
+.bio-act-shake:hover {
+  animation: bio-shake 0.4s;
+}
+.bio-act-glow:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 18px var(--btn);
+}
+/* 편집 중인 블럭 테두리 */
+.bio-active {
+  position: relative;
+}
+.bio-active-inset {
+  position: relative;
+}
+.bio-active-inset::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  z-index: 5;
+  pointer-events: none;
+  border: 8px solid rgb(72 129 247 / 50%);
+  border-radius: 42px 42px 20px 20px;
+  animation: bio-active 1.2s ease-in-out infinite alternate;
+}
+.bio-topbar {
+  animation: bio-topbar 0.22s ease-out;
+}
+@keyframes bio-topbar {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+.bio-active::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: 5;
+  pointer-events: none;
+  border: 8px solid rgb(72 129 247 / 50%);
+  border-radius: 20px;
+  animation: bio-active 1.2s ease-in-out infinite alternate;
+}
+@keyframes bio-active {
+  from {
+    opacity: 0.45;
+  }
+}
+/* 배경 위를 떠다니는 점 */
+.bio-glow {
+  position: absolute;
+  width: 75%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  opacity: 0.5;
+  animation: bio-glow ease-in-out infinite alternate;
+}
+@keyframes bio-glow {
+  from {
+    transform: translate(-6%, -8%) scale(0.9);
+  }
+  to {
+    transform: translate(26%, 18%) scale(1.25);
+  }
+}
+.bio-twinkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  animation: bio-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes bio-twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+/* 채운 만큼 파랗게 보이는 막대 */
+.bar-range {
+  appearance: none;
+  height: 30px;
+  border: 1px solid #d0d0da;
+  border-radius: 5px;
+  background: linear-gradient(#4881f7, #4881f7) 0 / var(--fill) 100% no-repeat
+    #fff;
+  cursor: ew-resize;
+}
+.bar-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 30px;
+}
+.bio-highlight {
+  animation: bio-highlight 1.8s ease-in-out infinite;
+}
+@keyframes bio-ripple {
+  from {
+    opacity: 0.25;
+    transform: scale(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+@keyframes bio-wave {
+  from {
+    opacity: 0.2;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 0.2;
+    transform: translateX(100%);
+  }
+}
+@keyframes bio-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+@keyframes bio-highlight {
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--btn) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
