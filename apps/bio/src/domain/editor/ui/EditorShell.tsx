@@ -243,7 +243,7 @@ export function EditorShell({
           >
             <Logo textClass="hidden min-[1360px]:inline" />
           </Link>
-          <div className="no-scrollbar mt-[50px] flex max-h-[calc(100vh-240px)] w-[70px] flex-col items-center gap-5 overflow-y-auto px-1 pt-1 text-center text-xs font-semibold">
+          <div className="no-scrollbar mt-[50px] flex max-h-[calc(100vh-240px)] w-[92px] flex-col items-center gap-5 overflow-y-auto px-1 pt-1 text-center text-xs font-semibold">
             <button
               type="button"
               aria-label="페이지 설정"
@@ -277,7 +277,7 @@ export function EditorShell({
                     <PersonShape className="size-full" />
                   )}
                 </span>
-                <span className="block truncate">
+                <span className="block break-words leading-[1.35] [word-break:keep-all]">
                   {page.title || page.slug}
                 </span>
               </Link>

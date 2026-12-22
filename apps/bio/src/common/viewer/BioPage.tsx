@@ -444,9 +444,12 @@ export function BioPage({
             </div>
           )}
           {design.logo === 'brand' && (
-            <div className="relative mt-auto flex justify-center pt-14">
+            <div className="relative mt-auto flex flex-col items-center gap-2 pt-14">
               <span className="flex h-11 items-center gap-2 rounded-full bg-white/90 px-5 text-sm font-semibold text-[#111]">
                 <LogoMark size={18} /> <Wordmark />
+              </span>
+              <span className="text-[11px] text-[#85889A]">
+                made by seongbin
               </span>
             </div>
           )}

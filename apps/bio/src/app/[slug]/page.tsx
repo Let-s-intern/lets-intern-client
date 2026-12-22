@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { profile, settings } = page.doc;
   const title = settings.metaTitle || profile.title || page.slug;
   const description = settings.metaDescription || profile.description;
-  const image = settings.og.image || profile.image;
+  const image = settings.og.image || profile.image || profile.cover;
   const base = originOf(await headers());
   return {
     metadataBase: new URL(base),
