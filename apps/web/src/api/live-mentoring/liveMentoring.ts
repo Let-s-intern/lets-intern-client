@@ -91,11 +91,18 @@ export const useLiveMentorListQuery = (
  * 멘토 목록 무한 스크롤용. 정렬·카테고리가 같으면 page 를 1부터 이어 붙인다
  */
 export const useLiveMentorInfiniteListQuery = (
-  params: Omit<UseLiveMentorListQueryParams, 'page'> = {},
+  params: Omit<UseLiveMentorListQueryParams, 'page'> & {
+    /** 노출 분류 id(LC-3772). 하나라도 붙은 멘토링만 남는다. 비어 있으면 전체 */
+    programCategoryIds?: number[];
+  } = {},
 ) => {
-  const { categories = [], sort } = params;
+  const { categories = [], sort, programCategoryIds = [] } = params;
   return useInfiniteQuery({
-    queryKey: [...LIVE_MENTOR_LIST_QUERY_KEY, 'infinite', { categories, sort }],
+    queryKey: [
+      ...LIVE_MENTOR_LIST_QUERY_KEY,
+      'infinite',
+      { categories, sort, programCategoryIds },
+    ],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
       const res = await axios.get('/live-mentoring', {
@@ -104,6 +111,8 @@ export const useLiveMentorInfiniteListQuery = (
           size: LIVE_MENTOR_LIST_SIZE,
           categories: categories.length > 0 ? categories : undefined,
           sortType: sort,
+          programCategoryIds:
+            programCategoryIds.length > 0 ? programCategoryIds : undefined,
         },
         paramsSerializer: { indexes: null },
       });

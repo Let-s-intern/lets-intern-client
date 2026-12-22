@@ -7,10 +7,12 @@ import {
   useLiveMentorInfiniteListQuery,
 } from '@/api/live-mentoring/liveMentoring';
 import type { LiveMentoringCategory } from '@/api/live-mentoring/liveMentoringSchema';
+import { useFilterProgramCategoryGroupsQuery } from '@/api/program-category/programCategory';
 import LiveMentoringFilterSideBar from './LiveMentoringFilterSideBar';
 import LoadMoreSentinel from './LoadMoreSentinel';
 import MentorCard from './MentorCard';
 import MentoringCurationSection from './MentoringCurationSection';
+import { resolveMentoringKeywords } from './mentoringKeywords';
 import SortSelect from './SortSelect';
 
 /**
@@ -22,6 +24,13 @@ import SortSelect from './SortSelect';
 const LiveMentoringListPage = () => {
   const [categories, setCategories] = useState<LiveMentoringCategory[]>([]);
   const [sort, setSort] = useState<LiveMentorSort>('LATEST');
+  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
+
+  const { data: categoryGroups } = useFilterProgramCategoryGroupsQuery();
+  const keywords = resolveMentoringKeywords(categoryGroups ?? []);
+  const programCategoryIds = keywords
+    .filter((keyword) => selectedKeywords.includes(keyword.label))
+    .flatMap((keyword) => keyword.categoryIds);
 
   // 서버가 `one-indexed-parameters: true` 라 page 는 1부터 이어 받는다
   const {
@@ -31,7 +40,7 @@ const LiveMentoringListPage = () => {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useLiveMentorInfiniteListQuery({ categories, sort });
+  } = useLiveMentorInfiniteListQuery({ categories, sort, programCategoryIds });
   const openings = data?.pages.flatMap((page) => page.openingList) ?? [];
 
   const handleToggleCategory = (category: LiveMentoringCategory) => {
@@ -39,6 +48,12 @@ const LiveMentoringListPage = () => {
       prev.includes(category)
         ? prev.filter((c) => c !== category)
         : [...prev, category],
+    );
+  };
+
+  const handleToggleKeyword = (label: string) => {
+    setSelectedKeywords((prev) =>
+      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
     );
   };
 
@@ -51,6 +66,9 @@ const LiveMentoringListPage = () => {
       <LiveMentoringFilterSideBar
         selected={categories}
         onToggle={handleToggleCategory}
+        keywords={keywords}
+        selectedKeywords={selectedKeywords}
+        onToggleKeyword={handleToggleKeyword}
       />
 
       <main className="flex min-w-0 flex-1 flex-col gap-5 md:gap-6">
