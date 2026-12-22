@@ -8,6 +8,7 @@ import AlertModal from '@/common/alert/AlertModal';
 import dayjs from '@/lib/dayjs';
 import axios from '@/utils/axios';
 import { couponTypeToText } from '@/utils/convert';
+import CouponRegistrationsDialog from './CouponRegistrationsDialog';
 
 interface Coupon {
   id: number;
@@ -17,6 +18,8 @@ interface Coupon {
   startDate: string;
   endDate: string;
   name: string;
+  /** 유저가 코드를 직접 등록한 건수. 서버 배포 전에는 오지 않는다 */
+  registrationCount?: number | null;
 }
 
 const Coupons = () => {
@@ -26,6 +29,8 @@ const Coupons = () => {
   const [couponIdForDelete, setCouponIdForDelete] = useState<number | null>(
     null,
   );
+  const [couponForRegistrations, setCouponForRegistrations] =
+    useState<Coupon | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['coupon', 'admin'],
@@ -55,6 +60,7 @@ const Coupons = () => {
     code: 'flex-1',
     // createdDate: 'w-40',
     validPeriod: 'w-60',
+    registrationCount: 'w-24',
     management: 'w-48',
   };
 
@@ -108,6 +114,14 @@ const Coupons = () => {
               )}
             >
               유효기간
+            </div>
+            <div
+              className={clsx(
+                'flex justify-center py-2 text-sm font-medium text-[#717179]',
+                couponCellWidth.registrationCount,
+              )}
+            >
+              등록 건수
             </div>
             <div
               className={clsx(
@@ -167,6 +181,20 @@ const Coupons = () => {
                   <div
                     className={clsx(
                       'flex items-center justify-center py-4 text-center text-sm text-zinc-600',
+                      couponCellWidth.registrationCount,
+                    )}
+                  >
+                    <button
+                      type="button"
+                      className="text-blue-500 underline"
+                      onClick={() => setCouponForRegistrations(coupon)}
+                    >
+                      {coupon.registrationCount ?? 0}건
+                    </button>
+                  </div>
+                  <div
+                    className={clsx(
+                      'flex items-center justify-center py-4 text-center text-sm text-zinc-600',
                       couponCellWidth.management,
                     )}
                   >
@@ -201,6 +229,12 @@ const Coupons = () => {
         >
           정말로 쿠폰을 삭제하시겠습니까?
         </AlertModal>
+      )}
+      {couponForRegistrations && (
+        <CouponRegistrationsDialog
+          coupon={couponForRegistrations}
+          onClose={() => setCouponForRegistrations(null)}
+        />
       )}
     </>
   );
