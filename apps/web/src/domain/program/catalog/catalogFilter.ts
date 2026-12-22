@@ -143,6 +143,26 @@ const STATUS_MATCH: Record<CatalogStatus, RecruitStatus[]> = {
   POST: ['CLOSED'],
 };
 
+/**
+ * 분류 필터에 보일 분류 id. 멘토링이 아닌 목록 상품이 하나라도 붙은 분류만 남긴다.
+ * 멘토링 키워드용으로만 쓰는 분류(LC-3772)가 프로그램 필터에 뜨지 않게 하려는 것이다.
+ * 이미 고른 분류는 풀 수 있게 남긴다
+ */
+export const getCatalogCategoryIds = (
+  allTargets: ProgramCategoryTarget[],
+  selectedIds: number[],
+) =>
+  new Set([
+    ...allTargets
+      .filter(
+        (t) =>
+          !HIDDEN_TYPES.includes(t.targetType) &&
+          t.targetType !== 'LIVE_MENTORING',
+      )
+      .flatMap((t) => t.categoryIds),
+    ...selectedIds,
+  ]);
+
 export const filterCatalogTargets = (
   targets: ProgramCategoryTarget[],
   type: ProgramCategoryTargetType,

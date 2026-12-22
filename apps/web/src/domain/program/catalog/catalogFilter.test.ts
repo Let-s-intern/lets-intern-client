@@ -6,6 +6,7 @@ import dayjs from '@/lib/dayjs';
 import {
   CATALOG_TYPES,
   filterCatalogTargets,
+  getCatalogCategoryIds,
   getCatalogTitle,
   getRecruitStatus,
   parseCatalogQuery,
@@ -187,5 +188,20 @@ describe('전체 프로그램 목록', () => {
         target('CHALLENGE', { title: '이력서 1주 완성 챌린지 30기' }),
       ),
     ).toBe('이력서 1주 완성 챌린지');
+  });
+});
+
+describe('분류 필터에 보일 분류', () => {
+  it('멘토링만 붙은 분류와 블로그만 붙은 분류는 빼고, 고른 분류는 남긴다', () => {
+    const ids = getCatalogCategoryIds(
+      [
+        target('CHALLENGE', { categoryIds: [3, 61] }),
+        target('LIVE_MENTORING', { categoryIds: [61, 62] }),
+        target('BLOG', { categoryIds: [63] }),
+        target('VOD', { categoryIds: [4] }),
+      ],
+      [64],
+    );
+    expect([...ids].sort((a, b) => a - b)).toEqual([3, 4, 61, 64]);
   });
 });

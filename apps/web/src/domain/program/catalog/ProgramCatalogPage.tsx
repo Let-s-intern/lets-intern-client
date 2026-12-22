@@ -15,6 +15,7 @@ import {
   CatalogQuery,
   DEFAULT_CATALOG_TYPE,
   filterCatalogTargets,
+  getCatalogCategoryIds,
   parseCatalogQuery,
   toCatalogSearch,
 } from './catalogFilter';
@@ -65,6 +66,18 @@ const ProgramCatalogPage = () => {
     hasCategory ? query.categoryIds : allCategoryIds,
     'ANY',
   );
+  // 분류 필터는 전체 분류 기준으로 거른다. 분류를 안 골랐을 때의 목록 조회와 같은 요청이라 캐시를 쓴다
+  const { data: allTargets } = useProgramCategoryTargetsQuery(
+    allCategoryIds,
+    'ANY',
+  );
+  const filterGroups = useMemo(() => {
+    const visible = getCatalogCategoryIds(allTargets ?? [], query.categoryIds);
+    return groups.map((group) => ({
+      ...group,
+      categoryList: group.categoryList.filter((c) => visible.has(c.id)),
+    }));
+  }, [groups, allTargets, query.categoryIds]);
   const filtered = useMemo(
     () => filterCatalogTargets(targets, query.type, undefined, query.status),
     [targets, query.type, query.status],
@@ -136,7 +149,7 @@ const ProgramCatalogPage = () => {
       <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-10">
         <div className="hidden md:block">
           <CatalogFilter
-            groups={groups}
+            groups={filterGroups}
             query={query}
             onChange={handleChange}
           />
@@ -187,7 +200,7 @@ const ProgramCatalogPage = () => {
           {isFilterOpen && (
             <div className="mt-4 rounded-md bg-neutral-95 p-4 md:hidden">
               <CatalogFilter
-                groups={groups}
+                groups={filterGroups}
                 query={query}
                 onChange={handleChange}
               />
