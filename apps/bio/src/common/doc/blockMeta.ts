@@ -1,23 +1,22 @@
+import type { ComponentType } from 'react';
 import {
-  CalendarDays,
-  Contact,
-  Download,
-  Image,
-  Link,
-  type LucideIcon,
-  MapPin,
-  Megaphone,
-  MessageCircleMore,
-  Music,
-  PenLine,
-  Search,
-  Share2,
-  Smartphone,
-  SquareStack,
-  Type,
-  UnfoldVertical,
-  Youtube,
-} from 'lucide-react';
+  FaAddressCard,
+  FaBorderTopLeft,
+  FaBullhorn,
+  FaCommentDots,
+  FaDownload,
+  FaImages,
+  FaInstagram,
+  FaLink,
+  FaLocationDot,
+  FaMagnifyingGlass,
+  FaMobileScreenButton,
+  FaMusic,
+  FaPaintbrush,
+  FaTextHeight,
+  FaYoutube,
+} from 'react-icons/fa6';
+import { CalendarIcon, GroupLinkIcon, type IconProps } from './icons';
 import type { BlockType } from './schema';
 
 export interface BlockMeta {
@@ -25,7 +24,7 @@ export interface BlockMeta {
   name: string;
   description: string;
   category: '콘텐츠' | '커뮤니케이션';
-  icon: LucideIcon;
+  icon: ComponentType<IconProps>;
   bg: string;
   fg: string;
 }
@@ -35,28 +34,28 @@ const meta = (
   name: string,
   description: string,
   category: BlockMeta['category'],
-  icon: LucideIcon,
+  icon: ComponentType<IconProps>,
   bg: string,
   fg = '#111111',
 ): BlockMeta => ({ type, name, description, category, icon, bg, fg });
 
 export const BLOCK_META: BlockMeta[] = [
-  meta('link', '단일 링크', '링크 하나를 크게', '콘텐츠', Link, '#55FF7F'),
+  meta('link', '단일 링크', '링크 하나 강조', '콘텐츠', FaLink, '#4CFF7E'),
   meta(
     'group',
     '그룹 링크',
-    '링크 여러 개를 묶어서',
+    '여러 링크 묶음',
     '콘텐츠',
-    SquareStack,
-    '#55FF7F',
+    GroupLinkIcon,
+    '#4CFF7E',
   ),
   meta(
     'sns',
     'SNS 연결',
-    'SNS 채널 모음',
+    '소셜 채널 모음',
     '콘텐츠',
-    Share2,
-    '#D62976',
+    FaInstagram,
+    'linear-gradient(20deg, #FDC049 5%, #F0433A 35%, #C32AA3 65%, #5A4FD6)',
     '#FFFFFF',
   ),
   meta(
@@ -64,30 +63,46 @@ export const BLOCK_META: BlockMeta[] = [
     '동영상',
     '유튜브, 비메오, 틱톡',
     '콘텐츠',
-    Youtube,
+    FaYoutube,
     '#EB3223',
     '#FFFFFF',
   ),
-  meta('text', '텍스트', '제목과 글', '콘텐츠', Type, '#CDCED9'),
-  meta('gallery', '갤러리', '사진 모음', '콘텐츠', Image, '#3B7BC8', '#FFFFFF'),
+  meta('text', '텍스트', '제목과 글', '콘텐츠', FaTextHeight, '#CDCED9'),
+  meta(
+    'gallery',
+    '갤러리',
+    '사진 모음',
+    '콘텐츠',
+    FaImages,
+    '#3B7BC8',
+    '#FFFFFF',
+  ),
   meta(
     'spacer',
     '여백',
     '블럭 사이 간격',
     '콘텐츠',
-    UnfoldVertical,
+    FaBorderTopLeft,
     '#868686',
     '#FFFFFF',
   ),
-  meta('music', '음악', '음악 재생기', '콘텐츠', Music, '#E4CBFB', '#8C44D3'),
-  meta('map', '지도', '주소와 위치', '콘텐츠', MapPin, '#EB6A2D', '#FFFFFF'),
-  meta('file', '파일공유', '자료 내려받기', '콘텐츠', Download, '#92EBFD'),
+  meta('music', '음악', '음악 재생기', '콘텐츠', FaMusic, '#E4CBFB', '#8C44D3'),
+  meta(
+    'map',
+    '지도',
+    '주소와 위치',
+    '콘텐츠',
+    FaLocationDot,
+    '#EB6A2D',
+    '#FFFFFF',
+  ),
+  meta('file', '파일공유', '자료 내려받기', '콘텐츠', FaDownload, '#92EBFD'),
   meta(
     'inquiry',
     '문의',
     '문의 받기',
     '커뮤니케이션',
-    MessageCircleMore,
+    FaCommentDots,
     '#C6E90E',
   ),
   meta(
@@ -95,8 +110,8 @@ export const BLOCK_META: BlockMeta[] = [
     '일정',
     '달력과 일정 목록',
     '커뮤니케이션',
-    CalendarDays,
-    '#4880EE',
+    CalendarIcon,
+    '#4881F7',
     '#FFFFFF',
   ),
   meta(
@@ -104,7 +119,7 @@ export const BLOCK_META: BlockMeta[] = [
     '고객정보',
     '연락처 수집',
     '커뮤니케이션',
-    Contact,
+    FaAddressCard,
     '#8F109A',
     '#FFFFFF',
   ),
@@ -113,7 +128,7 @@ export const BLOCK_META: BlockMeta[] = [
     '연락처',
     '전화와 이메일',
     '커뮤니케이션',
-    Smartphone,
+    FaMobileScreenButton,
     '#E8D9C9',
   ),
   meta(
@@ -121,7 +136,7 @@ export const BLOCK_META: BlockMeta[] = [
     '공지',
     '맨 위에 소식 띄우기',
     '커뮤니케이션',
-    Megaphone,
+    FaBullhorn,
     '#F7D64A',
   ),
   meta(
@@ -129,7 +144,7 @@ export const BLOCK_META: BlockMeta[] = [
     '검색',
     '페이지 안에서 찾기',
     '커뮤니케이션',
-    Search,
+    FaMagnifyingGlass,
     '#A5EBFB',
     '#FFFFFF',
   ),
@@ -138,7 +153,7 @@ export const BLOCK_META: BlockMeta[] = [
     '방명록',
     '방문자가 남기는 글',
     '커뮤니케이션',
-    PenLine,
+    FaPaintbrush,
     '#F4B974',
   ),
 ];

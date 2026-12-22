@@ -367,7 +367,7 @@ export function FileBlock({ block }: { block: Block<'file'> }) {
         <button
           type="button"
           className={clsx(
-            'bio-button mt-3 flex w-full items-center justify-center gap-2 py-3 text-sm font-bold',
+            'bio-button mt-3 flex h-[46px] w-full items-center justify-center gap-2 text-base font-semibold',
             action,
           )}
           style={buttonStyle}

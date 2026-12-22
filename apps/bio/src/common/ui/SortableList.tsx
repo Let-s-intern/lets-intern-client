@@ -13,6 +13,7 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
+  rectSortingStrategy,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -38,11 +39,11 @@ function Row({
     <button
       type="button"
       aria-label="순서 바꾸기"
-      className="shrink-0 cursor-grab touch-none text-[#4A4B57]"
+      className="shrink-0 cursor-grab touch-none text-black"
       {...attributes}
       {...listeners}
     >
-      <GripVertical size={20} />
+      <GripVertical size={20} strokeWidth={1.6} />
     </button>
   );
   return (
@@ -60,11 +61,17 @@ export function SortableList<T extends { id: string }>({
   items,
   onChange,
   className,
+  grid,
+  after,
   children,
 }: {
   items: T[];
   onChange: (items: T[]) => void;
   className?: string;
+  /** 여러 줄로 놓인 칸을 옮길 때 */
+  grid?: boolean;
+  /** 목록 끝에 붙는 칸 */
+  after?: React.ReactNode;
   children: (
     item: T,
     handle: React.ReactNode,
@@ -90,13 +97,17 @@ export function SortableList<T extends { id: string }>({
         onChange(arrayMove(items, index(active.id), index(over.id)));
       }}
     >
-      <SortableContext items={items} strategy={verticalListSortingStrategy}>
+      <SortableContext
+        items={items}
+        strategy={grid ? rectSortingStrategy : verticalListSortingStrategy}
+      >
         <div className={className}>
           {items.map((item, index) => (
             <Row key={item.id} id={item.id}>
               {(handle) => children(item, handle, index)}
             </Row>
           ))}
+          {after}
         </div>
       </SortableContext>
     </DndContext>

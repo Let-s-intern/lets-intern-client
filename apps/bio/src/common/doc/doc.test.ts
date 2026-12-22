@@ -9,7 +9,7 @@ import {
   slugSchema,
 } from './schema';
 import { snsHref } from './sns';
-import { musicEmbed, safeUrl, videoEmbed, withUtm } from './url';
+import { musicEmbed, safeUrl, utmOf, videoEmbed, withUtm } from './url';
 import { isScheduledVisible, missingReason, toPublicDoc } from './visibility';
 
 const block = <T extends BlockType>(type: T, data: object, extra = {}) =>
@@ -61,11 +61,16 @@ describe('주소 처리', () => {
     );
   });
 
-  it('UTM 은 이미 있으면 덮어쓰지 않는다', () => {
-    expect(withUtm('https://a.com/?utm_source=x', 'bio', 'y')).toBe(
-      'https://a.com/?utm_source=x&utm_medium=bio',
+  it('UTM 은 설정이 비어도 붙고, 이미 있던 값을 이 페이지 것으로 바꾼다', () => {
+    const empty = { utmSource: '', utmMedium: ' ', utmCampaign: '' };
+    const utm = utmOf(empty, 'winter');
+    expect(withUtm('https://a.com/p?a=1&utm_source=x', utm)).toBe(
+      'https://a.com/p?a=1&utm_source=lets_link_in_bio&utm_medium=bio&utm_campaign=winter',
     );
-    expect(withUtm('tel:010', 'bio', 'y')).toBe('tel:010');
+    expect(utmOf({ ...empty, utmCampaign: 'sale' }, 'winter').campaign).toBe(
+      'sale',
+    );
+    expect(withUtm('tel:010', utm)).toBe('tel:010');
   });
 
   it('SNS 는 아이디와 주소를 모두 받는다', () => {

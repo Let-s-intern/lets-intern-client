@@ -2,12 +2,9 @@
 
 import clsx from 'clsx';
 import {
-  ChartNoAxesColumn,
   Copy,
-  FileText,
   LogOut,
   Megaphone,
-  Paintbrush,
   Plus,
   Settings,
   Share,
@@ -17,6 +14,13 @@ import {
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Logo } from '@/common/brand/Logo';
+import {
+  BarsNavIcon,
+  BrushNavIcon,
+  PageNavIcon,
+  PersonShape,
+} from '@/common/doc/icons';
 import { Modal } from '@/common/ui/Modal';
 import { BioPage } from '@/common/viewer/BioPage';
 import type { GuestbookEntry } from '@/common/viewer/context';
@@ -26,9 +30,9 @@ import { NewPageForm } from './NewPageForm';
 import { SettingsModal, SlugField } from './SettingsModal';
 
 const TABS = [
-  { id: 'edit', name: '페이지', icon: FileText },
-  { id: 'design', name: '디자인', icon: Paintbrush },
-  { id: 'report', name: '분석', icon: ChartNoAxesColumn },
+  { id: 'edit', name: '페이지', icon: PageNavIcon },
+  { id: 'design', name: '디자인', icon: BrushNavIcon },
+  { id: 'report', name: '분석', icon: BarsNavIcon },
   { id: 'manage', name: '관리', icon: UserRound },
   { id: 'marketing', name: '마케팅', icon: Megaphone },
 ];
@@ -78,7 +82,7 @@ function SaveState() {
     );
   }
   return (
-    <p role="status" className="text-center text-xs text-sub">
+    <p role="status" className="text-xs text-sub">
       {status === 'saving' ? '저장 중' : '저장됨'}
     </p>
   );
@@ -125,22 +129,56 @@ function Preview({
     [activeId, select, moveSticker],
   );
   return (
-    // transform 이 있어야 안쪽의 fixed 요소가 휴대폰 틀 안에 갇힌다
-    <div
-      className="h-[min(670px,calc(100vh-150px))] w-[294px] overflow-hidden rounded-[48px] border-[6px] border-[#F1F3F6] bg-white shadow-[40px_40px_80px_rgb(90_110_150/22%)]"
-      style={{ transform: 'translateZ(0)' }}
-    >
-      <div ref={box} className="no-scrollbar h-full overflow-y-auto">
-        <BioPage
-          doc={doc}
-          pageId={pageId}
-          url={url}
-          guestbook={guestbook}
-          preview={preview}
+    <div className="relative h-[820px] w-[386px] rounded-[58px] bg-gradient-to-br from-[#4A4C55] via-[#17181C] to-[#3A3C44] p-[3px] shadow-[0_2px_6px_rgb(20_30_60/18%),0_30px_60px_-12px_rgb(40_55_100/35%)]">
+      {SIDE_KEYS.map((position) => (
+        <span
+          key={position}
+          className={clsx('absolute w-[3px] bg-[#2B2D33]', position)}
         />
+      ))}
+      <div className="size-full rounded-[55px] bg-[#0B0C0E] p-[8px]">
+        {/* transform 이 있어야 안쪽의 fixed 요소가 휴대폰 틀 안에 갇힌다 */}
+        <div
+          className="size-full overflow-hidden rounded-[47px] bg-white"
+          style={{ transform: 'translateZ(0)' }}
+        >
+          <div ref={box} className="no-scrollbar h-full overflow-y-auto">
+            <BioPage
+              doc={doc}
+              pageId={pageId}
+              url={url}
+              guestbook={guestbook}
+              preview={preview}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
+}
+
+const SIDE_KEYS = [
+  '-left-[3px] top-[150px] h-[30px] rounded-l-[3px]',
+  '-left-[3px] top-[205px] h-[56px] rounded-l-[3px]',
+  '-left-[3px] top-[275px] h-[56px] rounded-l-[3px]',
+  '-right-[3px] top-[225px] h-[86px] rounded-r-[3px]',
+];
+
+const PHONE = { width: 386, height: 890 };
+
+/** 창 높이에 맞춰 휴대폰과 주소 줄을 통째로 줄인다. */
+function usePhoneScale(): number {
+  const [scale, setScale] = useState(0.8);
+  useEffect(() => {
+    const fit = () =>
+      setScale(
+        Math.min(1, Math.max(0.5, (window.innerHeight - 60) / PHONE.height)),
+      );
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return scale;
 }
 
 export function EditorShell({
@@ -161,6 +199,7 @@ export function EditorShell({
     'settings' | 'share' | 'slug' | 'new' | null
   >(null);
   const [copied, setCopied] = useState(false);
+  const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
   const close = () => setModal(null);
 
@@ -175,7 +214,7 @@ export function EditorShell({
     router.refresh();
   };
   const address = (
-    <div className="relative z-10 flex h-9 w-[242px] items-center gap-2 rounded-full bg-white px-4 text-[13px]">
+    <div className="relative z-10 flex h-12 w-[320px] min-w-0 max-w-full items-center gap-3 rounded-full bg-white px-5 text-base font-medium">
       <a
         href={url}
         target="_blank"
@@ -189,40 +228,48 @@ export function EditorShell({
         aria-label="주소 바꾸기"
         onClick={() => setModal('slug')}
       >
-        <SquarePen size={15} />
+        <SquarePen size={18} strokeWidth={1.8} />
       </button>
       <button type="button" aria-label="주소 복사" onClick={copy}>
-        <Copy size={15} />
+        <Copy size={18} strokeWidth={1.8} />
       </button>
       <button type="button" aria-label="공유" onClick={() => setModal('share')}>
-        <Share size={15} />
+        <Share size={18} strokeWidth={1.8} />
       </button>
     </div>
   );
   return (
     <div className="min-h-screen bg-canvas text-black">
-      <div className="mx-auto flex max-w-[1080px] justify-center gap-[clamp(32px,8vw,128px)] px-4">
-        <aside className="sticky top-0 hidden h-screen shrink-0 items-start gap-4 pt-8 lg:flex">
-          <div className="no-scrollbar flex max-h-[calc(100vh-64px)] w-16 flex-col items-center gap-4 overflow-y-auto pt-8 text-center text-[11px] font-semibold">
+      <div className="lg:grid lg:grid-cols-2">
+        <aside className="sticky top-0 hidden h-screen justify-end gap-3 pr-[clamp(24px,6.8vw,100px)] pt-[30px] lg:flex">
+          <Link
+            href="/admin"
+            aria-label="Let's Link in Bio 처음으로"
+            className="absolute left-8 top-7"
+          >
+            <Logo textClass="hidden min-[1360px]:inline" />
+          </Link>
+          <div className="no-scrollbar mt-[50px] flex max-h-[calc(100vh-240px)] w-[70px] flex-col items-center gap-5 overflow-y-auto px-1 pt-1 text-center text-xs font-semibold">
             <button
               type="button"
               aria-label="페이지 설정"
               onClick={() => setModal('settings')}
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#D6D8DB]"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full bg-black/[8%] hover:bg-black/[14%]"
             >
-              <Settings size={19} />
+              <Settings size={21} strokeWidth={1.8} />
             </button>
             {pages.map((page) => (
               <Link
                 key={page.id}
                 href={`/admin/${page.id}/edit`}
                 aria-current={page.id === pageId}
-                className="w-full"
+                className="w-full shrink-0"
               >
                 <span
                   className={clsx(
-                    'mx-auto mb-1 flex size-9 items-center justify-center overflow-hidden rounded-full bg-[#CDCED9] text-white',
-                    page.id === pageId && 'ring-2 ring-accent ring-offset-2',
+                    'mx-auto mb-1.5 block size-10 overflow-hidden rounded-full bg-[#CDCED9] text-white',
+                    page.id === pageId &&
+                      'ring-2 ring-accent ring-offset-2 ring-offset-canvas',
                   )}
                 >
                   {page.image ? (
@@ -233,7 +280,7 @@ export function EditorShell({
                       className="size-full object-cover"
                     />
                   ) : (
-                    <UserRound size={20} />
+                    <PersonShape className="size-full" />
                   )}
                 </span>
                 <span className="block truncate">
@@ -241,27 +288,49 @@ export function EditorShell({
                 </span>
               </Link>
             ))}
-            <button type="button" onClick={() => setModal('new')}>
-              <span className="mx-auto mb-1 flex size-8 items-center justify-center rounded-full border border-dashed border-black">
+            <button
+              type="button"
+              className="shrink-0"
+              onClick={() => setModal('new')}
+            >
+              <span className="mx-auto mb-1.5 flex size-[34px] items-center justify-center rounded-full border border-dashed border-black">
                 <Plus size={14} />
               </span>
               페이지 추가
             </button>
+          </div>
+          <div
+            style={{
+              width: PHONE.width * scale,
+              height: PHONE.height * scale,
+            }}
+          >
+            <div
+              className="flex origin-top-left flex-col items-center gap-[22px]"
+              style={{ width: PHONE.width, transform: `scale(${scale})` }}
+            >
+              <Preview url={url} guestbook={guestbook} />
+              {address}
+            </div>
+          </div>
+          <div className="absolute bottom-10 left-8 flex flex-col items-center gap-2">
+            <SaveState />
             <button
               type="button"
               onClick={logout}
-              className="flex flex-col items-center gap-1 text-sub"
+              className="flex flex-col items-center gap-1.5 text-xs font-semibold text-sub hover:text-black"
             >
-              <LogOut size={16} /> 로그아웃
+              <span className="flex size-12 items-center justify-center rounded-full border-[3px] border-white bg-[#CDCED9] text-white">
+                <LogOut size={18} />
+              </span>
+              로그아웃
             </button>
           </div>
-          <div className="flex flex-col items-center gap-3">
-            <Preview url={url} guestbook={guestbook} />
-            {address}
-            <SaveState />
-          </div>
         </aside>
-        <main className="min-w-0 max-w-[550px] flex-1 pb-24 pt-5">
+        <main className="mx-auto w-full min-w-0 max-w-[582px] px-4 pb-24 pt-5 lg:mx-0 lg:pl-[27px] lg:pr-0">
+          <div className="mb-4 lg:hidden">
+            <Logo />
+          </div>
           <nav
             aria-label="편집 메뉴"
             className="mb-5 flex h-16 rounded-full bg-white p-[5px]"
@@ -274,18 +343,21 @@ export function EditorShell({
                   href={`/admin/${pageId}/${id}`}
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
-                    'flex flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-bold sm:text-base',
+                    'flex flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-medium sm:text-base',
                     active && 'bg-black text-white',
                   )}
                 >
-                  <Icon size={18} className="hidden sm:block" /> {name}
+                  <span className="hidden sm:block">
+                    <Icon size={20} strokeWidth={1.6} />
+                  </span>
+                  {name}
                 </Link>
               );
             })}
           </nav>
           <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
             {address}
-            <span className="flex gap-3">
+            <span className="flex shrink-0 gap-3">
               <button
                 type="button"
                 aria-label="페이지 설정"

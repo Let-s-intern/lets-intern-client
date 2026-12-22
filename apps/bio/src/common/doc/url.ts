@@ -15,15 +15,31 @@ export function safeUrl(input: string): string {
   }
 }
 
-export function withUtm(href: string, medium: string, source: string): string {
-  if (!/^https?:/.test(href) || (!medium && !source)) return href;
+export interface Utm {
+  source: string;
+  medium: string;
+  campaign: string;
+}
+
+/** 페이지 설정이 비어 있어도 출처를 알 수 있게 기본값을 채운다. 캠페인은 페이지 주소다. */
+export function utmOf(
+  settings: { utmSource: string; utmMedium: string; utmCampaign: string },
+  slug: string,
+): Utm {
+  return {
+    source: settings.utmSource.trim() || 'lets_link_in_bio',
+    medium: settings.utmMedium.trim() || 'bio',
+    campaign: settings.utmCampaign.trim() || slug,
+  };
+}
+
+/** 나가는 웹 링크마다 붙인다. 주소에 이미 있던 같은 값은 이 페이지 것으로 바꾼다. */
+export function withUtm(href: string, utm: Utm): string {
+  if (!/^https?:/.test(href)) return href;
   const url = new URL(href);
-  if (medium && !url.searchParams.has('utm_medium')) {
-    url.searchParams.set('utm_medium', medium);
-  }
-  if (source && !url.searchParams.has('utm_source')) {
-    url.searchParams.set('utm_source', source);
-  }
+  url.searchParams.set('utm_source', utm.source);
+  url.searchParams.set('utm_medium', utm.medium);
+  url.searchParams.set('utm_campaign', utm.campaign);
   return url.href;
 }
 

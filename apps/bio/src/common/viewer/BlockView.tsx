@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
+import { FaCircleExclamation } from 'react-icons/fa6';
 import { metaOf } from '@/common/doc/blockMeta';
 import type { Block } from '@/common/doc/schema';
 import {
@@ -78,17 +78,19 @@ export function Placeholder({
 }) {
   const { icon: Icon, name, bg, fg } = metaOf(block.type);
   return (
-    <div className="flex items-center gap-3 rounded-[14px] border border-dashed border-current p-3">
+    <div className="flex h-16 items-center gap-[15px] rounded-[16px] border border-dashed border-current px-[15px]">
       <span
-        className="flex size-[26px] shrink-0 items-center justify-center rounded-[5px]"
+        className="flex size-8 shrink-0 items-center justify-center rounded-[6px]"
         style={{ background: bg, color: fg }}
       >
-        <Icon size={16} />
+        <Icon size={18} />
       </span>
-      <span className="text-xs">
-        <b className="block">{name} 블럭이 들어갈 자리</b>
-        <span className="mt-0.5 flex items-center gap-1 text-[11px] text-danger">
-          <CircleAlert size={11} /> {reason}
+      <span className="min-w-0 leading-[1.4]">
+        <span className="block text-sm font-semibold">
+          {name} 블럭이 들어갈 자리
+        </span>
+        <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-danger">
+          <FaCircleExclamation size={11} /> {reason}
         </span>
       </span>
     </div>

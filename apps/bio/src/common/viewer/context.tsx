@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import type { Design, Settings } from '@/common/doc/schema';
+import type { Utm } from '@/common/doc/url';
 
 export interface GuestbookEntry {
   id: string;
@@ -15,6 +16,7 @@ export interface GuestbookEntry {
 export interface ViewerValue {
   pageId: string;
   preview: boolean;
+  utm: Utm;
   design: Design;
   settings: Settings;
   guestbook: GuestbookEntry[];

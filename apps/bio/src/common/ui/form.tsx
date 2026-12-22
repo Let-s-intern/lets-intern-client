@@ -1,7 +1,8 @@
 'use client';
 
 import clsx from 'clsx';
-import { ChevronDown, ImagePlus, Loader2, X } from 'lucide-react';
+import { ChevronDown, Info, Loader2, X } from 'lucide-react';
+import { FaImage } from 'react-icons/fa6';
 import { useId, useRef, useState } from 'react';
 import { type Uploaded, uploadFile } from './upload';
 
@@ -18,18 +19,40 @@ export function Field({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-sm font-semibold text-sub">
-        {label}
-        {required && <span className="text-danger">*</span>}
+      <p className="mb-[5px] flex items-center gap-1 text-sm font-semibold leading-[22px] text-sub">
+        <span>
+          {label}
+          {required && <span className="text-danger">*</span>}
+        </span>
+        {hint && <Hint text={hint} />}
       </p>
       {children}
-      {hint && <p className="mt-1 text-xs text-sub">{hint}</p>}
     </div>
   );
 }
 
+/** 동그란 i 표시. 올리거나 누르면 설명이 나온다. */
+export function Hint({ text }: { text: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={text}
+      className="group/hint relative text-sub"
+      onClick={(e) => e.preventDefault()}
+    >
+      <Info size={16} strokeWidth={1.6} />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -left-2 bottom-6 z-30 hidden w-max max-w-[240px] rounded-[8px] bg-black px-3 py-2 text-left text-xs font-medium leading-relaxed text-white group-hover/hint:block group-focus/hint:block"
+      >
+        {text}
+      </span>
+    </button>
+  );
+}
+
 const inputClass =
-  'w-full rounded-[5px] border border-[#8B8D9C] bg-white px-3 text-base text-black placeholder:text-[#B9BAC6]';
+  'w-full rounded-[5px] border border-[#8B8D9C] bg-white px-3 text-base font-medium text-black placeholder:text-[#C4C5D0]';
 
 export function TextInput({
   value,
@@ -38,6 +61,10 @@ export function TextInput({
   type = 'text',
   placeholder,
   maxLength,
+  suffix,
+  className,
+  disabled,
+  autoComplete,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -45,17 +72,38 @@ export function TextInput({
   type?: string;
   placeholder?: string;
   maxLength?: number;
+  /** 칸 오른쪽 끝에 붙는 단위 */
+  suffix?: string;
+  className?: string;
+  disabled?: boolean;
+  autoComplete?: string;
 }) {
-  return (
+  const input = (
     <input
       type={type}
       value={value}
       aria-label={label}
       placeholder={placeholder}
       maxLength={maxLength}
+      disabled={disabled}
+      autoComplete={autoComplete}
       onChange={(e) => onChange(e.target.value)}
-      className={clsx(inputClass, 'h-[46px]')}
+      className={clsx(
+        inputClass,
+        'h-[46px]',
+        suffix && 'pr-9 text-right',
+        className,
+      )}
     />
+  );
+  if (!suffix) return input;
+  return (
+    <span className="relative block">
+      {input}
+      <span className="pointer-events-none absolute right-3 top-[11px] font-medium">
+        {suffix}
+      </span>
+    </span>
   );
 }
 
@@ -65,7 +113,7 @@ export function TextArea({
   label,
   placeholder,
   maxLength,
-  rows = 3,
+  rows = 1,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -82,7 +130,10 @@ export function TextArea({
       placeholder={placeholder}
       maxLength={maxLength}
       onChange={(e) => onChange(e.target.value)}
-      className={clsx(inputClass, 'block py-2.5')}
+      className={clsx(
+        inputClass,
+        'block min-h-[46px] py-[10px] [field-sizing:content]',
+      )}
     />
   );
 }
@@ -154,6 +205,46 @@ export interface Choice<T extends string> {
   icon?: React.ReactNode;
 }
 
+/** 이름 옆에 붙는 켬/끔 스위치. */
+export function SwitchRow({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center text-sm font-semibold text-sub">
+      <span className="flex w-[133px] items-center gap-1">
+        {label}
+        {hint && <Hint text={hint} />}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={clsx(
+          'relative h-6 w-11 rounded-full transition-colors',
+          checked ? 'bg-black' : 'bg-[#C4C5D0]',
+        )}
+      >
+        <span
+          className={clsx(
+            'absolute top-[3px] size-[18px] rounded-full bg-white transition-all',
+            checked ? 'left-[23px]' : 'left-[3px]',
+          )}
+        />
+      </button>
+    </div>
+  );
+}
+
 /** 그림과 이름이 있는 선택 카드. 고른 카드는 검정으로 채운다. */
 export function ChoiceCards<T extends string>({
   label,
@@ -170,7 +261,10 @@ export function ChoiceCards<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex flex-wrap justify-center gap-3.5"
+      className={clsx(
+        'flex justify-center',
+        choices.length > 4 ? 'gap-[7px]' : 'gap-3.5',
+      )}
     >
       {choices.map(({ id, name, icon }) => (
         <button
@@ -180,13 +274,13 @@ export function ChoiceCards<T extends string>({
           aria-checked={value === id}
           onClick={() => onChange(id)}
           className={clsx(
-            'w-[84px] text-center text-[13px] font-semibold',
+            'w-[100px] min-w-0 text-center text-sm font-semibold',
             value === id ? 'text-black' : 'text-sub',
           )}
         >
           <span
             className={clsx(
-              'mb-2 flex h-[84px] items-center justify-center rounded-[5px] border',
+              'mb-2 flex h-[100px] items-center justify-center rounded-[5px] border',
               value === id
                 ? 'border-black bg-black text-white'
                 : 'border-line bg-white text-[#CDCED9]',
@@ -214,7 +308,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="radiogroup" aria-label={label} className="flex gap-[6px]">
       {choices.map(({ id, name, icon }) => (
         <button
           key={id}
@@ -223,7 +317,7 @@ export function Segmented<T extends string>({
           aria-checked={value === id}
           onClick={() => onChange(id)}
           className={clsx(
-            'flex min-h-[44px] min-w-[72px] flex-1 items-center justify-center gap-2 rounded-[5px] border px-3 text-sm font-semibold',
+            'flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[5px] border px-2 text-base font-medium',
             value === id
               ? 'border-black bg-black text-white'
               : 'border-line bg-white text-sub',
@@ -271,8 +365,14 @@ export function Range({
   );
 }
 
-export function Options({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function Options({
+  children,
+  defaultOpen = false,
+}: {
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div>
       <div className="flex justify-end">
@@ -280,14 +380,14 @@ export function Options({ children }: { children: React.ReactNode }) {
           type="button"
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className="flex items-center gap-1 rounded-[4px] bg-[#F8F8FA] px-3 py-2 text-sm font-semibold"
+          className="flex h-[34px] items-center gap-1 rounded-[4px] bg-[#F8F8FA] px-3 text-sm font-semibold hover:bg-black hover:text-white"
         >
           {open ? '옵션 접기' : '옵션 보기'}
           <ChevronDown size={16} className={clsx(open && 'rotate-180')} />
         </button>
       </div>
       {open && (
-        <div className="mt-3 flex flex-col gap-5 border-t border-[#ECECF0] pt-4">
+        <div className="mt-3 flex flex-col gap-4 border-t border-[#ECECF0] pt-4">
           {children}
         </div>
       )}
@@ -373,7 +473,7 @@ export function ImageField({
     <div className="flex flex-wrap items-center gap-2">
       <UploadButton
         label={`${label} 올리기`}
-        className="flex h-[46px] w-[78px] shrink-0 flex-col items-center justify-center overflow-hidden rounded-[5px] bg-sub text-[11px] font-semibold text-white"
+        className="flex h-[46px] w-[78px] shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[5px] bg-sub text-xs font-semibold leading-none text-white"
         onUpload={([file]) => onChange(file.src)}
       >
         {value ? (
@@ -381,7 +481,7 @@ export function ImageField({
           <img src={value} alt="" className="size-full object-cover" />
         ) : (
           <>
-            <ImagePlus size={18} />
+            <FaImage size={19} />
             {label}
           </>
         )}
@@ -400,26 +500,32 @@ export function ImageField({
   );
 }
 
-export function ColorField({
+/** 화면 전체에서 고르는 색 선택 칸을 겹쳐 놓은 상자. */
+export function ColorPicker({
   value,
   label,
+  className,
   onChange,
+  children,
 }: {
   value: string;
   label: string;
+  className?: string;
   onChange: (value: string) => void;
+  children?: React.ReactNode;
 }) {
   const id = useId();
   return (
     <label
       htmlFor={id}
-      className="relative flex h-[49px] w-[49px] cursor-pointer items-end justify-center rounded-[6px] pb-1 text-[9px] font-bold text-white"
-      style={{ background: 'linear-gradient(#E8C32E, #46C2B3)' }}
+      className={clsx('relative cursor-pointer', className)}
+      style={{ background: 'linear-gradient(#EBC51E, #45C3B8)' }}
     >
-      {label}
+      {children}
       <input
         id={id}
         type="color"
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="absolute inset-0 size-full cursor-pointer opacity-0"

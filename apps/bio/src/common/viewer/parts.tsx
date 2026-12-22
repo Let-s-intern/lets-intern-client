@@ -41,7 +41,7 @@ export function TrackedLink({
   label?: string;
   children: React.ReactNode;
 }) {
-  const { settings, track, preview } = useViewer();
+  const { settings, utm, track, preview } = useViewer();
   const href = safeUrl(url);
   if (!href) {
     return (
@@ -54,7 +54,7 @@ export function TrackedLink({
     preview || (settings.linkTarget === 'new' && /^https?:/.test(href));
   return (
     <a
-      href={withUtm(href, settings.utmMedium, settings.utmSource)}
+      href={withUtm(href, utm)}
       target={newTab ? '_blank' : undefined}
       rel={newTab ? 'noopener noreferrer' : undefined}
       aria-label={label}
@@ -69,10 +69,18 @@ export function TrackedLink({
 
 export function Sheet({
   title,
+  hero,
+  description,
+  bare,
   onClose,
   children,
 }: {
   title: string;
+  /** 제목 위 가운데에 놓는 사진 */
+  hero?: React.ReactNode;
+  description?: string;
+  /** 제목 줄 없이 내용만 채운다. 닫기 버튼은 창 위에 뜬다 */
+  bare?: boolean;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -83,22 +91,59 @@ export function Sheet({
   }, [onClose]);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/60 p-4"
       onClick={onClose}
     >
+      {bare && (
+        <button
+          type="button"
+          aria-label="닫기"
+          className="mb-4 flex size-9 shrink-0 items-center justify-center rounded-full bg-white text-[#111]"
+          onClick={onClose}
+        >
+          <X size={20} strokeWidth={1.6} />
+        </button>
+      )}
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="no-scrollbar max-h-[90%] w-full max-w-[420px] overflow-y-auto rounded-[20px] bg-white p-5 text-[#111]"
+        className={clsx(
+          'no-scrollbar relative max-h-[90%] w-full overflow-y-auto bg-white text-[#111]',
+          bare
+            ? 'max-w-[345px] rounded-[20px]'
+            : 'max-w-[420px] rounded-[16px] px-5 pb-5 pt-14',
+        )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 className="whitespace-pre-line text-lg font-bold">{title}</h2>
-          <button type="button" aria-label="닫기" onClick={onClose}>
-            <X size={22} />
-          </button>
-        </div>
+        {!bare && (
+          <>
+            <button
+              type="button"
+              aria-label="닫기"
+              className="absolute right-5 top-5"
+              onClick={onClose}
+            >
+              <X size={24} strokeWidth={1.5} />
+            </button>
+            <div className="mb-6 flex flex-col items-center text-center">
+              {hero}
+              <h2
+                className={clsx(
+                  'whitespace-pre-line text-lg font-bold',
+                  hero && 'mt-4',
+                )}
+              >
+                {title}
+              </h2>
+              {description && (
+                <p className="mt-1 whitespace-pre-line text-sm">
+                  {description}
+                </p>
+              )}
+            </div>
+          </>
+        )}
         {children}
       </div>
     </div>

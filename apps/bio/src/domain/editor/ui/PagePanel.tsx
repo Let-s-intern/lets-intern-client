@@ -1,17 +1,16 @@
 'use client';
 
 import clsx from 'clsx';
-import {
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Copy,
-  Ellipsis,
-  PersonStanding,
-  Star,
-  Trash2,
-} from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
+import {
+  FaClock,
+  FaClone,
+  FaEllipsis,
+  FaPerson,
+  FaStar,
+  FaTrash,
+} from 'react-icons/fa6';
 import { metaOf } from '@/common/doc/blockMeta';
 import { blockLabel } from '@/common/doc/label';
 import {
@@ -66,7 +65,7 @@ function BlockCard({
     <div className="group relative pb-2">
       <div className="rounded-[10px] bg-white" data-card={block.id}>
         {open ? (
-          <div className="relative flex h-[54px] items-center gap-3 border-b border-[#ECECF0] px-4">
+          <div className="relative flex h-[54px] items-center gap-3 border-b border-[#ECECF0] pl-4 pr-3">
             <Toggle
               label={`${name} 노출`}
               checked={block.visible}
@@ -76,14 +75,14 @@ function BlockCard({
                 })
               }
             />
-            <b className="flex-1 text-base">{name}</b>
+            <b className="flex-1 text-base font-semibold">{name}</b>
             {['link', 'inquiry', 'customer'].includes(block.type) && (
               <button
                 type="button"
                 aria-pressed={block.highlight}
                 className={clsx(
-                  'flex items-center gap-1 text-[13px]',
-                  block.highlight && 'font-bold text-accent',
+                  'flex items-center gap-1 text-sm',
+                  block.highlight && 'font-semibold text-accent',
                 )}
                 onClick={() =>
                   updateBlock(block.id, (b) => {
@@ -91,18 +90,18 @@ function BlockCard({
                   })
                 }
               >
-                강조 <Star size={18} fill="currentColor" />
+                강조 <FaStar size={20} />
               </button>
             )}
             <button
               type="button"
               className={clsx(
-                'flex items-center gap-1 text-[13px]',
-                block.schedule.enabled && 'font-bold text-accent',
+                'flex items-center gap-1 text-sm',
+                block.schedule.enabled && 'font-semibold text-accent',
               )}
               onClick={() => setScheduling(true)}
             >
-              예약 <Clock size={18} />
+              예약 <FaClock size={18} />
             </button>
             <button
               type="button"
@@ -110,54 +109,54 @@ function BlockCard({
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
             >
-              <Ellipsis size={22} />
+              <FaEllipsis size={18} />
             </button>
             <button
               type="button"
               aria-label="접기"
               onClick={() => setActiveId(null)}
             >
-              <ChevronUp size={20} />
+              <ChevronUp size={20} strokeWidth={2.2} />
             </button>
             {menu && (
-              <div className="absolute right-3 top-12 z-20 w-32 rounded-[8px] border border-line bg-white p-1 text-sm shadow-lg">
+              <div className="absolute right-3 top-[53px] z-20 w-[150px] rounded-[5px] bg-white py-1 text-sm font-semibold shadow-[0_2px_10px_rgb(0_0_0/20%)]">
                 <button
                   type="button"
-                  className="rounded flex w-full items-center gap-2 p-2 hover:bg-[#F3F4F7]"
+                  className="flex h-[52px] w-full items-center gap-4 px-3.5 hover:bg-[#F3F4F7]"
                   onClick={duplicate}
                 >
-                  <Copy size={16} /> 복사
+                  <FaClone size={15} /> 블럭 복사
                 </button>
                 <button
                   type="button"
-                  className="rounded flex w-full items-center gap-2 p-2 text-danger hover:bg-[#F3F4F7]"
+                  className="flex h-[52px] w-full items-center gap-4 px-3.5 hover:bg-[#F3F4F7]"
                   onClick={remove}
                 >
-                  <Trash2 size={16} /> 삭제
+                  <FaTrash size={15} /> 블럭 삭제
                 </button>
               </div>
             )}
           </div>
         ) : (
-          <div className="flex h-[54px] items-center gap-2 px-3">
-            {handle}
+          <div className="flex h-[54px] items-center gap-[5px] rounded-[10px] px-3 hover:bg-[#F3F4F4]">
+            {block.type !== 'notice' && handle}
             <button
               type="button"
               aria-expanded={false}
               className={clsx(
-                'flex h-full min-w-0 flex-1 items-center gap-2 text-left',
+                'flex h-full min-w-0 flex-1 items-center gap-[5px] text-left',
                 !block.visible && 'opacity-40',
               )}
               onClick={() => setActiveId(block.id)}
             >
               <BlockIcon type={block.type} />
-              <b className="shrink-0 text-base">{name}</b>
-              <span className="min-w-0 flex-1 truncate text-sm text-sub">
+              <b className="shrink-0 text-base font-semibold">{name}</b>
+              <span className="ml-1 min-w-0 flex-1 truncate text-sm text-sub">
                 {label}
               </span>
               {block.schedule.enabled && (
-                <Clock
-                  size={16}
+                <FaClock
+                  size={15}
                   className="shrink-0 text-accent"
                   aria-label="예약됨"
                 />
@@ -167,7 +166,7 @@ function BlockCard({
           </div>
         )}
         {open && (
-          <div className="flex flex-col gap-5 p-3 pb-5 pt-4">
+          <div className="flex flex-col gap-4 p-3 pb-3 pt-4">
             <BlockForm
               block={block}
               set={(patch) =>
@@ -182,7 +181,7 @@ function BlockCard({
       <button
         type="button"
         onClick={onInsert}
-        className="absolute -bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black px-3 py-1 text-[11px] font-bold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute -bottom-1 left-1/2 z-10 -translate-x-1/2 rounded-full bg-[#111] px-2.5 py-[3px] text-xs font-semibold text-white opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
       >
         + 추가
       </button>
@@ -211,14 +210,28 @@ export function PagePanel() {
     // 공지는 늘 맨 위에 보이므로 목록에서도 맨 앞에 둔다
     const index = type === 'notice' ? 0 : (insertAt ?? doc.blocks.length);
     update((draft) => {
+      // 목록에 보이는 순서(공지 먼저)와 맞춘 뒤에 끼워 넣는다
+      draft.blocks.sort(
+        (a, b) => Number(b.type === 'notice') - Number(a.type === 'notice'),
+      );
       draft.blocks.splice(index, 0, block);
     });
     setActiveId(block.id);
     setInsertAt(null);
   };
   const profileOpen = activeId === PROFILE;
+  const notices = doc.blocks.filter((b) => b.type === 'notice');
+  const others = doc.blocks.filter((b) => b.type !== 'notice');
   return (
     <div>
+      {notices.map((block) => (
+        <BlockCard
+          key={block.id}
+          block={block}
+          handle={null}
+          onInsert={() => setInsertAt(notices.length)}
+        />
+      ))}
       <div className="mb-2 rounded-[10px] bg-white">
         <div className="flex h-[54px] items-center gap-3 px-3">
           {profileOpen && (
@@ -235,15 +248,15 @@ export function PagePanel() {
           <button
             type="button"
             aria-expanded={profileOpen}
-            className="flex h-full flex-1 items-center gap-2 text-left"
+            className="flex h-full flex-1 items-center gap-[5px] text-left"
             onClick={() => setActiveId(profileOpen ? null : PROFILE)}
           >
             {!profileOpen && (
-              <span className="flex size-[26px] items-center justify-center rounded-[5px] bg-[#92FBF3]">
-                <PersonStanding size={17} />
+              <span className="flex size-[25px] items-center justify-center rounded-[5px] bg-[#8CFFF6]">
+                <FaPerson size={15} />
               </span>
             )}
-            <b className="flex-1 text-base">프로필</b>
+            <b className="flex-1 text-base font-semibold">프로필</b>
             <ChevronDown
               size={18}
               className={clsx('text-sub', profileOpen && 'rotate-180')}
@@ -253,10 +266,10 @@ export function PagePanel() {
         {profileOpen && <ProfileForm />}
       </div>
       <SortableList
-        items={doc.blocks}
+        items={others}
         onChange={(blocks) =>
           update((draft) => {
-            draft.blocks = blocks;
+            draft.blocks = [...notices, ...blocks];
           })
         }
       >
@@ -264,14 +277,14 @@ export function PagePanel() {
           <BlockCard
             block={block}
             handle={handle}
-            onInsert={() => setInsertAt(index + 1)}
+            onInsert={() => setInsertAt(notices.length + index + 1)}
           />
         )}
       </SortableList>
       <button
         type="button"
         onClick={() => setInsertAt(doc.blocks.length)}
-        className="h-[54px] w-full rounded-[10px] bg-black text-lg font-bold text-white"
+        className="h-[54px] w-full rounded-[10px] bg-black text-lg font-semibold text-white"
       >
         +블럭 추가
       </button>

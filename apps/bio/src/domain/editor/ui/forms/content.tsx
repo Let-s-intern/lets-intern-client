@@ -1,6 +1,7 @@
 'use client';
 
-import { ImagePlus, X } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight, Plus, X } from 'lucide-react';
+import { useId } from 'react';
 import { type Block, type Collect, newId } from '@/common/doc/schema';
 import {
   CheckBox,
@@ -8,15 +9,22 @@ import {
   Field,
   ImageField,
   Options,
-  Range,
   Segmented,
+  SwitchRow,
   TextArea,
   TextInput,
   UploadButton,
 } from '@/common/ui/form';
 import { SortableList } from '@/common/ui/SortableList';
 import { LayoutIcon } from '../LayoutIcon';
-import { AddButton, type FormProps, patchItem, RemoveButton } from './links';
+import {
+  AddButton,
+  addButtonClass,
+  type FormProps,
+  patchItem,
+  RemoveButton,
+} from './links';
+import { UrlField } from './UrlField';
 
 const SIZES = [
   { id: 's', name: '소' },
@@ -51,28 +59,30 @@ export function CollectField({
   onChange: (value: Collect) => void;
 }) {
   return (
-    <Field label="수집할 고객정보">
-      <div className="flex gap-5">
-        <CheckBox
-          checked={value.email}
-          onChange={(email) => onChange({ ...value, email })}
-        >
-          이메일
-        </CheckBox>
-        <CheckBox
-          checked={value.phone}
-          onChange={(phone) => onChange({ ...value, phone })}
-        >
-          휴대폰번호
-        </CheckBox>
-        <CheckBox
-          checked={value.name}
-          onChange={(name) => onChange({ ...value, name })}
-        >
-          이름
-        </CheckBox>
-      </div>
-    </Field>
+    <Options defaultOpen>
+      <Field label="수집 고객정보">
+        <div className="flex gap-9">
+          <CheckBox
+            checked={value.email}
+            onChange={(email) => onChange({ ...value, email })}
+          >
+            이메일
+          </CheckBox>
+          <CheckBox
+            checked={value.phone}
+            onChange={(phone) => onChange({ ...value, phone })}
+          >
+            휴대폰번호
+          </CheckBox>
+          <CheckBox
+            checked={value.name}
+            onChange={(name) => onChange({ ...value, name })}
+          >
+            이름
+          </CheckBox>
+        </div>
+      </Field>
+    </Options>
   );
 }
 
@@ -85,14 +95,15 @@ function UrlList({
   placeholder: string;
   onChange: (items: { id: string; url: string }[]) => void;
 }) {
+  if (!items.length) return null;
   return (
     <SortableList
       items={items}
       onChange={onChange}
-      className="mb-3 flex flex-col gap-2"
+      className="mb-[14px] flex flex-col gap-2"
     >
       {(item, handle) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {handle}
           <TextInput
             label="URL"
@@ -115,14 +126,10 @@ export function VideoForm({ block, set }: FormProps<Block<'video'>>) {
   const { items, layout, autoplay } = block.data;
   return (
     <>
-      <Field
-        label="동영상 URL"
-        required
-        hint="유튜브, 비메오, 틱톡 영상 주소를 넣을 수 있습니다"
-      >
+      <Field label="동영상 주소">
         <UrlList
           items={items}
-          placeholder="https://www.youtube.com/watch?v="
+          placeholder="유튜브, 비메오, 틱톡 영상 주소"
           onChange={(next) => set({ items: next })}
         />
         <AddButton
@@ -131,33 +138,46 @@ export function VideoForm({ block, set }: FormProps<Block<'video'>>) {
           동영상 추가
         </AddButton>
       </Field>
-      <Field label="레이아웃">
-        <ChoiceCards
-          label="레이아웃"
-          value={layout}
-          onChange={(value) => set({ layout: value })}
-          choices={[
-            { id: 'basic', name: '기본', icon: <LayoutIcon kind="list" /> },
-            {
-              id: 'carousel',
-              name: '캐러셀',
-              icon: <LayoutIcon kind="carousel1" />,
-            },
-            { id: 'grid2', name: '2열', icon: <LayoutIcon kind="grid2" /> },
-          ]}
-        />
-      </Field>
-      <Options>
-        <CheckBox
+      <Options defaultOpen>
+        <Field label="레이아웃">
+          <ChoiceCards
+            label="레이아웃"
+            value={layout}
+            onChange={(value) => set({ layout: value })}
+            choices={[
+              {
+                id: 'basic',
+                name: '기본 배치',
+                icon: <LayoutIcon kind="single" />,
+              },
+              {
+                id: 'carousel',
+                name: '캐러셀',
+                icon: <LayoutIcon kind="carousel1" />,
+              },
+              {
+                id: 'grid2',
+                name: '2열 배치',
+                icon: <LayoutIcon kind="free" />,
+              },
+            ]}
+          />
+        </Field>
+        <SwitchRow
+          label="자동 재생(무음)"
           checked={autoplay}
           onChange={(value) => set({ autoplay: value })}
-        >
-          자동 재생 (소리 없음)
-        </CheckBox>
+        />
       </Options>
     </>
   );
 }
+
+const ALIGNS = [
+  { id: 'left', label: '왼쪽 정렬', Icon: AlignLeft },
+  { id: 'center', label: '가운데 정렬', Icon: AlignCenter },
+  { id: 'right', label: '오른쪽 정렬', Icon: AlignRight },
+] as const;
 
 export function TextForm({ block, set }: FormProps<Block<'text'>>) {
   const { title, body, layout, align, size } = block.data;
@@ -166,9 +186,8 @@ export function TextForm({ block, set }: FormProps<Block<'text'>>) {
       <Field label="대표문구">
         <TextArea
           label="대표문구"
-          rows={1}
           maxLength={500}
-          placeholder="제목"
+          placeholder="제목을 자유롭게 적어 주세요"
           value={title}
           onChange={(value) => set({ title: value })}
         />
@@ -176,37 +195,46 @@ export function TextForm({ block, set }: FormProps<Block<'text'>>) {
       <Field label="상세문구">
         <TextArea
           label="상세문구"
-          rows={5}
           maxLength={5000}
-          placeholder="내용"
+          placeholder="자세한 내용을 적어 주세요"
           value={body}
           onChange={(value) => set({ body: value })}
         />
       </Field>
-      <Field label="레이아웃">
-        <Segmented
-          label="레이아웃"
-          value={layout}
-          onChange={(value) => set({ layout: value })}
-          choices={[
-            { id: 'basic', name: '기본 나열형' },
-            { id: 'toggle', name: '토글 접기형' },
-          ]}
-        />
-      </Field>
-      <Field label="정렬">
-        <Segmented
-          label="정렬"
-          value={align}
-          onChange={(value) => set({ align: value })}
-          choices={[
-            { id: 'left', name: '왼쪽' },
-            { id: 'center', name: '가운데' },
-            { id: 'right', name: '오른쪽' },
-          ]}
-        />
-      </Field>
-      <SizeField value={size} onChange={(value) => set({ size: value })} />
+      <Options defaultOpen>
+        <Field label="레이아웃">
+          <ChoiceCards
+            label="레이아웃"
+            value={layout}
+            onChange={(value) => set({ layout: value })}
+            choices={[
+              {
+                id: 'basic',
+                name: '기본 나열형',
+                icon: <LayoutIcon kind="lines" />,
+              },
+              {
+                id: 'toggle',
+                name: '토글 접기형',
+                icon: <LayoutIcon kind="toggle" />,
+              },
+            ]}
+          />
+        </Field>
+        <Field label="정렬">
+          <Segmented
+            label="정렬"
+            value={align}
+            onChange={(value) => set({ align: value })}
+            choices={ALIGNS.map(({ id, label, Icon }) => ({
+              id,
+              name: '',
+              icon: <Icon size={18} aria-label={label} role="img" />,
+            }))}
+          />
+        </Field>
+        <SizeField value={size} onChange={(value) => set({ size: value })} />
+      </Options>
     </>
   );
 }
@@ -215,23 +243,46 @@ export function GalleryForm({ block, set }: FormProps<Block<'gallery'>>) {
   const { images, layout, url, slide, keepRatio } = block.data;
   return (
     <>
-      <Field label="이미지" required hint="30장까지 넣을 수 있습니다">
+      <Field
+        label="이미지"
+        required
+        hint="30장까지 넣을 수 있습니다. 끌어서 순서를 바꿉니다"
+      >
         <SortableList
+          grid
           items={images}
           onChange={(next) => set({ images: next })}
-          className="mb-2 flex flex-col gap-2"
+          className="grid grid-cols-[repeat(auto-fill,100px)] gap-[6px]"
+          after={
+            images.length < 30 && (
+              <UploadButton
+                label="이미지 추가"
+                multiple
+                className="flex size-[100px] items-center justify-center rounded-[5px] border border-sub text-sub"
+                onUpload={(files) =>
+                  set({
+                    images: [
+                      ...images,
+                      ...files.map(({ src }) => ({ id: newId(), src })),
+                    ].slice(0, 30),
+                  })
+                }
+              >
+                <Plus size={18} />
+              </UploadButton>
+            )
+          }
         >
-          {(item, handle, index) => (
-            <div className="flex items-center gap-3 rounded-[6px] border border-line p-2">
-              {handle}
+          {(item, handle) => (
+            <div className="relative size-[100px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={item.src}
                 alt=""
-                className="size-12 rounded-[4px] object-cover"
+                className="size-full rounded-[5px] object-cover"
               />
-              <span className="flex-1 text-sm font-semibold">
-                {index + 1}번 이미지
+              <span className="rounded absolute left-1 top-1 bg-white/90 p-0.5">
+                {handle}
               </span>
               <button
                 type="button"
@@ -239,95 +290,147 @@ export function GalleryForm({ block, set }: FormProps<Block<'gallery'>>) {
                 onClick={() =>
                   set({ images: images.filter((i) => i.id !== item.id) })
                 }
+                className="absolute right-1 top-1 rounded-full bg-black p-1 text-white"
               >
-                <X size={18} />
+                <X size={13} />
               </button>
             </div>
           )}
         </SortableList>
-        <UploadButton
-          label="이미지 추가"
-          multiple
-          className="flex h-[84px] w-full flex-col items-center justify-center gap-1 rounded-[6px] border border-dashed border-sub text-sm font-semibold text-sub"
-          onUpload={(files) =>
-            set({
-              images: [
-                ...images,
-                ...files.map(({ src }) => ({ id: newId(), src })),
-              ].slice(0, 30),
-            })
-          }
-        >
-          <ImagePlus size={22} /> 이미지 추가
-        </UploadButton>
       </Field>
-      <Field label="레이아웃">
-        <ChoiceCards
-          label="레이아웃"
-          value={layout}
-          onChange={(value) => set({ layout: value })}
-          choices={[
-            { id: 'single', name: '한 장씩', icon: <LayoutIcon kind="card" /> },
-            {
-              id: 'carousel',
-              name: '캐러셀',
-              icon: <LayoutIcon kind="carousel1" />,
-            },
-            { id: 'list', name: '목록', icon: <LayoutIcon kind="list" /> },
-            { id: 'thumb', name: '썸네일', icon: <LayoutIcon kind="thumb" /> },
-            { id: 'free', name: '자유', icon: <LayoutIcon kind="free" /> },
-          ]}
-        />
-      </Field>
-      <Options>
+      <Options defaultOpen>
+        <Field label="레이아웃">
+          <ChoiceCards
+            label="레이아웃"
+            value={layout}
+            onChange={(value) => set({ layout: value })}
+            choices={[
+              {
+                id: 'single',
+                name: '한 장씩 보기',
+                icon: <LayoutIcon kind="photo" />,
+              },
+              {
+                id: 'carousel',
+                name: '캐러셀',
+                icon: <LayoutIcon kind="carousel1" />,
+              },
+              { id: 'list', name: '목록', icon: <LayoutIcon kind="list" /> },
+              {
+                id: 'thumb',
+                name: '썸네일 보기',
+                icon: <LayoutIcon kind="thumb" />,
+              },
+              { id: 'free', name: '자유', icon: <LayoutIcon kind="free" /> },
+            ]}
+          />
+        </Field>
         <Field label="연결 URL">
-          <TextInput
+          <UrlField
             label="연결 URL"
-            type="url"
-            placeholder="https://"
             value={url}
             onChange={(value) => set({ url: value })}
           />
         </Field>
-        <CheckBox checked={slide} onChange={(value) => set({ slide: value })}>
-          이미지 자동으로 넘기기
-        </CheckBox>
-        <CheckBox
+        <SwitchRow
+          label="이미지 슬라이드"
+          checked={slide}
+          onChange={(value) => set({ slide: value })}
+        />
+        <SwitchRow
+          label="이미지 비율 유지"
           checked={keepRatio}
           onChange={(value) => set({ keepRatio: value })}
-        >
-          원본 비율 유지
-        </CheckBox>
+        />
       </Options>
     </>
   );
 }
 
+const LINES = [
+  { id: 'none', name: '선 없음', path: 'M12 3l10 10M22 3L12 13' },
+  { id: 'dashed', name: '점선', path: 'M1 8h32', dash: '4 3' },
+  { id: 'solid', name: '실선', path: 'M1 8h32' },
+  {
+    id: 'wave',
+    name: '물결',
+    path: 'M1 8q4-6 8 0t8 0 8 0 8 0',
+  },
+  {
+    id: 'zigzag',
+    name: '지그재그',
+    path: 'M1 10l4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5',
+  },
+] as const;
+
 export function SpacerForm({ block, set }: FormProps<Block<'spacer'>>) {
+  const { line, height } = block.data;
+  const id = useId();
+  const change = (value: string) =>
+    set({ height: Math.min(100, Math.max(0, Number(value) || 0)) });
   return (
     <>
       <Field label="구분선">
-        <Segmented
-          label="구분선"
-          value={block.data.line}
-          onChange={(line) => set({ line })}
-          choices={[
-            { id: 'none', name: '없음' },
-            { id: 'dashed', name: '점선' },
-            { id: 'solid', name: '실선' },
-            { id: 'wave', name: '물결' },
-            { id: 'zigzag', name: '지그재그' },
-          ]}
-        />
+        <div
+          role="radiogroup"
+          aria-label="구분선"
+          className="grid grid-cols-5 gap-[10px]"
+        >
+          {LINES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={line === item.id}
+              onClick={() => set({ line: item.id })}
+              className={`flex h-[72px] flex-col items-center justify-center gap-1 rounded-[5px] border text-sm font-semibold ${
+                line === item.id
+                  ? 'border-black bg-black text-white'
+                  : 'border-line text-sub'
+              }`}
+            >
+              <svg viewBox="0 0 34 16" width="54" height="24" aria-hidden>
+                <path
+                  d={item.path}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeDasharray={'dash' in item ? item.dash : undefined}
+                />
+              </svg>
+              {item.name}
+            </button>
+          ))}
+        </div>
       </Field>
-      <Range
-        label="간격"
-        unit="px"
-        min={0}
-        max={100}
-        value={block.data.height}
-        onChange={(height) => set({ height })}
-      />
+      <Field label="여백 조절">
+        <div className="flex gap-[6px]">
+          <input
+            type="range"
+            aria-label="여백"
+            min={0}
+            max={100}
+            value={height}
+            onChange={(e) => change(e.target.value)}
+            className="bar-range min-w-0 flex-1"
+            style={{ '--fill': `${height}%` } as React.CSSProperties}
+          />
+          <label
+            htmlFor={id}
+            className="flex h-[30px] w-[90px] items-center justify-end gap-1 rounded-[5px] border border-line pr-3 font-semibold"
+          >
+            <input
+              id={id}
+              inputMode="numeric"
+              aria-label="여백 숫자"
+              value={height}
+              onChange={(e) => change(e.target.value)}
+              className="w-10 text-right outline-none"
+            />
+            <span className="text-xs">px</span>
+          </label>
+        </div>
+      </Field>
     </>
   );
 }
@@ -336,15 +439,11 @@ export function MusicForm({ block, set }: FormProps<Block<'music'>>) {
   const { url, title, links } = block.data;
   return (
     <>
-      <Field
-        label="음악 URL"
-        required
-        hint="유튜브, 유튜브 뮤직, 스포티파이, 사운드클라우드를 지원합니다"
-      >
+      <Field label="음악 URL" required>
         <TextInput
           label="음악 URL"
           type="url"
-          placeholder="https://open.spotify.com/track/"
+          placeholder="유튜브 뮤직, 스포티파이, 사운드클라우드 주소"
           value={url}
           onChange={(value) => set({ url: value })}
         />
@@ -353,15 +452,15 @@ export function MusicForm({ block, set }: FormProps<Block<'music'>>) {
         <TextInput
           label="대표문구"
           maxLength={200}
-          placeholder="곡 이름"
+          placeholder="곡 이름을 적어 주세요"
           value={title}
           onChange={(value) => set({ title: value })}
         />
       </Field>
-      <Field label="다른 음악 채널 연결">
+      <div>
         <UrlList
           items={links}
-          placeholder="https://"
+          placeholder="다른 음악 채널 주소"
           onChange={(next) => set({ links: next })}
         />
         <AddButton
@@ -369,24 +468,20 @@ export function MusicForm({ block, set }: FormProps<Block<'music'>>) {
             set({ links: [...links, { id: newId(), url: '' }].slice(0, 10) })
           }
         >
-          채널 추가
+          다른 음악 채널 추가
         </AddButton>
-      </Field>
+      </div>
     </>
   );
 }
 
 export function MapForm({ block, set }: FormProps<Block<'map'>>) {
   return (
-    <Field
-      label="주소"
-      required
-      hint="도로명 주소나 장소 이름을 적으면 지도에 표시됩니다"
-    >
+    <Field label="주소 입력" required>
       <TextInput
         label="주소"
         maxLength={300}
-        placeholder="서울특별시 마포구"
+        placeholder="도로명 주소나 장소 이름을 적어 주세요"
         value={block.data.address}
         onChange={(address) => set({ address })}
       />
@@ -399,11 +494,11 @@ export function FileForm({ block, set }: FormProps<Block<'file'>>) {
   return (
     <>
       <Field label="대표문구" required>
-        <div className="flex items-start gap-1.5">
+        <div className="flex items-start gap-[5px]">
           <TextInput
             label="대표문구"
             maxLength={200}
-            placeholder="자료 이름"
+            placeholder="자료 이름을 적어 주세요"
             value={title}
             onChange={(value) => set({ title: value })}
           />
@@ -417,42 +512,44 @@ export function FileForm({ block, set }: FormProps<Block<'file'>>) {
         <TextArea
           label="상세설명"
           maxLength={2000}
-          placeholder="자료 설명"
+          placeholder="자료를 짧게 설명해 주세요"
           value={description}
           onChange={(value) => set({ description: value })}
         />
       </Field>
       <Field
-        label="파일"
+        label="파일 업로드"
         required
         hint="파일 하나에 4MB, 10개까지 올릴 수 있습니다"
       >
-        <ul className="mb-2 flex flex-col gap-2">
-          {files.map((file) => (
-            <li
-              key={file.id}
-              className="flex items-center gap-2 rounded-[6px] border border-line p-3 text-sm"
-            >
-              <span className="min-w-0 flex-1 truncate font-semibold">
-                {file.name}
-              </span>
-              <span className="text-sub">
-                {Math.max(1, Math.round(file.size / 1024))}KB
-              </span>
-              <RemoveButton
-                label="파일 삭제"
-                onClick={() =>
-                  set({ files: files.filter((f) => f.id !== file.id) })
-                }
-              />
-            </li>
-          ))}
-        </ul>
+        {files.length > 0 && (
+          <ul className="mb-3 flex flex-col gap-2">
+            {files.map((file) => (
+              <li
+                key={file.id}
+                className="flex h-[46px] items-center gap-2 rounded-[5px] border border-line px-3 text-sm"
+              >
+                <span className="min-w-0 flex-1 truncate font-semibold">
+                  {file.name}
+                </span>
+                <span className="text-sub">
+                  {Math.max(1, Math.round(file.size / 1024))}KB
+                </span>
+                <RemoveButton
+                  label="파일 삭제"
+                  onClick={() =>
+                    set({ files: files.filter((f) => f.id !== file.id) })
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
         <UploadButton
-          label="파일 올리기"
+          label="파일 첨부"
           image={false}
           multiple
-          className="mx-auto flex h-11 min-w-[200px] items-center justify-center rounded-[4px] bg-[#2F3035] font-semibold text-white"
+          className={addButtonClass}
           onUpload={(added) =>
             set({
               files: [
@@ -462,7 +559,7 @@ export function FileForm({ block, set }: FormProps<Block<'file'>>) {
             })
           }
         >
-          + 파일 올리기
+          + 파일 첨부
         </UploadButton>
       </Field>
       <CollectField

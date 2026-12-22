@@ -42,7 +42,7 @@ export function InquiryBlock({ block }: { block: Block<'inquiry'> }) {
       <button
         type="button"
         className={clsx(
-          'bio-button mt-3 w-full py-3 text-sm font-bold',
+          'bio-button mt-3 h-[46px] w-full text-base font-semibold',
           action,
         )}
         style={buttonStyle}
@@ -269,7 +269,7 @@ export function SearchBlock({
 }) {
   return (
     <label
-      className="flex items-center gap-2 px-4 py-3"
+      className="flex h-[46px] items-center gap-2 px-3.5"
       style={{ ...cardStyle, background: '#FFFFFF', color: '#111111' }}
     >
       <input
@@ -298,13 +298,13 @@ export function GuestbookBlock({ block }: { block: Block<'guestbook'> }) {
           className="aspect-[16/9] w-full object-cover"
         />
       )}
-      <div className="p-3">
-        <h2 className="py-2 text-center text-[15px] font-bold">
+      <div className="p-2.5">
+        <h2 className="pb-3 pt-1 text-center text-base font-semibold">
           {block.data.title}
         </h2>
         <button
           type="button"
-          className="bio-button flex w-full items-center justify-center gap-2 py-3 text-sm font-bold"
+          className="bio-button flex h-[46px] w-full items-center justify-center gap-2 text-base font-semibold"
           style={buttonStyle}
           onClick={() => setOpen(true)}
         >

@@ -1,35 +1,58 @@
+import { useId } from 'react';
+import type { IconType } from 'react-icons';
 import {
-  Facebook,
-  Github,
-  Globe,
-  Instagram,
-  Linkedin,
-  type LucideIcon,
-  Mail,
-  MapPin,
-  Phone,
-  Send,
-  Store,
-  Youtube,
-} from 'lucide-react';
+  FaAppStoreIos,
+  FaBehance,
+  FaDiscord,
+  FaEnvelopeOpenText,
+  FaFacebook,
+  FaGithub,
+  FaGlobe,
+  FaGooglePlay,
+  FaInstagram,
+  FaLine,
+  FaLinkedin,
+  FaLocationDot,
+  FaPhone,
+  FaPinterest,
+  FaSoundcloud,
+  FaSpotify,
+  FaTelegram,
+  FaThreads,
+  FaTiktok,
+  FaXTwitter,
+  FaYoutube,
+} from 'react-icons/fa6';
+import { SiKakaotalk, SiNotion } from 'react-icons/si';
 import { SNS_CHANNELS } from '@/common/doc/sns';
 
-const ICONS: Record<string, LucideIcon> = {
-  homepage: Globe,
-  email: Mail,
-  phone: Phone,
-  instagram: Instagram,
-  youtube: Youtube,
-  facebook: Facebook,
-  linkedin: Linkedin,
-  github: Github,
-  telegram: Send,
-  googlemap: MapPin,
-  naverplace: MapPin,
-  smartstore: Store,
+const ICONS: Record<string, IconType> = {
+  homepage: FaGlobe,
+  email: FaEnvelopeOpenText,
+  phone: FaPhone,
+  instagram: FaInstagram,
+  youtube: FaYoutube,
+  x: FaXTwitter,
+  threads: FaThreads,
+  facebook: FaFacebook,
+  tiktok: FaTiktok,
+  kakaotalk: SiKakaotalk,
+  linkedin: FaLinkedin,
+  github: FaGithub,
+  notion: SiNotion,
+  discord: FaDiscord,
+  telegram: FaTelegram,
+  line: FaLine,
+  pinterest: FaPinterest,
+  spotify: FaSpotify,
+  soundcloud: FaSoundcloud,
+  behance: FaBehance,
+  googlemap: FaLocationDot,
+  googleplay: FaGooglePlay,
+  appstore: FaAppStoreIos,
 };
 
-/** 아이콘이 없는 채널은 줄임 글자로 보여준다. */
+/** 아이콘이 없는 채널은 채운 네모에 줄임 글자를 뚫어서 보여준다. */
 export function SnsIcon({
   channel,
   size = 30,
@@ -37,19 +60,41 @@ export function SnsIcon({
   channel: string;
   size?: number;
 }) {
+  const id = useId();
   const Icon = ICONS[channel];
-  if (Icon) return <Icon size={size} strokeWidth={2.2} />;
+  if (Icon) return <Icon size={size} className="shrink-0" />;
   const short = SNS_CHANNELS.find((c) => c.id === channel)?.short ?? '?';
   return (
-    <span
-      className="inline-flex items-center justify-center rounded-[28%] border-2 border-current font-extrabold leading-none"
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * (short.length > 2 ? 0.27 : 0.42),
-      }}
+    <svg
+      viewBox="0 0 30 30"
+      width={size}
+      height={size}
+      className="shrink-0"
+      aria-hidden
     >
-      {short}
-    </span>
+      <mask id={id}>
+        <rect width="30" height="30" fill="#fff" />
+        <text
+          x="15"
+          y={short.length > 1 ? 20 : 21.5}
+          textAnchor="middle"
+          fontSize={short.length > 1 ? 14 : 19}
+          fontWeight="900"
+          letterSpacing="-0.5"
+          fill="#000"
+        >
+          {short}
+        </text>
+      </mask>
+      <rect
+        x="1"
+        y="1"
+        width="28"
+        height="28"
+        rx="7"
+        fill="currentColor"
+        mask={`url(#${id})`}
+      />
+    </svg>
   );
 }

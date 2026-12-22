@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Logo } from '@/common/brand/Logo';
 
 export function LoginForm() {
   const router = useRouter();
@@ -38,8 +39,8 @@ export function LoginForm() {
       onSubmit={submit}
       className="flex w-full max-w-[400px] flex-col gap-3 rounded-[16px] bg-white p-8"
     >
-      <h1 className="mb-3 text-center text-xl font-bold">
-        렛츠커리어 링크인바이오
+      <h1 className="mb-5 flex justify-center">
+        <Logo />
       </h1>
       <input
         name="id"

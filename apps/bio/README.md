@@ -1,4 +1,4 @@
-# 링크인바이오 (apps/bio)
+# Let's Link in Bio (apps/bio)
 
 직원이 링크 모음 페이지를 만들고 방문 통계를 보는 앱입니다.
 

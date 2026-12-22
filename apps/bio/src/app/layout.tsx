@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
+import { SERVICE_NAME } from '@/common/brand/Logo';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: '링크인바이오',
+  title: SERVICE_NAME,
   robots: { index: false, follow: false },
 };
 

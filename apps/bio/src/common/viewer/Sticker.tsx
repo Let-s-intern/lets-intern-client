@@ -105,10 +105,12 @@ export function StickerLayer({
   onMove?: (id: string, x: number, y: number) => void;
 }) {
   const drag = (event: React.PointerEvent<HTMLDivElement>, id: string) => {
-    const box = event.currentTarget.parentElement?.getBoundingClientRect();
-    if (!onMove || !box || !event.buttons) return;
+    const layer = event.currentTarget.parentElement;
+    const box = layer?.getBoundingClientRect();
+    if (!onMove || !layer || !box || !event.buttons) return;
     const x = ((event.clientX - box.left) / box.width) * 100;
-    const y = event.clientY - box.top;
+    const y =
+      (event.clientY - box.top) * (layer.offsetHeight / (box.height || 1));
     onMove(id, Math.min(100, Math.max(0, x)), Math.min(4000, Math.max(0, y)));
   };
   return (

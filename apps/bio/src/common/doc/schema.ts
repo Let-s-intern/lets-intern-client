@@ -188,7 +188,7 @@ export const designSchema = z.object({
     .object({
       x: z.number().min(-20).max(20).default(0),
       y: z.number().min(-20).max(20).default(2),
-      blur: z.number().min(0).max(40).default(8),
+      blur: z.number().min(0).max(40).default(6),
       opacity: z.number().min(0).max(100).default(12),
     })
     .default({}),
@@ -206,10 +206,11 @@ export const designSchema = z.object({
     }),
     20,
   ),
-  font: z.string().max(40).default('pretendard'),
-  topMenu: z.enum(['profile', 'name', 'none']).default('profile'),
+  font: z.string().max(40).default('suit'),
+  /** 스크롤할 때 따라오는 상단바. 맨 위 공유·구독 버튼과 겹치므로 기본은 숨김 */
+  scrollMenu: z.enum(['profile', 'name', 'none']).default('none'),
   share: z.enum(['both', 'none', 'share', 'subscribe']).default('both'),
-  logo: z.enum(['none', 'image']).default('none'),
+  logo: z.enum(['brand', 'none', 'image']).default('brand'),
   logoImage: text(),
 });
 
@@ -245,6 +246,7 @@ export const settingsSchema = z.object({
   metaDescription: text(500),
   utmMedium: text(100),
   utmSource: text(100),
+  utmCampaign: text(100),
   searchable: flag(true),
   linkTarget: z.enum(['new', 'same']).default('new'),
 });

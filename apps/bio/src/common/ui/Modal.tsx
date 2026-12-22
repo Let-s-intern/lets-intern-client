@@ -7,9 +7,14 @@ export function Modal({
   title,
   onClose,
   wide,
+  lead,
+  divider,
   children,
 }: {
   title: string;
+  /** 제목 앞에 놓는 것 */
+  lead?: React.ReactNode;
+  divider?: boolean;
   onClose: () => void;
   wide?: boolean;
   children: React.ReactNode;
@@ -29,20 +34,23 @@ export function Modal({
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className={`flex max-h-[88vh] w-full flex-col rounded-[16px] bg-white ${wide ? 'max-w-[850px]' : 'max-w-[545px]'}`}
+        className={`flex max-h-[88vh] w-full flex-col rounded-[16px] bg-white ${wide ? 'max-w-[850px]' : 'max-w-[550px]'}`}
       >
-        <div className="relative shrink-0 px-14 py-5 text-center font-semibold">
+        <div
+          className={`relative flex shrink-0 items-center gap-2.5 px-[30px] pb-[18px] pt-[24px] ${wide ? 'justify-center text-base font-medium' : 'text-lg font-semibold'} ${divider ? 'border-b border-[#ECECF0]' : ''}`}
+        >
+          {lead}
           {title}
           <button
             type="button"
             aria-label="닫기"
             onClick={onClose}
-            className="absolute right-5 top-4"
+            className="absolute right-[26px] top-[22px]"
           >
-            <X size={26} strokeWidth={1.5} />
+            <X size={28} strokeWidth={1.4} />
           </button>
         </div>
-        <div className="overflow-y-auto px-6 pb-6">{children}</div>
+        <div className="overflow-y-auto px-[30px] pb-[30px]">{children}</div>
       </div>
     </div>
   );

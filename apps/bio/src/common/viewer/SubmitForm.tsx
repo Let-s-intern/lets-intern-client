@@ -18,7 +18,7 @@ export interface SubmitResult {
 }
 
 const input =
-  'w-full rounded-[8px] border border-[#D0D0DA] bg-white px-3 py-2.5 text-[15px] text-[#111] placeholder:text-[#8B8D9C]';
+  'w-full rounded-[12px] border border-[#D0D0DA] bg-white px-4 py-3 text-base text-[#111] placeholder:text-[#8B8D9C]';
 
 export function SubmitForm({
   kind,
@@ -172,7 +172,7 @@ export function SubmitForm({
       <button
         type="submit"
         disabled={state === 'sending'}
-        className="bio-button w-full py-3 font-bold disabled:opacity-60"
+        className="bio-button h-[52px] w-full text-base font-semibold disabled:opacity-60"
         style={buttonStyle}
       >
         {state === 'sending' ? '보내는 중' : button}
