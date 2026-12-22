@@ -259,7 +259,10 @@ export function BioPage({
         <link rel="stylesheet" href={font.css} precedence="default" />
       )}
       <div
-        className={clsx('relative', preview ? 'min-h-full' : 'min-h-screen')}
+        className={clsx(
+          'relative',
+          preview ? 'flex min-h-full flex-col' : 'min-h-screen',
+        )}
         style={themeVars(design)}
       >
         {!preview && (
@@ -274,7 +277,7 @@ export function BioPage({
           className={clsx(
             'relative mx-auto w-full max-w-[473px] pb-16',
             preview
-              ? 'min-h-full'
+              ? 'flex-1'
               : 'min-h-screen sm:mt-[60px] sm:rounded-t-[64px] sm:shadow-[0_0_0_14px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)]',
           )}
         >
