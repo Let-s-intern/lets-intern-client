@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import {
   Copy,
+  Link2,
   LogOut,
   Megaphone,
   Plus,
@@ -27,6 +28,7 @@ import type { GuestbookEntry } from '@/common/viewer/context';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
+import { PageShortUrl } from './PageShortUrl';
 import { SettingsModal, SlugField } from './SettingsModal';
 
 const TABS = [
@@ -196,7 +198,7 @@ export function EditorShell({
   const pathname = usePathname();
   const router = useRouter();
   const [modal, setModal] = useState<
-    'settings' | 'share' | 'slug' | 'new' | null
+    'settings' | 'share' | 'slug' | 'short' | 'new' | null
   >(null);
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
@@ -232,6 +234,14 @@ export function EditorShell({
       </button>
       <button type="button" aria-label="주소 복사" onClick={copy}>
         <Copy size={18} strokeWidth={1.8} />
+      </button>
+      <button
+        type="button"
+        aria-label="단축 링크"
+        title="단축 링크"
+        onClick={() => setModal('short')}
+      >
+        <Link2 size={19} strokeWidth={1.8} />
       </button>
       <button type="button" aria-label="공유" onClick={() => setModal('share')}>
         <Share size={18} strokeWidth={1.8} />
@@ -384,6 +394,11 @@ export function EditorShell({
       {modal === 'share' && (
         <Modal title="페이지 공유" onClose={close}>
           <SharePanel url={url} />
+        </Modal>
+      )}
+      {modal === 'short' && (
+        <Modal title="단축 링크" onClose={close}>
+          <PageShortUrl url={url} />
         </Modal>
       )}
       {modal === 'slug' && (

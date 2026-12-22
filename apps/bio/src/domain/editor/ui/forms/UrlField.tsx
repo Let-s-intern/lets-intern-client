@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { TextInput } from '@/common/ui/form';
+import { requestShortUrl } from '../requestShortUrl';
 
 /** 주소 입력 칸. 단축 버튼을 누르면 단축 URL 로 바꾸고, 원래 주소로 되돌릴 수 있다. */
 export function UrlField({
@@ -22,21 +23,11 @@ export function UrlField({
     setBusy(true);
     setError('');
     try {
-      const response = await fetch('/api/short-url', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: value }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
-      setMade({ from: value, to: result.shortUrl });
-      onChange(result.shortUrl);
+      const to = await requestShortUrl(value);
+      setMade({ from: value, to });
+      onChange(to);
     } catch (e) {
-      setError(
-        e instanceof Error && e.message
-          ? e.message
-          : '단축 URL을 만들지 못했습니다',
-      );
+      setError((e as Error).message);
     } finally {
       setBusy(false);
     }
