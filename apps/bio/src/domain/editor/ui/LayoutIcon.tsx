@@ -189,6 +189,7 @@ export function ProfileLayoutArt({
   kind: 'backdrop' | 'center' | 'banner' | 'cover';
   active: boolean;
 }) {
+  const fade = `fade-${kind}`;
   const tone = '#CDCED9';
   const cover = active ? '#4A4B57' : tone;
   const y = kind === 'center' ? 40 : kind === 'cover' ? 28 : 40;
@@ -207,21 +208,23 @@ export function ProfileLayoutArt({
       className="size-full"
       aria-hidden
     >
-      {kind === 'backdrop' && (
+      {(kind === 'backdrop' || kind === 'cover') && (
         <>
           <defs>
-            <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0.72" stopColor={cover} />
               <stop offset="1" stopColor={cover} stopOpacity="0" />
             </linearGradient>
           </defs>
-          <rect width="128" height="68" fill="url(#fade)" />
-          {person('#fff')}
+          <rect
+            width="128"
+            height={kind === 'cover' ? 52 : 68}
+            fill={`url(#${fade})`}
+          />
+          {kind === 'backdrop' && person('#fff')}
         </>
       )}
-      {(kind === 'banner' || kind === 'cover') && (
-        <rect width="128" height="49" fill={cover} />
-      )}
+      {kind === 'banner' && <rect width="128" height="49" fill={cover} />}
       {(kind === 'center' || kind === 'banner') && (
         <>
           <circle

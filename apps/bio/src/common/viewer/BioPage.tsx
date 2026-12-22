@@ -52,7 +52,6 @@ function ProfileHeader({
   onProposal: () => void;
 }) {
   const { layout, cover } = profile;
-  const banner = layout === 'banner' || layout === 'cover';
   return (
     <header className="relative flex flex-col items-center pb-5 text-center">
       {layout === 'backdrop' && (
@@ -65,14 +64,22 @@ function ProfileHeader({
           )}
         </div>
       )}
-      {banner && (
-        <div
-          className={clsx(
-            'w-full bg-black/10',
-            layout === 'cover' ? 'h-[240px]' : 'h-[150px]',
-          )}
-        >
+      {layout === 'banner' && (
+        <div className="h-[150px] w-full bg-black/10">
           {cover && <Img src={cover} className="size-full object-cover" />}
+        </div>
+      )}
+      {layout === 'cover' && (
+        // 아래쪽이 페이지 배경으로 스며든다
+        <div className="w-full [mask-image:linear-gradient(#000_calc(100%-96px),transparent)]">
+          {cover ? (
+            <Img
+              src={cover}
+              className="max-h-[440px] min-h-[240px] w-full object-cover"
+            />
+          ) : (
+            <div className="h-[240px] bg-black/10" />
+          )}
         </div>
       )}
       {layout !== 'cover' && (
@@ -80,7 +87,7 @@ function ProfileHeader({
           profile={profile}
           className={clsx(
             'relative size-[96px] rounded-[38px]',
-            banner
+            layout === 'banner'
               ? '-mt-11 ring-4 ring-white'
               : 'mt-[63px] border border-white/70',
           )}
