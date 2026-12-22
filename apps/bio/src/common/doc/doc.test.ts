@@ -20,10 +20,12 @@ const block = <T extends BlockType>(type: T, data: object, extra = {}) =>
   }) as Block;
 
 describe('문서 스키마', () => {
-  it('블럭 17종이 저장 후 다시 읽어도 같다', () => {
+  it('블럭 24종이 저장 후 다시 읽어도 같다', () => {
     const doc = createDoc();
-    doc.blocks = (Object.keys(blockData) as BlockType[]).map(createBlock);
-    expect(doc.blocks).toHaveLength(17);
+    doc.blocks = (Object.keys(blockData) as BlockType[]).map((type) =>
+      createBlock(type),
+    );
+    expect(doc.blocks).toHaveLength(24);
     expect(docSchema.parse(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 

@@ -98,7 +98,7 @@ function Preview({
   url: string;
   guestbook: GuestbookEntry[];
 }) {
-  const { doc, pageId, activeId, setActiveId, update } = useEditor();
+  const { doc, feeds, pageId, activeId, setActiveId, update } = useEditor();
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
 
@@ -151,6 +151,7 @@ function Preview({
               pageId={pageId}
               url={url}
               guestbook={guestbook}
+              feeds={feeds}
               preview={preview}
             />
           </div>

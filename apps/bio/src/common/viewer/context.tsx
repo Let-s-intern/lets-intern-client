@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext } from 'react';
+import type { Feeds } from '@/common/doc/feed';
 import type { Design, Settings } from '@/common/doc/schema';
 import type { Utm } from '@/common/doc/url';
 
@@ -20,6 +21,7 @@ export interface ViewerValue {
   design: Design;
   settings: Settings;
   guestbook: GuestbookEntry[];
+  feeds: Feeds;
   track: (blockId: string, item?: string) => void;
 }
 

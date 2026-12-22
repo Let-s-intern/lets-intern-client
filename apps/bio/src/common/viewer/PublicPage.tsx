@@ -2,6 +2,7 @@
 
 import Script from 'next/script';
 import { useCallback, useEffect, useRef } from 'react';
+import type { Feeds } from '@/common/doc/feed';
 import type { BioDoc } from '@/common/doc/schema';
 import { BioPage } from './BioPage';
 import type { GuestbookEntry } from './context';
@@ -42,11 +43,13 @@ export function PublicPage({
   pageId,
   url,
   guestbook,
+  feeds,
 }: {
   doc: BioDoc;
   pageId: string;
   url: string;
   guestbook: GuestbookEntry[];
+  feeds: Feeds;
 }) {
   const viewed = useRef(false);
   useEffect(() => {
@@ -80,6 +83,7 @@ export function PublicPage({
         pageId={pageId}
         url={url}
         guestbook={guestbook}
+        feeds={feeds}
         track={track}
       />
       {ga4 && (

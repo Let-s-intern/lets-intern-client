@@ -12,11 +12,13 @@ import {
   FaTrash,
 } from 'react-icons/fa6';
 import { metaOf } from '@/common/doc/blockMeta';
+import { FEED_INFO } from '@/common/doc/feed';
 import { blockLabel } from '@/common/doc/label';
 import {
   type Block,
   type BlockType,
   createBlock,
+  type FeedType,
   newId,
 } from '@/common/doc/schema';
 import { Toggle } from '@/common/ui/form';
@@ -206,7 +208,12 @@ export function PagePanel() {
   const [insertAt, setInsertAt] = useState<number | null>(null);
 
   const add = (type: BlockType) => {
-    const block = createBlock(type);
+    const block = createBlock(
+      type,
+      type in FEED_INFO
+        ? { title: FEED_INFO[type as FeedType].title }
+        : undefined,
+    );
     // 공지는 늘 맨 위에 보이므로 목록에서도 맨 앞에 둔다
     const index = type === 'notice' ? 0 : (insertAt ?? doc.blocks.length);
     update((draft) => {

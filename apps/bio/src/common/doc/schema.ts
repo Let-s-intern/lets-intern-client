@@ -23,7 +23,39 @@ const listLayout = z
   .enum(['list', 'grid2', 'grid3', 'carousel1', 'carousel2'])
   .default('list');
 
+/** 렛츠커리어 서버에서 목록을 자동으로 가져오는 블럭 */
+export const FEED_TYPES = [
+  'challenge',
+  'live',
+  'mentoring',
+  'vod',
+  'guidebook',
+  'blog',
+  'library',
+] as const;
+export type FeedType = (typeof FEED_TYPES)[number];
+
+const feed = z.object({
+  title: text(200),
+  layout: z
+    .enum(['large', 'list', 'grid2', 'grid3', 'carousel1', 'carousel2'])
+    .default('large'),
+  count: z.number().int().min(1).max(20).default(3),
+  /** 이 블럭에서만 숨긴 항목의 id */
+  hidden: list(z.string().max(64), 200),
+  /** 마감일, 가격 */
+  info: flag(true),
+  more: flag(true),
+});
+
 export const blockData = {
+  challenge: feed,
+  live: feed,
+  mentoring: feed,
+  vod: feed,
+  guidebook: feed,
+  blog: feed,
+  library: feed,
   link: z.object({
     ...linkFields,
     layout: z.enum(['small', 'medium', 'large']).default('small'),
@@ -280,8 +312,12 @@ export function newId(): string {
   return crypto.randomUUID().slice(0, 12);
 }
 
-export function createBlock<T extends BlockType>(type: T): Block {
-  const data: Record<string, unknown> = {};
+/** 새 블럭. 처음 내용을 정해 주면 그대로 채운다. */
+export function createBlock<T extends BlockType>(
+  type: T,
+  initial: Record<string, unknown> = {},
+): Block {
+  const data: Record<string, unknown> = { ...initial };
   if (type === 'sns') {
     data.items = [{ id: newId(), channel: 'instagram', value: '' }];
   }

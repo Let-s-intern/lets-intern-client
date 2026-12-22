@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { Bell, Mail, Share } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LogoMark, Wordmark } from '@/common/brand/Logo';
+import { type Feeds, feedItems, isFeedBlock } from '@/common/doc/feed';
 import { PersonShape } from '@/common/doc/icons';
 import { searchText } from '@/common/doc/label';
 import type { BioDoc, Block, Profile } from '@/common/doc/schema';
@@ -161,6 +162,7 @@ export interface BioPageProps {
   pageId: string;
   url: string;
   guestbook: GuestbookEntry[];
+  feeds: Feeds;
   track?: (blockId: string, item?: string) => void;
   /** 편집기 미리보기 */
   preview?: {
@@ -177,6 +179,7 @@ export function BioPage({
   pageId,
   url,
   guestbook,
+  feeds,
   track = noop,
   preview,
 }: BioPageProps) {
@@ -204,12 +207,23 @@ export function BioPage({
       settings,
       utm: utmOf(settings, new URL(url).pathname.slice(1)),
       guestbook,
+      feeds,
       track,
     }),
-    [pageId, preview, design, settings, url, guestbook, track],
+    [pageId, preview, design, settings, url, guestbook, feeds, track],
   );
   const canShare = design.share === 'both' || design.share === 'share';
   const canSubscribe = design.share === 'both' || design.share === 'subscribe';
+  const reasonOf = (b: Block) =>
+    isFeedBlock(b) && !feedItems(b, feeds).length
+      ? '지금 보여줄 항목이 없습니다'
+      : missingReason(b);
+  const textOf = (b: Block) =>
+    isFeedBlock(b)
+      ? [b.data.title, ...feedItems(b, feeds).map((i) => i.title)]
+          .join(' ')
+          .toLowerCase()
+      : searchText(b);
   const word = query.trim().toLowerCase();
   const notices = blocks.filter(
     (b): b is Block<'notice'> => b.type === 'notice' && !missingReason(b),
@@ -218,7 +232,7 @@ export function BioPage({
     (b) =>
       // 미완성 공지는 다른 블럭처럼 목록에 자리만 보여준다
       (b.type !== 'notice' || missingReason(b)) &&
-      (!word || b.type === 'search' || searchText(b).includes(word)),
+      (!word || b.type === 'search' || textOf(b).includes(word)),
   );
   const dialogAvatar = (
     <Avatar profile={profile} className="size-[90px] rounded-[35px]" />
@@ -365,7 +379,7 @@ export function BioPage({
             )}
           >
             {others.map((block) => {
-              const reason = missingReason(block);
+              const reason = reasonOf(block);
               if (reason && !preview) return null;
               return (
                 <div

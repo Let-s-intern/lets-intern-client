@@ -1,9 +1,10 @@
 'use client';
 
 import clsx from 'clsx';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import type { Block, LinkItem } from '@/common/doc/schema';
+import { FEED_INFO, feedItems } from '@/common/doc/feed';
+import type { Block, FeedType, LinkItem } from '@/common/doc/schema';
 import { SNS_CHANNELS, snsHref } from '@/common/doc/sns';
 import { isFilledLink } from '@/common/doc/visibility';
 import { useViewer } from '../context';
@@ -161,27 +162,54 @@ export function LinkBlock({ block }: { block: Block<'link'> }) {
   );
 }
 
+/** 링크 여러 개를 고른 배치로 늘어놓는다. ratio 를 주면 배치와 상관없이 그 비율로 자른다. */
+function Cards({
+  blockId,
+  items,
+  layout,
+  ratio,
+}: {
+  blockId: string;
+  items: LinkItem[];
+  layout: Block<FeedType>['data']['layout'];
+  ratio?: string;
+}) {
+  const wide = layout === 'carousel1' || layout === 'large';
+  return (
+    <div
+      className={clsx(
+        (layout === 'list' || layout === 'large') && 'flex flex-col gap-2.5',
+        layout === 'grid2' && 'grid grid-cols-2 gap-2.5',
+        layout === 'grid3' && 'grid grid-cols-3 gap-2',
+        layout.startsWith('carousel') &&
+          'no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2',
+      )}
+    >
+      {items.map((item) => {
+        const props = { blockId, data: item, item: item.title };
+        if (layout === 'list') return <RowCard key={item.id} {...props} />;
+        return (
+          <div
+            key={item.id}
+            className={clsx(
+              layout === 'carousel1' && 'w-[82%] shrink-0 snap-center',
+              layout === 'carousel2' && 'w-[46%] shrink-0 snap-start',
+            )}
+          >
+            <ImageCard
+              {...props}
+              ratio={ratio ?? (wide ? 'aspect-[16/9]' : 'aspect-square')}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function GroupBlock({ block }: { block: Block<'group'> }) {
   const { title, items, layout, collapse } = block.data;
   const [open, setOpen] = useState(!collapse);
-  const cards = items.filter(isFilledLink).map((item) => {
-    const props = { blockId: block.id, data: item, item: item.title };
-    if (layout === 'list') return <RowCard key={item.id} {...props} />;
-    return (
-      <div
-        key={item.id}
-        className={clsx(
-          layout === 'carousel1' && 'w-[82%] shrink-0 snap-center',
-          layout === 'carousel2' && 'w-[46%] shrink-0 snap-start',
-        )}
-      >
-        <ImageCard
-          {...props}
-          ratio={layout === 'carousel1' ? 'aspect-[16/9]' : 'aspect-square'}
-        />
-      </div>
-    );
-  });
   return (
     <section>
       {collapse ? (
@@ -204,18 +232,43 @@ export function GroupBlock({ block }: { block: Block<'group'> }) {
         )
       )}
       {open && (
-        <div
-          className={clsx(
-            collapse && 'mt-2.5',
-            layout === 'list' && 'flex flex-col gap-2.5',
-            layout === 'grid2' && 'grid grid-cols-2 gap-2.5',
-            layout === 'grid3' && 'grid grid-cols-3 gap-2',
-            layout.startsWith('carousel') &&
-              'no-scrollbar -mx-1 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-1 pb-2',
-          )}
-        >
-          {cards}
+        <div className={clsx(collapse && 'mt-2.5')}>
+          <Cards
+            blockId={block.id}
+            items={items.filter(isFilledLink)}
+            layout={layout}
+          />
         </div>
+      )}
+    </section>
+  );
+}
+
+/** 렛츠커리어에서 자동으로 가져온 목록. */
+export function FeedBlock({ block }: { block: Block<FeedType> }) {
+  const { feeds } = useViewer();
+  const { title, layout, more } = block.data;
+  return (
+    <section>
+      {title && (
+        <h2 className="mb-3 text-center text-base font-bold">{title}</h2>
+      )}
+      <Cards
+        blockId={block.id}
+        items={feedItems(block, feeds)}
+        layout={layout}
+        // 썸네일이 모두 4:3 이라 글자가 잘리지 않게 맞춘다
+        ratio="aspect-[4/3]"
+      />
+      {more && (
+        <TrackedLink
+          url={FEED_INFO[block.type].more}
+          blockId={block.id}
+          item="전체 보기"
+          className="mt-2.5 flex items-center justify-center gap-0.5 py-2 text-sm font-semibold"
+        >
+          전체 보기 <ChevronRight size={16} />
+        </TrackedLink>
       )}
     </section>
   );
