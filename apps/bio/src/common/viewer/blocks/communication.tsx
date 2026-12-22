@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, PenLine, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { Block } from '@/common/doc/schema';
 import { isFilledSchedule } from '@/common/doc/visibility';
+import { Select } from '@/common/ui/Select';
 import { useViewer } from '../context';
 import {
   buttonStyle,
@@ -56,18 +57,13 @@ export function InquiryBlock({ block }: { block: Block<'inquiry'> }) {
       {open && (
         <Sheet title={title} onClose={() => setOpen(false)}>
           {items.length > 0 && (
-            <select
-              aria-label="문의 종류"
+            <Select
+              label="문의 종류"
               value={selected}
-              onChange={(e) => setSelected(e.target.value)}
-              className="mb-3 w-full rounded-[8px] border border-[#D0D0DA] bg-white px-3 py-2.5 text-[15px]"
-            >
-              {items.map((i) => (
-                <option key={i.id} value={i.id}>
-                  {i.title}
-                </option>
-              ))}
-            </select>
+              onChange={setSelected}
+              options={items.map((i) => ({ id: i.id, name: i.title }))}
+              className="mb-3 min-h-[48px] w-full rounded-[8px] border-[#D0D0DA] text-[15px]"
+            />
           )}
           <SubmitForm
             key={selected}

@@ -3,6 +3,8 @@
 import { Eye, MousePointer2, Percent, Search } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
+import { DatePicker } from '@/common/ui/DateHour';
+import { Select } from '@/common/ui/Select';
 import type { Report } from '../server/report';
 import { countryName } from '../utils/country';
 import { percent } from '../utils/format';
@@ -58,15 +60,16 @@ function BlockClicks({
           />
           <Search size={17} className="text-sub" />
         </label>
-        <select
+        <Select
+          label="정렬"
           value={sort}
-          onChange={(e) => setSort(e.target.value as typeof sort)}
-          aria-label="정렬"
-          className="rounded-[5px] border border-sub bg-white px-2 text-sm font-semibold"
-        >
-          <option value="clicks">클릭순</option>
-          <option value="page">페이지 순서</option>
-        </select>
+          onChange={setSort}
+          options={[
+            { id: 'clicks', name: '클릭순' },
+            { id: 'page', name: '페이지 순서' },
+          ]}
+          className="h-11 w-[124px] text-sm"
+        />
       </div>
       <ul className="divide-y divide-[#ECECF0] text-sm">
         {shown.map((row) => (
@@ -155,40 +158,29 @@ export function ReportPanel({
       value: totals ? `${percent(totals.clicks, totals.views)}%` : '-',
     },
   ];
-  const dateClass =
-    'h-[46px] rounded-[5px] border border-sub bg-white px-2 text-sm';
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <select
+        <Select
+          label="조회 기간"
           value={period}
-          onChange={(e) => setPeriod(e.target.value)}
-          aria-label="조회 기간"
-          className="h-[46px] min-w-[110px] rounded-[5px] border border-sub bg-white px-2 text-base font-semibold"
-        >
-          {PERIODS.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+          onChange={setPeriod}
+          options={PERIODS}
+          className="h-[46px] w-[124px] text-base"
+        />
         {period === 'custom' && (
           <>
-            <input
-              type="date"
-              aria-label="시작일"
+            <DatePicker
+              label="시작일"
               value={start}
-              max={end || undefined}
-              onChange={(e) => setStart(e.target.value)}
-              className={dateClass}
+              max={end}
+              onChange={setStart}
             />
-            <input
-              type="date"
-              aria-label="종료일"
+            <DatePicker
+              label="종료일"
               value={end}
-              min={start || undefined}
-              onChange={(e) => setEnd(e.target.value)}
-              className={dateClass}
+              min={start}
+              onChange={setEnd}
             />
           </>
         )}

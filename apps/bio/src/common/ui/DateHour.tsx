@@ -1,8 +1,9 @@
 'use client';
 
 import clsx from 'clsx';
-import { useState } from 'react';
-import { FaChevronDown } from 'react-icons/fa6';
+import { useCallback, useRef, useState } from 'react';
+import { Popover } from './Popover';
+import { Select } from './Select';
 
 const DAYS = [...'일월화수목금토'];
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -21,9 +22,14 @@ function dateText(value: string): string {
 
 export function Calendar({
   value,
+  min = '',
+  max = '9999',
   onChange,
 }: {
   value: string;
+  /** 고를 수 있는 첫날과 마지막 날 */
+  min?: string;
+  max?: string;
   onChange: (date: string) => void;
 }) {
   const [month, setMonth] = useState(() => (value || nowKst()).slice(0, 7));
@@ -95,9 +101,10 @@ export function Calendar({
               type="button"
               aria-label={cell}
               aria-pressed={selected}
+              disabled={cell < min || cell > max}
               onClick={() => onChange(cell)}
               className={clsx(
-                'h-9',
+                'h-9 disabled:cursor-not-allowed disabled:opacity-25',
                 selected
                   ? 'bg-accent text-white'
                   : cell.slice(0, 7) === month
@@ -144,29 +151,22 @@ export function DateHour({
         >
           {dateText(value) || '날짜를 골라 주세요'}
         </button>
-        <span className="relative w-[140px]">
-          <select
-            aria-label={`${label} 시각`}
-            value={hour}
-            disabled={!value}
-            onChange={(e) =>
-              onChange(
-                `${value.slice(0, 10)}T${pad(Number(e.target.value))}:00`,
-              )
-            }
-            className={clsx(box, 'w-full appearance-none')}
-          >
-            {Array.from({ length: 24 }, (_, i) => (
-              <option key={i} value={i}>
-                {pad(i)}시{i === hour && minute !== '00' && ` ${minute}분`}
-              </option>
-            ))}
-          </select>
-          <FaChevronDown
-            size={12}
-            className="pointer-events-none absolute right-4 top-[17px] text-sub"
-          />
-        </span>
+        <Select
+          label={`${label} 시각`}
+          value={String(hour)}
+          disabled={!value}
+          onChange={(next) =>
+            onChange(`${value.slice(0, 10)}T${pad(Number(next))}:00`)
+          }
+          options={Array.from({ length: 24 }, (_, i) => ({
+            id: String(i),
+            name:
+              i === hour && minute !== '00'
+                ? `${pad(i)}시 ${minute}분`
+                : `${pad(i)}시`,
+          }))}
+          className="h-[46px] w-[140px] text-base"
+        />
       </div>
       {(inline || open) && (
         <div className={inline ? 'mt-5' : 'mt-2'}>
@@ -180,5 +180,56 @@ export function DateHour({
         </div>
       )}
     </div>
+  );
+}
+
+/** 누르면 달력이 뜨는 날짜 칸. 값은 `2026-12-22` 꼴이다. */
+export function DatePicker({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  min?: string;
+  max?: string;
+  onChange: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className={clsx(
+          'h-[46px] min-w-[116px] rounded-[5px] border bg-white px-3 text-left text-[15px] font-semibold',
+          open ? 'border-black' : 'border-[#8B8D9C]',
+          !value && 'text-[#A9ABB8]',
+        )}
+      >
+        {value ? value.replaceAll('-', '.') : label}
+      </button>
+      {open && (
+        <Popover anchor={button} width={320} height={380} onClose={close}>
+          <Calendar
+            value={value}
+            min={min || undefined}
+            max={max || undefined}
+            onChange={(date) => {
+              onChange(date);
+              close();
+            }}
+          />
+        </Popover>
+      )}
+    </>
   );
 }
