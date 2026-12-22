@@ -14,6 +14,7 @@ import { BackgroundEffect } from './BackgroundEffect';
 import { BlockView, Placeholder } from './BlockView';
 import { type GuestbookEntry, ViewerContext } from './context';
 import { Img, Sheet, TrackedLink } from './parts';
+import { PhoneFrame } from './PhoneFrame';
 import { SharePanel } from './SharePanel';
 import { StickerLayer } from './Sticker';
 import { SubmitForm } from './SubmitForm';
@@ -39,7 +40,7 @@ function Frame({
   if (!phone) return children;
   return (
     <div
-      className="relative sm:flex sm:h-screen sm:items-center sm:justify-center sm:[--phone:min(calc(100vh-76px),920px)]"
+      className="relative sm:flex sm:h-screen sm:items-center sm:justify-center sm:[--phone:min(calc(100vh-48px),900px)]"
       onWheel={(e) => {
         // 틀 바깥에서 굴려도 내용이 움직이게 한다
         if (!screen.current?.contains(e.target as Node)) {
@@ -47,12 +48,11 @@ function Frame({
         }
       }}
     >
-      {/* transform 이 있어야 따라오는 상단바가 틀 안에 머문다 */}
-      <div className="sm:h-[var(--phone)] sm:w-[473px] sm:overflow-hidden sm:rounded-[56px] sm:shadow-[0_0_0_12px_rgb(255_255_255/28%),0_0_60px_rgb(0_0_0/8%)] sm:[transform:translateZ(0)]">
+      <PhoneFrame className="sm:h-[var(--phone)] sm:w-[clamp(360px,calc(var(--phone)*0.485),430px)]">
         <div ref={screen} className="no-scrollbar sm:h-full sm:overflow-y-auto">
           {children}
         </div>
-      </div>
+      </PhoneFrame>
     </div>
   );
 }
@@ -97,21 +97,26 @@ function ProfileHeader({
           )}
         </div>
       )}
-      {layout === 'banner' && (
-        <div className="h-[150px] w-full bg-black/10">
-          {cover && <Img src={cover} className="size-full object-cover" />}
-        </div>
-      )}
-      {layout === 'cover' && (
+      {(layout === 'banner' || layout === 'cover') && (
         // 아래쪽이 페이지 배경으로 스며든다
         <div className="w-full [mask-image:linear-gradient(#000_calc(100%-96px),transparent)]">
           {cover ? (
             <Img
               src={cover}
-              className="max-h-[440px] min-h-[240px] w-full object-cover"
+              className={clsx(
+                'w-full object-cover',
+                layout === 'cover'
+                  ? 'max-h-[440px] min-h-[240px]'
+                  : 'h-[210px]',
+              )}
             />
           ) : (
-            <div className="h-[240px] bg-black/10" />
+            <div
+              className={clsx(
+                'bg-black/10',
+                layout === 'cover' ? 'h-[240px]' : 'h-[210px]',
+              )}
+            />
           )}
         </div>
       )}
@@ -121,7 +126,7 @@ function ProfileHeader({
           className={clsx(
             'relative size-[96px] rounded-[38px]',
             layout === 'banner'
-              ? '-mt-11 ring-4 ring-white'
+              ? '-mt-[74px] ring-4 ring-white'
               : 'mt-[63px] border border-white/70',
           )}
         />
@@ -190,7 +195,7 @@ function NoticeBar({
     <TrackedLink
       url={url}
       blockId={block.id}
-      className="relative z-20 block truncate px-5 py-3 text-center text-sm font-semibold"
+      className="relative z-20 block truncate px-5 py-3 text-center text-sm font-semibold sm:first:pt-11"
       style={{ background: 'var(--btn)', color: 'var(--on-btn)' }}
     >
       {text}
@@ -334,7 +339,9 @@ export function BioPage({
           <Content
             className={clsx(
               'relative mx-auto flex w-full max-w-[473px] flex-col pb-10',
-              preview ? 'flex-1' : 'min-h-screen sm:min-h-[var(--phone)]',
+              preview
+                ? 'flex-1'
+                : 'min-h-screen sm:min-h-[calc(var(--phone)-22px)]',
             )}
           >
             <div className="absolute inset-0 overflow-clip" aria-hidden>
@@ -361,10 +368,7 @@ export function BioPage({
               })}
               <div
                 ref={top}
-                className={clsx(
-                  'absolute inset-x-0 z-20 flex justify-between px-[18px] pt-[18px]',
-                  !preview && 'sm:px-7 sm:pt-7',
-                )}
+                className="absolute inset-x-0 z-20 flex justify-between px-[18px] pt-[18px]"
               >
                 {shareButton}
                 {subscribeButton}
@@ -389,7 +393,7 @@ export function BioPage({
               )}
             </div>
             {scrolled && design.scrollMenu !== 'none' && (
-              <div className="bio-topbar fixed inset-x-0 top-3 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl [&_button]:bg-transparent">
+              <div className="bio-topbar fixed inset-x-0 top-3 z-30 mx-auto flex h-[58px] w-[calc(100%-24px)] max-w-[380px] items-center justify-between rounded-[20px] border border-white/60 bg-white/75 px-2.5 text-[#111] shadow-[0_6px_24px_rgb(20_30_60/14%)] backdrop-blur-xl sm:top-[46px] [&_button]:bg-transparent">
                 {shareButton}
                 <span className="flex min-w-0 items-center gap-2">
                   {design.scrollMenu === 'profile' && (
@@ -405,12 +409,7 @@ export function BioPage({
                 {subscribeButton}
               </div>
             )}
-            <div
-              className={clsx(
-                'relative flex flex-col gap-3.5 px-[15px]',
-                !preview && 'sm:px-7',
-              )}
-            >
+            <div className="relative flex flex-col gap-3.5 px-[15px]">
               {others.map((block) => {
                 const reason = reasonOf(block);
                 if (reason && !preview) return null;

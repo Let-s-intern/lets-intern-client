@@ -26,6 +26,7 @@ import {
 import { Modal } from '@/common/ui/Modal';
 import { BioPage } from '@/common/viewer/BioPage';
 import type { GuestbookEntry } from '@/common/viewer/context';
+import { PhoneFrame } from '@/common/viewer/PhoneFrame';
 import { SharePanel } from '@/common/viewer/SharePanel';
 import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
@@ -132,41 +133,20 @@ function Preview({
     [activeId, select, moveSticker],
   );
   return (
-    <div className="relative h-[820px] w-[386px] rounded-[58px] bg-gradient-to-br from-[#4A4C55] via-[#17181C] to-[#3A3C44] p-[3px] shadow-[0_2px_6px_rgb(20_30_60/18%),0_30px_60px_-12px_rgb(40_55_100/35%)]">
-      {SIDE_KEYS.map((position) => (
-        <span
-          key={position}
-          className={clsx('absolute w-[3px] bg-[#2B2D33]', position)}
+    <PhoneFrame className="sm:h-[820px] sm:w-[386px]">
+      <div ref={box} className="no-scrollbar h-full overflow-y-auto">
+        <BioPage
+          doc={doc}
+          pageId={pageId}
+          url={url}
+          guestbook={guestbook}
+          feeds={feeds}
+          preview={preview}
         />
-      ))}
-      <div className="size-full rounded-[55px] bg-[#0B0C0E] p-[8px]">
-        {/* transform 이 있어야 안쪽의 fixed 요소가 휴대폰 틀 안에 갇힌다 */}
-        <div
-          className="size-full overflow-hidden rounded-[47px] bg-white"
-          style={{ transform: 'translateZ(0)' }}
-        >
-          <div ref={box} className="no-scrollbar h-full overflow-y-auto">
-            <BioPage
-              doc={doc}
-              pageId={pageId}
-              url={url}
-              guestbook={guestbook}
-              feeds={feeds}
-              preview={preview}
-            />
-          </div>
-        </div>
       </div>
-    </div>
+    </PhoneFrame>
   );
 }
-
-const SIDE_KEYS = [
-  '-left-[3px] top-[150px] h-[30px] rounded-l-[3px]',
-  '-left-[3px] top-[205px] h-[56px] rounded-l-[3px]',
-  '-left-[3px] top-[275px] h-[56px] rounded-l-[3px]',
-  '-right-[3px] top-[225px] h-[86px] rounded-r-[3px]',
-];
 
 const PHONE = { width: 386, height: 890 };
 

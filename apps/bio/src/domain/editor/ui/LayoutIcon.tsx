@@ -208,7 +208,7 @@ export function ProfileLayoutArt({
       className="size-full"
       aria-hidden
     >
-      {(kind === 'backdrop' || kind === 'cover') && (
+      {kind !== 'center' && (
         <>
           <defs>
             <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
@@ -218,13 +218,12 @@ export function ProfileLayoutArt({
           </defs>
           <rect
             width="128"
-            height={kind === 'cover' ? 52 : 68}
+            height={kind === 'backdrop' ? 68 : 52}
             fill={`url(#${fade})`}
           />
           {kind === 'backdrop' && person('#fff')}
         </>
       )}
-      {kind === 'banner' && <rect width="128" height="49" fill={cover} />}
       {(kind === 'center' || kind === 'banner') && (
         <>
           <circle
