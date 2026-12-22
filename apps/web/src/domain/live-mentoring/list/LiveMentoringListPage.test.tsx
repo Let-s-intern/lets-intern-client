@@ -10,6 +10,11 @@ jest.mock('@/utils/axios', () => ({
 }));
 
 // AI 상담은 자체 API·유저 조회를 부르므로 배치 여부만 본다
+// 실제 모듈은 api 패키지까지 끌고 와 jest 에서 import.meta 로 깨진다
+jest.mock('@/domain/home/banner/MainCurationSection', () => ({
+  getProgramUrl: () => '',
+}));
+
 jest.mock('@/domain/ai-chat/AiChat', () => ({
   __esModule: true,
   default: ({ placement }: { placement: string }) => (
