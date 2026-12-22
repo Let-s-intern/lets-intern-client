@@ -41,7 +41,10 @@ const feed = z.object({
     .enum(['large', 'list', 'grid2', 'grid3', 'carousel1', 'carousel2'])
     .default('large'),
   count: z.number().int().min(1).max(20).default(3),
-  /** 이 블럭에서만 숨긴 항목의 id */
+  /** 켜면 picked 에 고른 것만, 끄면 앞에서부터 count 개를 자동으로 보여준다 */
+  pick: flag(),
+  picked: list(z.string().max(64), 200),
+  /** 자동일 때 뺄 항목의 id. 직접 선택이 생기기 전에 숨긴 것이 남아 있다 */
   hidden: list(z.string().max(64), 200),
   /** 마감일, 가격 */
   info: flag(true),

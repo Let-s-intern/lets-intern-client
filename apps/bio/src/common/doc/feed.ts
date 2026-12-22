@@ -46,11 +46,12 @@ export function isFeedBlock(block: Block): block is Block<FeedType> {
   return block.type in FEED_INFO;
 }
 
-/** 블럭 설정대로 숨길 것을 빼고 개수만큼 자른다. */
+/** 블럭에 실제로 보일 항목. 직접 고른 것만, 또는 앞에서부터 정한 개수만큼. */
 export function feedItems(block: Block<FeedType>, feeds: Feeds): FeedItem[] {
-  const { hidden, count, info } = block.data;
-  return (feeds[block.type] ?? [])
-    .filter((item) => !item.upcoming && !hidden.includes(item.id))
-    .slice(0, count)
-    .map((item) => (info ? item : { ...item, tags: [] }));
+  const { pick, picked, hidden, count, info } = block.data;
+  const open = (feeds[block.type] ?? []).filter((item) => !item.upcoming);
+  const shown = pick
+    ? open.filter((item) => picked.includes(item.id))
+    : open.filter((item) => !hidden.includes(item.id)).slice(0, count);
+  return shown.map((item) => (info ? item : { ...item, tags: [] }));
 }

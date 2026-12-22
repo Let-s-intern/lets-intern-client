@@ -3,12 +3,13 @@
 import clsx from 'clsx';
 import { useState } from 'react';
 import { metaOf } from '@/common/doc/blockMeta';
-import type { FeedItem } from '@/common/doc/feed';
+import { type FeedItem, feedItems } from '@/common/doc/feed';
 import { type Block, FEED_TYPES, type FeedType } from '@/common/doc/schema';
 import {
   ChoiceCards,
   Field,
   Range,
+  Segmented,
   SwitchRow,
   TextInput,
   Toggle,
@@ -20,9 +21,12 @@ import type { FormProps } from './links';
 
 export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
   const { feeds } = useEditor();
-  const { title, layout, count, hidden, info, more } = block.data;
+  const { title, layout, count, pick, info, more } = block.data;
   const items = (feeds[block.type] ?? []).filter((item) => !item.upcoming);
   const { name } = metaOf(block.type);
+  const shown = feedItems(block, feeds).map((item) => item.id);
+  // 하나라도 직접 켜고 끄면 그때 보이던 것에서 이어서 고른다
+  const choose = (picked: string[]) => set({ pick: true, picked });
   return (
     <>
       <Field label="대표 문구">
@@ -65,14 +69,32 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
           ]}
         />
       </Field>
-      <Range
-        label="최대 개수"
-        value={count}
-        min={1}
-        max={20}
-        unit="개"
-        onChange={(value) => set({ count: value })}
-      />
+      <Field
+        label="보여줄 항목"
+        hint="자동은 새로 올라온 것이 알아서 나오고, 직접 선택은 아래에서 켠 것만 나옵니다. 마감된 것은 둘 다 빠집니다"
+      >
+        <Segmented
+          label="보여줄 항목"
+          value={pick ? 'pick' : 'auto'}
+          onChange={(value) =>
+            set(value === 'pick' ? { pick: true } : { pick: false, hidden: [] })
+          }
+          choices={[
+            { id: 'pick', name: '직접 선택' },
+            { id: 'auto', name: '자동' },
+          ]}
+        />
+      </Field>
+      {!pick && (
+        <Range
+          label="최대 개수"
+          value={count}
+          min={1}
+          max={20}
+          unit="개"
+          onChange={(value) => set({ count: value })}
+        />
+      )}
       {['challenge', 'live', 'mentoring'].includes(block.type) && (
         <SwitchRow
           label={block.type === 'mentoring' ? '가격 표시' : '마감일 표시'}
@@ -86,13 +108,13 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
         onChange={(value) => set({ more: value })}
       />
       <Field
-        label={`지금 가져온 ${name} ${items.length}개`}
-        hint="끄면 이 블럭에서만 숨깁니다. 새로 올라온 것은 자동으로 나옵니다"
+        label={`지금 가져온 ${name} ${items.length}개 중 ${shown.length}개 표시`}
+        hint="켜진 것이 페이지에 보입니다. 직접 켜거나 끄면 직접 선택으로 바뀝니다"
       >
         {items.length ? (
           <ul className="max-h-[320px] divide-y divide-[#ECECF0] overflow-y-auto rounded-[5px] border border-line">
             {items.map((item) => {
-              const shown = !hidden.includes(item.id);
+              const on = shown.includes(item.id);
               return (
                 <li key={item.id} className="flex items-center gap-3 px-3 py-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,19 +125,19 @@ export function FeedForm({ block, set }: FormProps<Block<FeedType>>) {
                     className="size-9 shrink-0 rounded-[4px] object-cover"
                   />
                   <span
-                    className={`line-clamp-2 min-w-0 flex-1 text-sm font-semibold ${shown ? '' : 'opacity-40'}`}
+                    className={`line-clamp-2 min-w-0 flex-1 text-sm font-semibold ${on ? '' : 'opacity-40'}`}
                   >
                     {item.title}
                   </span>
                   <Toggle
                     label={`${item.title} 노출`}
-                    checked={shown}
-                    onChange={(on) =>
-                      set({
-                        hidden: on
-                          ? hidden.filter((id) => id !== item.id)
-                          : [...hidden, item.id].slice(-200),
-                      })
+                    checked={on}
+                    onChange={(next) =>
+                      choose(
+                        next
+                          ? [...shown, item.id]
+                          : shown.filter((id) => id !== item.id),
+                      )
                     }
                   />
                 </li>

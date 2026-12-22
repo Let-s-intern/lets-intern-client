@@ -135,6 +135,8 @@ it('블럭 설정대로 숨기고 자른다', () => {
   }) as Block<FeedType>;
   const feeds = { live: ['a', 'z', 'b', 'c'].map(item) };
   expect(feedItems(block, feeds)).toEqual([{ ...item('b'), tags: [] }]);
+  Object.assign(block.data, { pick: true, picked: ['z', 'c'] });
+  expect(feedItems(block, feeds).map((i) => i.id)).toEqual(['c']);
   expect(feedItems(block, {})).toEqual([]);
 });
 

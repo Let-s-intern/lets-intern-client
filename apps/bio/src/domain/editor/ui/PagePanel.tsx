@@ -211,7 +211,7 @@ export function PagePanel() {
     const block = createBlock(
       type,
       type in FEED_INFO
-        ? { title: FEED_INFO[type as FeedType].title }
+        ? { title: FEED_INFO[type as FeedType].title, pick: true }
         : undefined,
     );
     // 공지는 늘 맨 위에 보이므로 목록에서도 맨 앞에 둔다
