@@ -29,7 +29,7 @@ import { useEditor } from '../hooks/useEditor';
 import { BlockForm } from './BlockForm';
 import { BlockIcon, BlockPicker, ScheduleModal } from './BlockModals';
 import { ProfileForm } from './ProfileForm';
-import { TabPicker, TabsForm } from './TabsForm';
+import { SubPages } from './SubPages';
 
 const PROFILE = 'profile';
 
@@ -148,7 +148,7 @@ function BlockCard({
                         }}
                       >
                         <FaArrowRight size={15} className="shrink-0" />
-                        {tabName(doc.tabs, id)} 탭으로
+                        {tabName(doc.tabs, id)}에 옮기기
                       </button>
                     ))}
                 <button
@@ -255,6 +255,7 @@ export function PagePanel() {
   const shown = others.filter((b) => tabOf(b, doc.tabs) === tab);
   return (
     <div>
+      <SubPages row />
       {notices.map((block) => (
         <BlockCard
           key={block.id}
@@ -296,8 +297,6 @@ export function PagePanel() {
         </div>
         {profileOpen && <ProfileForm />}
       </div>
-      <TabsForm />
-      <TabPicker />
       <SortableList
         items={shown}
         onChange={(blocks) =>

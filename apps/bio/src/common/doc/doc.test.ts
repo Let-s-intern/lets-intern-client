@@ -10,7 +10,7 @@ import {
   slugSchema,
 } from './schema';
 import { snsHref } from './sns';
-import { currentTab, reorderIn, tabName, tabOf } from './tabs';
+import { currentTab, reorderIn, tabAt, tabName, tabOf, tabPath } from './tabs';
 import { musicEmbed, safeUrl, utmOf, videoEmbed, withUtm } from './url';
 import { isScheduledVisible, missingReason, toPublicDoc } from './visibility';
 
@@ -63,7 +63,7 @@ describe('문서 스키마', () => {
   });
 });
 
-describe('탭', () => {
+describe('서브 페이지', () => {
   const tabs = [
     { id: 'a', name: '프로그램' },
     { id: 'b', name: ' ' },
@@ -88,7 +88,20 @@ describe('탭', () => {
 
   it('이름이 비면 순서로 부른다', () => {
     expect(tabName(tabs, 'a')).toBe('프로그램');
-    expect(tabName(tabs, 'b')).toBe('탭 2');
+    expect(tabName(tabs, 'b')).toBe('페이지 1');
+    expect(tabName([{ id: 'a', name: '' }], 'a')).toBe('홈화면');
+  });
+
+  it('서브 페이지마다 주소가 있고 없는 주소는 걸러낸다', () => {
+    expect(tabPath(tabs, 'a')).toBe('');
+    expect(tabPath(tabs, 'b')).toBe('/page1');
+    expect(tabAt(tabs)).toBe('a');
+    expect(tabAt([])).toBe('');
+    expect(tabAt(tabs, ['page1'])).toBe('b');
+    for (const path of [['page0'], ['page2'], ['x'], ['page1', 'x']]) {
+      expect(tabAt(tabs, path)).toBeNull();
+    }
+    expect(tabAt([], ['page1'])).toBeNull();
   });
 
   it('한 탭의 순서를 바꿔도 다른 탭의 블럭은 그대로다', () => {

@@ -160,7 +160,7 @@ function ImageCard({
       url={data.url}
       blockId={blockId}
       item={item}
-      className={clsx('bio-card block w-full', action)}
+      className={clsx('bio-card bio-split block w-full', action)}
       style={cardStyle}
     >
       {data.image ? (
@@ -169,7 +169,7 @@ function ImageCard({
         <div className={clsx('w-full bg-black/5', ratio ?? 'aspect-[16/9]')} />
       )}
       {large ? (
-        <div className="flex items-center gap-3 px-[18px] py-4">
+        <div className="bio-fill flex items-center gap-3 px-[18px] py-4">
           <div className="min-w-0 flex-1">
             <Details data={data} large />
           </div>
@@ -183,7 +183,7 @@ function ImageCard({
           </span>
         </div>
       ) : (
-        <div className="p-3">
+        <div className="bio-fill p-3">
           <Details data={data} />
         </div>
       )}

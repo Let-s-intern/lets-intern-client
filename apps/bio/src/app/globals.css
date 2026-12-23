@@ -85,22 +85,22 @@
 @property --bio-w1 {
   syntax: '<percentage>';
   inherits: false;
-  initial-value: 0%;
+  initial-value: 200%;
 }
 @property --bio-w2 {
   syntax: '<percentage>';
   inherits: false;
-  initial-value: 0%;
+  initial-value: 200%;
 }
 @property --bio-w3 {
   syntax: '<percentage>';
   inherits: false;
-  initial-value: 0%;
+  initial-value: 200%;
 }
 @property --bio-w4 {
   syntax: '<percentage>';
   inherits: false;
-  initial-value: 0%;
+  initial-value: 200%;
 }
 .bio-button {
   --fill: var(--on-btn);
@@ -110,12 +110,30 @@
 .bio-act-swipe,
 .bio-act-circle {
   isolation: isolate;
-  transition: color 0.4s;
+  transition: color 0.5s;
+}
+/* 이미지가 있는 카드는 아래 글자 칸만 채운다 */
+.bio-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bio-act-splash.bio-split::after,
+.bio-act-swipe.bio-split::after,
+.bio-act-circle.bio-split::after {
+  content: none;
 }
 .bio-act-splash::after,
 .bio-act-swipe::after,
-.bio-act-circle::after {
+.bio-act-circle::after,
+.bio-act-splash .bio-fill::after,
+.bio-act-swipe .bio-fill::after,
+.bio-act-circle .bio-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   z-index: -1;
+  pointer-events: none;
   background: var(--fill);
   opacity: 1;
 }
@@ -138,26 +156,27 @@
 .bio-button:not(.bio-act-rainbow)::after {
   box-shadow: inset 0 0 0 1.5px var(--on-fill);
 }
-/* 네 물방울이 왼쪽부터 차례로 차오른다 */
-.bio-act-splash::after {
+/* 물방울 넷이 왼쪽부터 차례로 바닥에서 떠오른다 */
+.bio-act-splash::after,
+.bio-act-splash .bio-fill::after {
   background:
     radial-gradient(
-      ellipse 30% var(--bio-w1) at 6% 100%,
+      ellipse 21.25% 85% at 12.5% var(--bio-w1),
       var(--fill) 99%,
       transparent
     ),
     radial-gradient(
-      ellipse 30% var(--bio-w2) at 36% 100%,
+      ellipse 21.25% 85% at 42.5% var(--bio-w2),
       var(--fill) 99%,
       transparent
     ),
     radial-gradient(
-      ellipse 30% var(--bio-w3) at 66% 100%,
+      ellipse 21.25% 85% at 72.5% var(--bio-w3),
       var(--fill) 99%,
       transparent
     ),
     radial-gradient(
-      ellipse 30% var(--bio-w4) at 96% 100%,
+      ellipse 21.25% 85% at 102.5% var(--bio-w4),
       var(--fill) 99%,
       transparent
     );
@@ -167,25 +186,30 @@
     --bio-w3 0.45s 0.16s,
     --bio-w4 0.45s 0.24s;
 }
-.bio-act-splash:hover::after {
-  --bio-w1: 220%;
-  --bio-w2: 220%;
-  --bio-w3: 220%;
-  --bio-w4: 220%;
+.bio-act-splash:hover::after,
+.bio-act-splash:hover .bio-fill::after {
+  --bio-w1: 50%;
+  --bio-w2: 50%;
+  --bio-w3: 50%;
+  --bio-w4: 50%;
 }
-.bio-act-swipe::after {
+.bio-act-swipe::after,
+.bio-act-swipe .bio-fill::after {
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.35s;
 }
-.bio-act-swipe:hover::after {
+.bio-act-swipe:hover::after,
+.bio-act-swipe:hover .bio-fill::after {
   transform: scaleX(1);
 }
-.bio-act-circle::after {
+.bio-act-circle::after,
+.bio-act-circle .bio-fill::after {
   clip-path: circle(0% at 50% 50%);
   transition: clip-path 0.45s;
 }
-.bio-act-circle:hover::after {
+.bio-act-circle:hover::after,
+.bio-act-circle:hover .bio-fill::after {
   clip-path: circle(75% at 50% 50%);
 }
 .bio-act-heartbeat:hover {

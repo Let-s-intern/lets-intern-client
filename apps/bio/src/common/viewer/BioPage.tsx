@@ -8,7 +8,7 @@ import { type Feeds, feedItems, isFeedBlock } from '@/common/doc/feed';
 import { PersonShape } from '@/common/doc/icons';
 import { searchText } from '@/common/doc/label';
 import type { BioDoc, Block, Profile } from '@/common/doc/schema';
-import { currentTab, tabOf } from '@/common/doc/tabs';
+import { currentTab, tabOf, tabPath } from '@/common/doc/tabs';
 import { utmOf } from '@/common/doc/url';
 import { missingReason } from '@/common/doc/visibility';
 import { BackgroundEffect } from './BackgroundEffect';
@@ -183,6 +183,8 @@ export interface BioPageProps {
   guestbook: GuestbookEntry[];
   feeds: Feeds;
   track?: (blockId: string, item?: string) => void;
+  /** 처음 보여줄 서브 페이지 */
+  startTab?: string;
   /** 편집기 미리보기 */
   preview?: {
     activeId: string | null;
@@ -202,12 +204,13 @@ export function BioPage({
   guestbook,
   feeds,
   track = noop,
+  startTab = '',
   preview,
 }: BioPageProps) {
   const { profile, design, settings, blocks, tabs } = doc;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState('');
+  const [picked, setPicked] = useState(startTab);
   const tab = currentTab(tabs, preview ? preview.tab : picked);
   const [closed, setClosed] = useState<string[]>([]);
   const [scrolled, setScrolled] = useState(false);
@@ -416,7 +419,18 @@ export function BioPage({
               onChange={(id) => {
                 // 다른 탭에는 검색 칸이 없을 수 있어 찾던 말을 비운다
                 setQuery('');
-                (preview?.onTab ?? setPicked)(id);
+                if (preview) {
+                  preview.onTab(id);
+                  return;
+                }
+                setPicked(id);
+                // 다시 불러오지 않고 주소만 바꿔 이 탭을 바로 공유할 수 있게 한다
+                const { pathname } = new URL(url);
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${pathname}${tabPath(tabs, id)}${location.search}`,
+                );
               }}
             />
           )}
@@ -475,7 +489,11 @@ export function BioPage({
         </Content>
         {dialog === 'share' && (
           <Sheet title="페이지 공유" bare onClose={() => setDialog(null)}>
-            <SharePanel url={url} hero={dialogAvatar} cover={profile.image} />
+            <SharePanel
+              url={`${url}${tabPath(tabs, tab)}`}
+              hero={dialogAvatar}
+              cover={profile.image}
+            />
           </Sheet>
         )}
         {dialog === 'subscribe' && (

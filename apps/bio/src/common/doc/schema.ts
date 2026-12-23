@@ -177,7 +177,7 @@ export type BlockDataOf<T extends BlockType> = z.infer<(typeof blockData)[T]>;
 
 const blockBase = {
   id,
-  /** 블럭이 놓인 탭. 비었거나 없는 탭이면 첫 탭에 보인다 */
+  /** 블럭이 놓인 서브 페이지. 비었거나 없는 것이면 홈화면에 보인다 */
   tab: z.string().max(64).default(''),
   visible: flag(true),
   highlight: flag(),
@@ -316,10 +316,11 @@ export const settingsSchema = z.object({
   linkTarget: z.enum(['new', 'same']).default('new'),
 });
 
-export const MAX_TABS = 4;
+/** 홈화면을 포함한 서브 페이지 수 */
+export const MAX_TABS = 10;
 
 export const docSchema = z.object({
-  /** 비어 있으면 탭 없이 한 화면에 모두 보여준다 */
+  /** 서브 페이지. 첫 번째가 홈화면이고, 비어 있으면 탭 없이 모두 보여준다 */
   tabs: list(z.object({ id, name: text(20) }), MAX_TABS),
   profile: profileSchema.default({}),
   design: designSchema.default({}),
