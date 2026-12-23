@@ -95,12 +95,13 @@ function ProfileHeader({
           profile={profile}
           className={clsx(
             'relative size-[96px]',
-            depth
-              ? 'rounded-[34px] shadow-[0_10px_28px_rgb(20_30_80/18%)]'
-              : 'rounded-[38px]',
-            layout === 'banner'
-              ? '-mt-[74px] ring-4 ring-white'
-              : 'mt-[63px] border border-white/70',
+            depth ? 'rounded-[28px]' : 'rounded-[38px]',
+            layout === 'banner' ? '-mt-[74px]' : 'mt-[63px]',
+            // 새 디자인은 테두리 없이 평평하게 둔다
+            !depth &&
+              (layout === 'banner'
+                ? 'ring-4 ring-white'
+                : 'border border-white/70'),
           )}
         />
       )}
@@ -109,9 +110,9 @@ function ProfileHeader({
           className={clsx(
             'relative mt-4 px-5',
             depth
-              ? 'font-extrabold leading-tight tracking-[-0.02em]'
+              ? 'text-[26px] font-extrabold leading-tight tracking-[-0.03em]'
               : 'font-bold',
-            NAME_SIZE[profile.size],
+            !(depth && profile.size === 'm') && NAME_SIZE[profile.size],
           )}
         >
           {profile.title}
@@ -121,8 +122,10 @@ function ProfileHeader({
         <p
           className={clsx(
             'relative whitespace-pre-line px-5',
-            depth ? 'mt-2 leading-relaxed opacity-75' : 'mt-1.5',
-            DESCRIPTION_SIZE[profile.size],
+            depth ? 'mt-2.5 leading-relaxed opacity-65' : 'mt-1.5',
+            depth && profile.size === 'm'
+              ? 'text-[15px]'
+              : DESCRIPTION_SIZE[profile.size],
           )}
         >
           {profile.description}
@@ -536,8 +539,13 @@ export function BioPage({
             <SubmitForm
               kind="proposal"
               collect={{ name: true, email: true, phone: false }}
-              message="제안 내용을 적어 주세요"
-              button="제안 보내기"
+              // 버튼 이름을 바꿨으면 제안이 아닐 수 있어 두루 맞는 말을 쓴다
+              message={
+                profile.proposalButton
+                  ? '내용을 적어 주세요'
+                  : '제안 내용을 적어 주세요'
+              }
+              button={profile.proposalButton ? '보내기' : '제안 보내기'}
             />
           </Sheet>
         )}
