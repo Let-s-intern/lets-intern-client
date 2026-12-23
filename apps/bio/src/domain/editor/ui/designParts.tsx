@@ -43,11 +43,15 @@ export function Tile({
   active,
   label,
   onClick,
+  className,
+  style,
   children,
 }: {
   active: boolean;
   label: string;
   onClick: () => void;
+  className?: string;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }) {
   return (
@@ -57,7 +61,9 @@ export function Tile({
       aria-label={label}
       title={label}
       onClick={onClick}
+      style={style}
       className={clsx(
+        className,
         'flex h-[66px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[5px] border text-sm font-semibold',
         active ? 'border-black text-black' : 'border-line text-[#B9BAC6]',
       )}

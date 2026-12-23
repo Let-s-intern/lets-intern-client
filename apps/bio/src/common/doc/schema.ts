@@ -238,6 +238,14 @@ export const designSchema = z.object({
       'circle',
       'heartbeat',
       'rainbow',
+      'rise',
+      'curtain',
+      'diagonal',
+      'gradient',
+      'outline',
+      'press',
+      'jelly',
+      'tilt',
     ])
     .default('ripple'),
   shadow: z

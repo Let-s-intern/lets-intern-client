@@ -3,6 +3,7 @@
 import clsx from 'clsx';
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
+import type { Design } from '@/common/doc/schema';
 import { safeUrl, withUtm } from '@/common/doc/url';
 import { useViewer } from './context';
 
@@ -18,9 +19,27 @@ export const buttonStyle = {
   borderRadius: 'var(--radius)',
 };
 
+/** 카드 배경과 내용 사이에 색을 까는 액션 */
+const PAINTS: Design['action'][] = [
+  'splash',
+  'swipe',
+  'circle',
+  'rise',
+  'curtain',
+  'diagonal',
+  'gradient',
+];
+
+export function actionClass(action: Design['action']): string {
+  return clsx(
+    'bio-act',
+    `bio-act-${action}`,
+    PAINTS.includes(action) && 'bio-paint',
+  );
+}
+
 export function useActionClass(): string {
-  const { design } = useViewer();
-  return clsx('bio-act', `bio-act-${design.action}`);
+  return actionClass(useViewer().design.action);
 }
 
 /** 방문자용 링크. 클릭을 기록하고 UTM 을 붙인다. 주소가 없으면 링크가 아닌 상자로 그린다. */

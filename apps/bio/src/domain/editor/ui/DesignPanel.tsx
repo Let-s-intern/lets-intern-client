@@ -5,22 +5,30 @@ import {
   ArrowUpNarrowWide,
   Ban,
   Bell,
+  Blend,
   Circle,
   CircleDot,
   Disc,
+  Droplet,
   Ellipsis,
   HeartPulse,
   ImageOff,
   MoveUp,
+  PanelBottom,
   PanelLeft,
   PanelLeftClose,
   Rainbow,
+  RectangleHorizontal,
+  RotateCcw,
   Search,
   Share,
+  Shrink,
   Slash,
   SlidersHorizontal,
   Sparkles,
+  Triangle,
   Undo2,
+  UnfoldHorizontal,
   Vibrate,
   Waves,
   X,
@@ -44,6 +52,7 @@ import {
   fontOf,
   readableOn,
 } from '@/common/viewer/theme';
+import { actionClass } from '@/common/viewer/parts';
 import { useEditor } from '../hooks/useEditor';
 import { Card, Chips, Group, Tile } from './designParts';
 import { StickerSection } from './StickerSection';
@@ -52,10 +61,47 @@ const BUTTON_COLORS = [
   '#000000',
   '#7546FF',
   '#4438FF',
+  '#4D55F5',
   '#FAD2D2',
   '#C1F6F1',
   '#B6D5B0',
   '#FCEFC9',
+  '#FFFFFF',
+  '#6B7280',
+  '#1F6FEB',
+  '#38BDF8',
+  '#0EA5A4',
+  '#16A34A',
+  '#A3E635',
+  '#FACC15',
+  '#FB923C',
+  '#EF4444',
+  '#E11D48',
+  '#EC4899',
+  '#F9A8D4',
+  '#C4B5FD',
+  '#7C2D12',
+  '#14213D',
+];
+
+/** 바로 고를 수 있는 단색 배경 */
+const PLAIN_COLORS = [
+  '#FFFFFF',
+  '#F5F5F7',
+  '#E6EDFF',
+  '#DCEBFF',
+  '#E3F8F4',
+  '#E6F6E2',
+  '#FFF8DC',
+  '#FFE9DB',
+  '#FFE4EC',
+  '#F0E6FF',
+  '#D9CBB8',
+  '#4D55F5',
+  '#1B4D3E',
+  '#7A1F3D',
+  '#14213D',
+  '#111111',
 ];
 
 const ACTIONS = [
@@ -69,6 +115,14 @@ const ACTIONS = [
   { id: 'circle', name: '원형 채움', icon: Disc },
   { id: 'heartbeat', name: '두근거림', icon: HeartPulse },
   { id: 'rainbow', name: '무지개 테두리', icon: Rainbow },
+  { id: 'rise', name: '차오름', icon: PanelBottom },
+  { id: 'curtain', name: '커튼', icon: UnfoldHorizontal },
+  { id: 'diagonal', name: '대각선', icon: Triangle },
+  { id: 'gradient', name: '그라데이션', icon: Blend },
+  { id: 'outline', name: '테두리', icon: RectangleHorizontal },
+  { id: 'press', name: '눌림', icon: Shrink },
+  { id: 'jelly', name: '젤리', icon: Droplet },
+  { id: 'tilt', name: '기울임', icon: RotateCcw },
   { id: 'wave', name: '빛줄기', icon: Slash },
   { id: 'fill', name: '연한 채움', icon: PanelLeft },
 ] as const;
@@ -411,6 +465,29 @@ export function DesignPanel() {
           >
             {allBackgrounds ? '배경 접기' : '배경 더 보기'}
           </button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {PLAIN_COLORS.map((color) => {
+              const active =
+                background.kind === 'color' &&
+                background.color.toUpperCase() === color;
+              return (
+                <button
+                  key={color}
+                  type="button"
+                  aria-label={`단색 배경 ${color}`}
+                  aria-pressed={active}
+                  onClick={() =>
+                    set({ background: { ...background, kind: 'color', color } })
+                  }
+                  className={clsx(
+                    'size-[34px] rounded-full border border-black/10',
+                    active && 'ring-2 ring-black ring-offset-2',
+                  )}
+                  style={{ background: color }}
+                />
+              );
+            })}
+          </div>
         </Group>
 
         <Group title="버튼색" line>
@@ -423,7 +500,7 @@ export function DesignPanel() {
                 aria-pressed={design.buttonColor === color}
                 onClick={() => set({ buttonColor: color })}
                 className={clsx(
-                  'size-[49px] rounded-[6px]',
+                  'size-[49px] rounded-[6px] border border-black/10',
                   design.buttonColor === color && ring,
                 )}
                 style={{ background: color }}
@@ -513,8 +590,21 @@ export function DesignPanel() {
                 label={name}
                 active={design.action === id}
                 onClick={() => set({ action: id })}
+                // 고르기 전에 마우스를 올려 효과를 볼 수 있다
+                className={clsx(
+                  'bio-card flex-col !gap-1.5 bg-white',
+                  actionClass(id),
+                )}
+                style={
+                  {
+                    '--btn': design.buttonColor,
+                    '--fill': design.buttonColor,
+                    '--on-fill': readableOn(design.buttonColor, 0.3),
+                  } as React.CSSProperties
+                }
               >
-                <Icon size={24} />
+                <Icon size={20} />
+                <span className="text-[11px] leading-none">{name}</span>
               </Tile>
             ))}
             <Tile
