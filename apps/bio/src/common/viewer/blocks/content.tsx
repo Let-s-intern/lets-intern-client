@@ -195,7 +195,12 @@ export function GalleryBlock({ block }: { block: Block<'gallery'> }) {
     <div>
       <div
         ref={track}
-        className="no-scrollbar relative flex snap-x snap-mandatory items-center gap-2.5 overflow-x-auto"
+        className={clsx(
+          'relative flex',
+          // 한 장이면 넘길 것이 없어 그림자가 잘리지 않게 둔다
+          images.length > 1 &&
+            'no-scrollbar snap-x snap-mandatory items-center gap-2.5 overflow-x-auto',
+        )}
       >
         {images.map(({ id, src }) => (
           <div
@@ -203,8 +208,12 @@ export function GalleryBlock({ block }: { block: Block<'gallery'> }) {
             className={clsx(
               'shrink-0 snap-center overflow-hidden',
               layout === 'carousel' ? 'w-[80%]' : 'w-full',
+              url && 'transition-transform duration-200 hover:-translate-y-1',
             )}
-            style={{ borderRadius: 'var(--radius)' }}
+            style={{
+              borderRadius: 'var(--radius)',
+              boxShadow: images.length > 1 ? undefined : 'var(--shadow)',
+            }}
           >
             {image(src, 'aspect-[16/10]')}
           </div>

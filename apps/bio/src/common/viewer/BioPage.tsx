@@ -93,7 +93,7 @@ function ProfileHeader({
         <Avatar
           profile={profile}
           className={clsx(
-            'relative size-[96px] rounded-[38px]',
+            'relative size-[96px] rounded-[34px] shadow-[0_10px_28px_rgb(20_30_80/18%)]',
             layout === 'banner'
               ? '-mt-[74px] ring-4 ring-white'
               : 'mt-[63px] border border-white/70',
@@ -103,7 +103,7 @@ function ProfileHeader({
       {profile.title && (
         <h1
           className={clsx(
-            'relative mt-4 px-5 font-bold',
+            'relative mt-4 px-5 font-extrabold leading-tight tracking-[-0.02em]',
             NAME_SIZE[profile.size],
           )}
         >
@@ -113,7 +113,7 @@ function ProfileHeader({
       {profile.description && (
         <p
           className={clsx(
-            'relative mt-1.5 whitespace-pre-line px-5',
+            'relative mt-2 whitespace-pre-line px-5 leading-relaxed opacity-75',
             DESCRIPTION_SIZE[profile.size],
           )}
         >
@@ -124,9 +124,9 @@ function ProfileHeader({
         <button
           type="button"
           onClick={onProposal}
-          className="relative mt-5 flex h-[38px] items-center gap-1 rounded-[14px] bg-white px-3 text-base font-medium text-[#111]"
+          className="relative mt-5 flex h-[38px] items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-[#111] shadow-[0_4px_14px_rgb(20_30_80/10%)] transition-transform hover:-translate-y-0.5"
         >
-          <Mail size={17} strokeWidth={1.8} />{' '}
+          <Mail size={16} strokeWidth={2} />{' '}
           {profile.proposalButton || '협업 제안'}
         </button>
       )}

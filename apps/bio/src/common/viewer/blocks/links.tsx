@@ -135,7 +135,9 @@ function RowCard({
       <div className={clsx('min-w-0 flex-1', !data.image && 'px-2')}>
         <Details data={data} center={!data.image} />
       </div>
-      {data.image && !large && <span className="w-[20px] shrink-0" />}
+      {data.image && !large && (
+        <ChevronRight size={20} className="shrink-0 opacity-40" />
+      )}
     </TrackedLink>
   );
 }

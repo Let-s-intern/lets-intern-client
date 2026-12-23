@@ -36,6 +36,14 @@ export const BACKGROUNDS: Background[] = [
     sample: '#4D55F5',
   },
   {
+    id: 'dawn',
+    name: '새벽빛',
+    css: `radial-gradient(ellipse 90% 34% at 50% 0%, #C9D2FF, transparent), radial-gradient(circle at 100% 46%, #E6E0FF, transparent 42%), radial-gradient(circle at 0% 88%, #DCEBFF, transparent 44%), linear-gradient(180deg, #F3F5FF, #F8F9FE)`,
+    outer: 'linear-gradient(160deg, #DDE2FF, #EDEBFF 55%, #DCE9FF)',
+    glow: ['#C3CBFF', '#E3DAFF', '#CFE4FF'],
+    sample: '#4D55F5',
+  },
+  {
     id: 'mist',
     name: '크롬',
     css: `${GRAIN}, linear-gradient(158deg, #FBFCFD 0%, #C9CED8 17%, #F5F7FA 33%, #B4BBC8 52%, #ECEFF4 68%, #C2C8D4 84%, #F7F8FA 100%)`,

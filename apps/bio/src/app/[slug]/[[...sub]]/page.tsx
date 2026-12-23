@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (tab === null) return {};
   const path = `/${page.slug}${tabPath(tabs, tab)}`;
   const name = settings.metaTitle || profile.title || page.slug;
-  const title = sub ? `${tabName(tabs, tab)} | ${name}` : name;
+  // 서브 페이지는 무엇을 공유했는지 보이게 자기 이름을 앞세운다
+  const title = sub ? `${tabName(tabs, tab)} | ${profile.title || name}` : name;
   const description = settings.metaDescription || profile.description;
   const image = settings.og.image || profile.image || profile.cover;
   const base = originOf(await headers());
@@ -42,9 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     icons: settings.favicon ? { icon: settings.favicon } : undefined,
     robots: { index: settings.searchable, follow: settings.searchable },
     openGraph: {
-      title: settings.og.title || title,
+      title: (!sub && settings.og.title) || title,
       description: settings.og.description || description,
       url: path,
+      siteName: profile.title || undefined,
+      locale: 'ko_KR',
       images: image ? [image] : undefined,
     },
   };
