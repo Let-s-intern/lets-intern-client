@@ -46,8 +46,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: (!sub && settings.og.title) || title,
       description: settings.og.description || description,
       url: path,
-      siteName: profile.title || undefined,
-      locale: 'ko_KR',
       images: image ? [image] : undefined,
     },
   };

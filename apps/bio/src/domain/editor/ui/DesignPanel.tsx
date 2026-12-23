@@ -42,6 +42,7 @@ import {
   ColorPicker,
   ImageField,
   Range,
+  SwitchRow,
   TextInput,
   UploadButton,
 } from '@/common/ui/form';
@@ -578,6 +579,14 @@ export function DesignPanel() {
               />
             </div>
           )}
+          <div className="mt-4">
+            <SwitchRow
+              label="입체감"
+              hint="프로필, 이미지, 링크 카드에 그림자와 움직임을 더합니다"
+              checked={design.depth}
+              onChange={(depth) => set({ depth })}
+            />
+          </div>
         </Group>
 
         <Group title="버튼 액션">

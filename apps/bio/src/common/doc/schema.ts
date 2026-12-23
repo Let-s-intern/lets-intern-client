@@ -256,6 +256,8 @@ export const designSchema = z.object({
       opacity: z.number().min(0).max(100).default(12),
     })
     .default({}),
+  /** 프로필, 이미지, 링크 카드에 그림자와 움직임을 더한다. 이미 만든 페이지가 바뀌지 않게 기본은 끔 */
+  depth: flag(),
   textColor: z.enum(['auto', 'custom']).default('auto'),
   customTextColor: color('#111111'),
   stickers: list(
