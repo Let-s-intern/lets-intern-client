@@ -7,12 +7,17 @@ import {
   Bell,
   Circle,
   CircleDot,
+  Disc,
   Ellipsis,
+  HeartPulse,
   ImageOff,
   MoveUp,
+  PanelLeft,
   PanelLeftClose,
+  Rainbow,
   Search,
   Share,
+  Slash,
   SlidersHorizontal,
   Sparkles,
   Undo2,
@@ -55,12 +60,17 @@ const BUTTON_COLORS = [
 
 const ACTIONS = [
   { id: 'ripple', name: '퍼짐', icon: CircleDot },
-  { id: 'wave', name: '물결', icon: Waves },
-  { id: 'fill', name: '채움', icon: PanelLeftClose },
+  { id: 'splash', name: '물결 채움', icon: Waves },
+  { id: 'swipe', name: '밀어 채움', icon: PanelLeftClose },
   { id: 'none', name: '없음', icon: X },
   { id: 'lift', name: '떠오름', icon: MoveUp },
   { id: 'shake', name: '흔들림', icon: Vibrate },
   { id: 'glow', name: '빛남', icon: Sparkles },
+  { id: 'circle', name: '원형 채움', icon: Disc },
+  { id: 'heartbeat', name: '두근거림', icon: HeartPulse },
+  { id: 'rainbow', name: '무지개 테두리', icon: Rainbow },
+  { id: 'wave', name: '빛줄기', icon: Slash },
+  { id: 'fill', name: '연한 채움', icon: PanelLeft },
 ] as const;
 
 const SHADOWS = [

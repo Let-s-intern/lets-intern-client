@@ -295,6 +295,9 @@ export function themeVars(design: Design): CSSProperties {
     '--on-btn': onButton,
     '--card': full ? buttonColor : '#FFFFFF',
     '--on-card': full ? onButton : '#111111',
+    // 마우스를 올렸을 때 카드를 채우는 색. 이미 버튼색인 카드는 반대로 뒤집는다
+    '--fill': full ? onButton : buttonColor,
+    '--on-fill': full ? buttonColor : onButton,
     '--text': textColorOf(design),
     '--radius': `${design.radius}px`,
     '--shadow': `${shadow.x}px ${shadow.y}px ${shadow.blur}px rgb(0 0 0 / ${shadow.opacity}%)`,

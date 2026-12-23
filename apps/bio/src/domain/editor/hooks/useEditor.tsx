@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { Feeds } from '@/common/doc/feed';
 import type { BioDoc, Block } from '@/common/doc/schema';
+import { currentTab } from '@/common/doc/tabs';
 
 export type SaveStatus = 'saved' | 'saving' | 'error' | 'conflict';
 
@@ -26,6 +27,9 @@ interface EditorValue {
   retry: () => void;
   activeId: string | null;
   setActiveId: (id: string | null) => void;
+  /** 편집 중인 탭. 탭을 쓰지 않으면 빈 문자열 */
+  tab: string;
+  setTab: (id: string) => void;
 }
 
 const EditorContext = createContext<EditorValue | null>(null);
@@ -51,6 +55,12 @@ export function EditorProvider({
   const [slug, setSlug] = useState(page.slug);
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [picked, setPicked] = useState('');
+  const tab = currentTab(doc.tabs, picked);
+  const setTab = useCallback((id: string) => {
+    setPicked(id);
+    setActiveId(null);
+  }, []);
   const version = useRef(page.version);
   const latest = useRef(page.doc);
   const saved = useRef(page.doc);
@@ -126,8 +136,22 @@ export function EditorProvider({
       retry: flush,
       activeId,
       setActiveId,
+      tab,
+      setTab,
     }),
-    [page.id, slug, doc, feeds, update, updateBlock, status, flush, activeId],
+    [
+      page.id,
+      slug,
+      doc,
+      feeds,
+      update,
+      updateBlock,
+      status,
+      flush,
+      activeId,
+      tab,
+      setTab,
+    ],
   );
   return (
     <EditorContext.Provider value={value}>{children}</EditorContext.Provider>

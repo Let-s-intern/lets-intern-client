@@ -47,7 +47,7 @@ function Details({
           {data.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-[4px] px-1.5 py-0.5 text-[11px] font-bold"
+              className="bio-tag rounded-[4px] px-1.5 py-0.5 text-[11px] font-bold"
               style={{
                 background: 'var(--btn)',
                 color: 'var(--on-btn)',

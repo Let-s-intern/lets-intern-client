@@ -177,6 +177,8 @@ export type BlockDataOf<T extends BlockType> = z.infer<(typeof blockData)[T]>;
 
 const blockBase = {
   id,
+  /** 블럭이 놓인 탭. 비었거나 없는 탭이면 첫 탭에 보인다 */
+  tab: z.string().max(64).default(''),
   visible: flag(true),
   highlight: flag(),
   schedule: z
@@ -223,7 +225,20 @@ export const designSchema = z.object({
   buttonScope: z.enum(['partial', 'full']).default('partial'),
   radius: z.number().min(0).max(40).default(12),
   action: z
-    .enum(['ripple', 'wave', 'fill', 'none', 'lift', 'shake', 'glow'])
+    .enum([
+      'ripple',
+      'wave',
+      'fill',
+      'none',
+      'lift',
+      'shake',
+      'glow',
+      'splash',
+      'swipe',
+      'circle',
+      'heartbeat',
+      'rainbow',
+    ])
     .default('ripple'),
   shadow: z
     .object({
@@ -301,7 +316,11 @@ export const settingsSchema = z.object({
   linkTarget: z.enum(['new', 'same']).default('new'),
 });
 
+export const MAX_TABS = 4;
+
 export const docSchema = z.object({
+  /** 비어 있으면 탭 없이 한 화면에 모두 보여준다 */
+  tabs: list(z.object({ id, name: text(20) }), MAX_TABS),
   profile: profileSchema.default({}),
   design: designSchema.default({}),
   settings: settingsSchema.default({}),
@@ -309,6 +328,7 @@ export const docSchema = z.object({
 });
 
 export type BioDoc = z.infer<typeof docSchema>;
+export type Tab = BioDoc['tabs'][number];
 export type Design = BioDoc['design'];
 export type Profile = BioDoc['profile'];
 export type Settings = BioDoc['settings'];

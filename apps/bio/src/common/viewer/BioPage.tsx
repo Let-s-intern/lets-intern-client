@@ -8,6 +8,7 @@ import { type Feeds, feedItems, isFeedBlock } from '@/common/doc/feed';
 import { PersonShape } from '@/common/doc/icons';
 import { searchText } from '@/common/doc/label';
 import type { BioDoc, Block, Profile } from '@/common/doc/schema';
+import { currentTab, tabOf } from '@/common/doc/tabs';
 import { utmOf } from '@/common/doc/url';
 import { missingReason } from '@/common/doc/visibility';
 import { BackgroundEffect } from './BackgroundEffect';
@@ -17,6 +18,7 @@ import { Img, Sheet, TrackedLink } from './parts';
 import { SharePanel } from './SharePanel';
 import { StickerLayer } from './Sticker';
 import { SubmitForm } from './SubmitForm';
+import { TabBar } from './TabBar';
 import { backgroundOf, fontOf, outerOf, themeVars } from './theme';
 
 type Dialog = 'share' | 'subscribe' | 'proposal' | null;
@@ -186,6 +188,8 @@ export interface BioPageProps {
     activeId: string | null;
     onSelect: (id: string) => void;
     onStickerMove: (id: string, x: number, y: number) => void;
+    tab: string;
+    onTab: (id: string) => void;
   };
 }
 
@@ -200,9 +204,11 @@ export function BioPage({
   track = noop,
   preview,
 }: BioPageProps) {
-  const { profile, design, settings, blocks } = doc;
+  const { profile, design, settings, blocks, tabs } = doc;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState('');
+  const tab = currentTab(tabs, preview ? preview.tab : picked);
   const [closed, setClosed] = useState<string[]>([]);
   const [scrolled, setScrolled] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -251,6 +257,7 @@ export function BioPage({
     (b) =>
       // 미완성 공지는 다른 블럭처럼 목록에 자리만 보여준다
       (b.type !== 'notice' || missingReason(b)) &&
+      tabOf(b, tabs) === tab &&
       (!word || b.type === 'search' || textOf(b).includes(word)),
   );
   const dialogAvatar = (
@@ -401,6 +408,17 @@ export function BioPage({
               </span>
               {subscribeButton}
             </div>
+          )}
+          {tabs.length > 0 && (
+            <TabBar
+              tabs={tabs}
+              value={tab}
+              onChange={(id) => {
+                // 다른 탭에는 검색 칸이 없을 수 있어 찾던 말을 비운다
+                setQuery('');
+                (preview?.onTab ?? setPicked)(id);
+              }}
+            />
           )}
           <div
             className={clsx(

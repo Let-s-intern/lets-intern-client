@@ -99,7 +99,8 @@ function Preview({
   url: string;
   guestbook: GuestbookEntry[];
 }) {
-  const { doc, feeds, pageId, activeId, setActiveId, update } = useEditor();
+  const { doc, feeds, pageId, activeId, setActiveId, update, tab, setTab } =
+    useEditor();
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
 
@@ -129,8 +130,14 @@ function Preview({
     [update],
   );
   const preview = useMemo(
-    () => ({ activeId, onSelect: select, onStickerMove: moveSticker }),
-    [activeId, select, moveSticker],
+    () => ({
+      activeId,
+      onSelect: select,
+      onStickerMove: moveSticker,
+      tab,
+      onTab: setTab,
+    }),
+    [activeId, select, moveSticker, tab, setTab],
   );
   return (
     <PhoneFrame className="h-[820px] w-[386px]">
