@@ -251,9 +251,7 @@ describe('LiveMentoringListPage', () => {
     );
   });
 
-  // 서버 `LiveMentoringSortType` 에 `LATEST` 하나만 남았다. 다른 값을 보내면 400 이므로
-  // 셀렉트에 그 값이 남아 있지 않은 것까지 확인한다.
-  it('정렬 셀렉트에 최신순만 노출하고, 사라진 정렬 옵션은 남기지 않는다', async () => {
+  it('정렬 셀렉트를 보이지 않는다', async () => {
     renderPage();
     await waitFor(() =>
       expect(
@@ -261,44 +259,8 @@ describe('LiveMentoringListPage', () => {
       ).toBeInTheDocument(),
     );
 
-    const options = screen.getAllByRole('option');
-    expect(options).toHaveLength(1);
-    expect(options[0]).toHaveValue('LATEST');
-    expect(options[0]).toHaveTextContent('최신순');
-    expect(screen.queryByText('진행일정 빠른순')).not.toBeInTheDocument();
-  });
-
-  it('정렬을 바꿔도 sortType 은 LATEST 외 값을 보내지 않는다', async () => {
-    renderPage();
-    await waitFor(() =>
-      expect(
-        screen.getByText('멘토1 멘토의 1:1 LIVE 멘토링'),
-      ).toBeInTheDocument(),
-    );
-
-    fireEvent.change(screen.getByLabelText('정렬'), {
-      target: { value: 'LATEST' },
-    });
-
-    await waitFor(() =>
-      expect(axiosGet).toHaveBeenLastCalledWith('/live-mentoring', {
-        params: {
-          page: 1,
-          size: 12,
-          categories: undefined,
-          sortType: 'LATEST',
-        },
-        paramsSerializer: PARAMS_SERIALIZER,
-      }),
-    );
-    expect(
-      axiosGet.mock.calls.every(
-        ([url, config]) =>
-          url !== '/live-mentoring' ||
-          config.params.sortType === undefined ||
-          config.params.sortType === 'LATEST',
-      ),
-    ).toBe(true);
+    expect(screen.queryByLabelText('정렬')).not.toBeInTheDocument();
+    expect(screen.queryByText('최신순')).not.toBeInTheDocument();
   });
 
   it('목록 끝에 닿으면 다음 page 를 이어서 불러와 붙인다', async () => {
