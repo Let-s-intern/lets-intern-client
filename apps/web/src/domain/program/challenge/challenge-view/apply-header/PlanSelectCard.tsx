@@ -150,8 +150,6 @@ function CompactPlanSelect({
 
       {vodPass && <VodPassOptionCard compact vodPass={vodPass} />}
 
-      {priceSummary && <PriceBreakdown compact price={priceSummary} />}
-
       {passHref && passPrice !== null && (
         <Link
           href={passHref}
@@ -168,8 +166,9 @@ function CompactPlanSelect({
         </Link>
       )}
 
-      {/* 화면이 낮아 패널이 넘쳐도 신청 버튼은 늘 보이게 아래에 붙인다 (패널 안쪽 여백 p-5 만큼 되감음) */}
-      <div className="sticky -bottom-5 -mb-5 bg-white pb-5">
+      {/* 화면이 낮아 패널이 넘쳐도 금액과 신청 버튼은 늘 보이게 아래에 붙인다 (패널 안쪽 여백 p-5 만큼 되감음) */}
+      <div className="sticky -bottom-5 -mb-5 -mt-3 flex flex-col gap-3 bg-white pb-5 pt-3">
+        {priceSummary && <PriceBreakdown compact price={priceSummary} />}
         <ApplyButton
           state={applyState}
           label="신청하기"
