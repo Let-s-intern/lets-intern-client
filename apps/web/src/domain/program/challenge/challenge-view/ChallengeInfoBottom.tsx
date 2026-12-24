@@ -16,6 +16,7 @@ import {
 import { useMediaQuery } from '@mui/material';
 import { useMemo } from 'react';
 import { LuCalendarDays } from 'react-icons/lu';
+import { toDetailViewType } from '@/domain/program/challenge/etc-theme/detailViewType';
 import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
@@ -64,7 +65,7 @@ const ChallengeInfoBottom = ({
 
   const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
-    switch (challenge.challengeType) {
+    switch (toDetailViewType(challenge.challengeType)) {
       case CAREER_START:
         return {
           primaryColor: challengeColors._4D55F5,

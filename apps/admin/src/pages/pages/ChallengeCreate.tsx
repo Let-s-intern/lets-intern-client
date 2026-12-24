@@ -3,7 +3,9 @@ import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { usePostChallengeMutation } from '@/api/program';
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
-import ChallengeThemeColorField from '@/domain/admin/program/challenge/ChallengeThemeColorField';
+import ChallengeThemeColorField, {
+  hasChallengeThemeColor,
+} from '@/domain/admin/program/challenge/ChallengeThemeColorField';
 import ChallengeCurriculum from '@/domain/admin/program/challenge/ChallengeCurriculum';
 import ChallengePoint from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeOptionSection from '@/domain/admin/program/challenge/ChallengeOptionSection';
@@ -422,7 +424,7 @@ const ChallengeCreate: React.FC = () => {
             onChange={onChangeImage}
           />
         </div>
-        {input.challengeType === 'ETC' && (
+        {hasChallengeThemeColor(input.challengeType) && (
           <div className="mb-6">
             <ChallengeThemeColorField
               value={content.themeColor}

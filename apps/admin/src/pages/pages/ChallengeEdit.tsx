@@ -14,7 +14,9 @@ import {
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import EditorApp from '@/common/lexical/EditorApp';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
-import ChallengeThemeColorField from '@/domain/admin/program/challenge/ChallengeThemeColorField';
+import ChallengeThemeColorField, {
+  hasChallengeThemeColor,
+} from '@/domain/admin/program/challenge/ChallengeThemeColorField';
 import ChallengeCurriculumEditor from '@/domain/admin/program/challenge/ChallengeCurriculum';
 import ChallengePointEditor from '@/domain/admin/program/challenge/ChallengePoint';
 import ChallengeOptionSection from '@/domain/admin/program/challenge/ChallengeOptionSection';
@@ -526,7 +528,9 @@ const ChallengeEdit: React.FC = () => {
           />
         </div>
 
-        {(input.challengeType ?? challenge.challengeType) === 'ETC' && (
+        {hasChallengeThemeColor(
+          input.challengeType ?? challenge.challengeType,
+        ) && (
           <div className="mb-6">
             <ChallengeThemeColorField
               value={content.themeColor}

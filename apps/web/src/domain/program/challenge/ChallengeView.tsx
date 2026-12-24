@@ -4,6 +4,7 @@ import ChallengeCheckList from '@/domain/program/challenge/challenge-view/Challe
 import ChallengeCurriculum from '@/domain/program/challenge/challenge-view/ChallengeCurriculum';
 import ChallengeFaq from '@/domain/program/challenge/challenge-view/ChallengeFaq';
 import ChallengeResult from '@/domain/program/challenge/challenge-view/ChallengeResult';
+import { toDetailViewType } from '@/domain/program/challenge/etc-theme/detailViewType';
 import dayjs from '@/lib/dayjs';
 import { twMerge } from '@/lib/twMerge';
 import { ChallengeIdPrimitive, challengeTypeSchema } from '@/schema';
@@ -58,6 +59,8 @@ const ChallengeView: React.FC<{
     styles,
   } = useChallengeDetailView(challenge);
 
+  const viewType = toDetailViewType(challenge.challengeType);
+
   if (receivedContent.isFreeTemplate) {
     return (
       <ChallengeApplyLayout challenge={challenge}>
@@ -83,7 +86,7 @@ const ChallengeView: React.FC<{
           <div className="min-w-0 flex-1">
             <TemplateModeBody challenge={challenge}>
               <ProgramDetailNavigation
-                challengeType={challenge.challengeType}
+                challengeType={viewType}
                 programType="challenge"
                 className={twMerge(isPreview && 'top-0 md:top-0 lg:top-0')}
                 isReady={!faqIsLoading}
@@ -106,7 +109,7 @@ const ChallengeView: React.FC<{
                     )}
                   <section className="flex w-full flex-col items-center pt-[70px] md:pt-40">
                     <ChallengePointView
-                      challengeType={challenge.challengeType}
+                      challengeType={viewType}
                       point={receivedContent.challengePoint}
                       startDate={dayjs(challenge.startDate)}
                       endDate={dayjs(challenge.endDate)}
@@ -118,11 +121,9 @@ const ChallengeView: React.FC<{
                     />
                   </section>
 
-                  {(challenge.challengeType === PORTFOLIO ||
-                    challenge.challengeType === PERSONAL_STATEMENT) && (
-                    <ChallengeFeedbackUI
-                      challengeType={challenge.challengeType}
-                    />
+                  {(viewType === PORTFOLIO ||
+                    viewType === PERSONAL_STATEMENT) && (
+                    <ChallengeFeedbackUI challengeType={viewType} />
                   )}
 
                   {/* 특별 챌린지, 합격자 후기 */}
@@ -137,19 +138,18 @@ const ChallengeView: React.FC<{
                     )}
 
                   <section className="flex w-full flex-col md:items-center">
-                    {challenge.challengeType === PORTFOLIO ? (
+                    {viewType === PORTFOLIO ? (
                       <ChallengeIntroPortfolio weekText={weekText} />
-                    ) : challenge.challengeType === CAREER_START ? (
+                    ) : viewType === CAREER_START ? (
                       <ChallengeIntroCareerStart
                         isResumeTemplate={isResumeTemplate}
-                        challengeType={challenge.challengeType}
+                        challengeType={viewType}
                         challengeTitle={challenge.title ?? ''}
                         weekText={weekText}
                       />
-                    ) : challenge.challengeType === EXPERIENCE_SUMMARY ||
-                      challenge.challengeType === ETC ? (
+                    ) : viewType === EXPERIENCE_SUMMARY || viewType === ETC ? (
                       <ChallengeIntroExpericeSummary
-                        challengeType={challenge.challengeType}
+                        challengeType={viewType}
                         weekText={weekText}
                       />
                     ) : (
@@ -160,20 +160,20 @@ const ChallengeView: React.FC<{
                   <ChallengeCheckList
                     challengeId={Number(id)}
                     isResumeTemplate={isResumeTemplate}
-                    challengeType={challenge.challengeType}
+                    challengeType={viewType}
                     challengeTitle={challenge.title ?? ''}
                     weekText={weekText}
                   />
 
                   <ChallengeResult
                     isResumeTemplate={isResumeTemplate}
-                    challengeType={challenge.challengeType}
+                    challengeType={viewType}
                     challengeTitle={challenge.title ?? ''}
                     weekText={weekText}
                   />
 
                   <ChallengeSummarySection
-                    challengeType={challenge.challengeType}
+                    challengeType={viewType}
                     isResumeTemplate={isResumeTemplate}
                     weekText={weekText}
                   />
@@ -187,7 +187,7 @@ const ChallengeView: React.FC<{
                       style={{ backgroundColor: styles.curriculumBgColor }}
                     >
                       <ChallengeCurriculum
-                        challengeType={challenge.challengeType}
+                        challengeType={viewType}
                         curriculum={receivedContent.curriculum}
                         challengeTitle={challenge.title ?? ''}
                       />
@@ -202,16 +202,16 @@ const ChallengeView: React.FC<{
                   <ChallengeDifferent
                     isResumeTemplate={isResumeTemplate}
                     challengeTitle={challenge.title ?? ''}
-                    challengeType={challenge.challengeType}
+                    challengeType={viewType}
                     deposit={challenge.priceInfo[0].refund ?? 0}
                   />
-                  <ChallengeBrand challengeType={challenge.challengeType} />
+                  <ChallengeBrand challengeType={viewType} />
                 </div>
 
                 {/* 가격 플랜 */}
                 {challenge.priceInfo.length >= 2 && (
                   <ChallengePricePlanSection
-                    challengeType={challenge.challengeType}
+                    challengeType={viewType}
                     priceInfoList={challenge.priceInfo}
                   />
                 )}
@@ -227,7 +227,7 @@ const ChallengeView: React.FC<{
                         <ProgramBestReviewSection
                           type="challenge"
                           reviews={receivedContent.challengeReview}
-                          challengeType={challenge.challengeType}
+                          challengeType={viewType}
                         />
                         <MoreReviewButton
                           type="CHALLENGE"
@@ -247,10 +247,7 @@ const ChallengeView: React.FC<{
                     )}
                   </section>
                 )}
-                <ChallengeFaq
-                  faqData={faqData}
-                  challengeType={challenge.challengeType}
-                />
+                <ChallengeFaq faqData={faqData} challengeType={viewType} />
                 <ChallengeInfoBottom challenge={challengeTransformed} />
               </div>
             </TemplateModeBody>

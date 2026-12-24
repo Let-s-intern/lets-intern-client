@@ -23,6 +23,7 @@ import {
   getChallengeDisplayTitle,
   resolveChallengeThumbnail,
 } from './thumbnail/resolveThumbnail';
+import { toDetailViewType } from '@/domain/program/challenge/etc-theme/detailViewType';
 import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
@@ -52,7 +53,7 @@ const ChallengeBasicInfo = ({
 }) => {
   const etcPalette = useEtcPalette();
   const styles = useMemo(() => {
-    switch (challenge.challengeType) {
+    switch (toDetailViewType(challenge.challengeType)) {
       case CAREER_START:
         return {
           thumbnailStyle: {
