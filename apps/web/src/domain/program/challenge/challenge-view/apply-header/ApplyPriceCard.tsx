@@ -102,19 +102,16 @@ export function PriceBreakdown({
         compact ? 'text-xsmall14' : 'py-2 md:px-5',
       )}
     >
-      <p
-        className={twMerge(
-          'font-bold text-neutral-0',
-          compact ? 'text-small18' : 'text-small18 md:text-medium22',
-        )}
-      >
-        결제 금액
-      </p>
+      {!compact && (
+        <p className="text-small18 font-bold text-neutral-0 md:text-medium22">
+          결제 금액
+        </p>
+      )}
 
       <div
         className={twMerge(
-          'mt-3 flex flex-col gap-2 text-neutral-20',
-          !compact && 'text-xsmall16',
+          'flex flex-col text-neutral-20',
+          compact ? 'gap-1.5' : 'mt-3 gap-2 text-xsmall16',
         )}
       >
         <div className="flex items-center justify-between">
@@ -149,7 +146,12 @@ export function PriceBreakdown({
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between border-t border-neutral-80 pt-3">
+      <div
+        className={twMerge(
+          'flex items-center justify-between border-t border-neutral-80',
+          compact ? 'mt-2 pt-2' : 'mt-3 pt-3',
+        )}
+      >
         <span
           className={twMerge(
             'text-neutral-20',
