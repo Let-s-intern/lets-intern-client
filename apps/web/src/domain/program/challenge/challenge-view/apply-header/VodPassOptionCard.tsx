@@ -26,7 +26,14 @@ const STEPPER_BUTTON_CLASS =
  * 데스크톱 신청 영역의 VOD 이용권 추가 (선택). 플랜 카드와 같은 문법:
  * 연한 유형 색 면 안에 흰 카드, 고르면 유형 색 테두리
  */
-function VodPassOptionCard({ vodPass }: { vodPass: VodPassOption }) {
+function VodPassOptionCard({
+  vodPass,
+  compact = false,
+}: {
+  vodPass: VodPassOption;
+  /** 따라오는 패널처럼 좁은 곳. 안내 문구를 한마디로 줄여 가격과 한 줄에 둔다 */
+  compact?: boolean;
+}) {
   const {
     title,
     checked,
@@ -41,7 +48,12 @@ function VodPassOptionCard({ vodPass }: { vodPass: VodPassOption }) {
   } = vodPass;
 
   return (
-    <div className="flex flex-col gap-2 rounded-md bg-[var(--apply-tint,#F5F6FF)] px-4 py-5">
+    <div
+      className={twMerge(
+        'flex flex-col gap-2 rounded-md bg-[var(--apply-tint,#F5F6FF)] px-4',
+        compact ? 'py-4' : 'py-5',
+      )}
+    >
       <p className="text-xsmall16 font-bold text-neutral-0">
         VOD 이용권 추가 (선택)
       </p>
@@ -73,7 +85,12 @@ function VodPassOptionCard({ vodPass }: { vodPass: VodPassOption }) {
           <span className="min-w-0 flex-1">
             {/* 폭이 모자라면 가격이 아랫줄 오른쪽으로 내려간다 */}
             <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                className={twMerge(
+                  'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1',
+                  compact && 'w-full',
+                )}
+              >
                 <span className="break-keep text-xsmall14 font-semibold text-neutral-10">
                   {title}
                 </span>
@@ -81,14 +98,21 @@ function VodPassOptionCard({ vodPass }: { vodPass: VodPassOption }) {
                   {durationDays}일
                 </span>
               </span>
+              {compact && (
+                <span className="text-xxsmall12 text-neutral-40">
+                  결제 즉시 시작
+                </span>
+              )}
               <span className="ml-auto shrink-0 text-xsmall16 font-bold text-neutral-0">
                 +{price.toLocaleString()}원
               </span>
             </span>
-            <span className="mt-1 block break-keep text-xxsmall12 leading-5 text-neutral-40">
-              결제 즉시 이용이 시작됩니다. 이용 중인 이용권이 있으면 종료 후
-              이어서 시작됩니다
-            </span>
+            {!compact && (
+              <span className="mt-1 block break-keep text-xxsmall12 leading-5 text-neutral-40">
+                결제 즉시 이용이 시작됩니다. 이용 중인 이용권이 있으면 종료 후
+                이어서 시작됩니다
+              </span>
+            )}
           </span>
         </button>
         {checked && canSelectMonths && (

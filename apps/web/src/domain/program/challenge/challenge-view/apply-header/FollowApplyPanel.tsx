@@ -48,19 +48,19 @@ const FollowApplyPanel = ({
     <aside
       style={getApplyAccentStyle(challenge.challengeType, etcPalette)}
       className={twMerge(
-        'challenge_follow_panel sticky flex max-h-[calc(100vh-72px)] flex-col gap-4 overflow-y-auto rounded-md border border-neutral-85 bg-white p-5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[top]',
+        'challenge_follow_panel sticky flex max-h-[calc(100vh-72px)] flex-col gap-4 overflow-y-auto rounded-md border border-neutral-85 bg-white p-5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[top] scrollbar-hide',
         scrollDirection === 'UP'
           ? 'top-[179px] duration-300'
           : 'top-10 duration-200',
       )}
     >
-      <p className="line-clamp-2 break-keep text-small18 font-bold leading-snug text-neutral-0">
+      <p className="line-clamp-2 shrink-0 break-keep text-small18 font-bold leading-snug text-neutral-0">
         {challenge.title}
       </p>
 
       {showTemplate && guidebook ? (
         <div className="flex flex-col gap-3">
-          {vodPass && <VodPassOptionCard vodPass={vodPass} />}
+          {vodPass && <VodPassOptionCard compact vodPass={vodPass} />}
           <div className="flex items-center justify-between border-t border-neutral-80 pt-3">
             <span className="text-xsmall16 font-semibold text-neutral-10">
               총 결제 금액

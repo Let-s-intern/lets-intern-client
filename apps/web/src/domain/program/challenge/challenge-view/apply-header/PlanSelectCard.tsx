@@ -79,13 +79,13 @@ function CompactPlanSelect({
   const selected = options.find((option) => option.plan === selectedPlan);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2 rounded-md bg-[var(--apply-tint,#F5F6FF)] px-4 py-5">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 rounded-md bg-[var(--apply-tint,#F5F6FF)] px-4 py-4">
         <p className="text-xsmall16 font-bold text-neutral-0">
           프로그램 옵션 선택 (필수)
           <span className="text-system-error">*</span>
         </p>
-        <ul role="radiogroup" className="flex flex-col gap-2.5">
+        <ul role="radiogroup" className="flex flex-col gap-2">
           {options.map((option) => {
             const checked = option.plan === selectedPlan;
             return (
@@ -100,7 +100,7 @@ function CompactPlanSelect({
                   }}
                   data-plan={option.plan}
                   className={twMerge(
-                    'challenge_plan_option flex w-full items-center gap-3 rounded-xs border bg-white px-3.5 py-3 text-left',
+                    'challenge_plan_option flex w-full items-center gap-3 rounded-xs border bg-white px-3.5 py-2 text-left',
                     checked
                       ? 'border-[color:var(--apply-accent,#4D55F5)]'
                       : 'border-transparent hover:border-neutral-70',
@@ -148,48 +148,41 @@ function CompactPlanSelect({
         )}
       </div>
 
-      {vodPass && <VodPassOptionCard vodPass={vodPass} />}
+      {vodPass && <VodPassOptionCard compact vodPass={vodPass} />}
 
       {priceSummary && <PriceBreakdown compact price={priceSummary} />}
 
       {passHref && passPrice !== null && (
         <Link
           href={passHref}
-          className="pass_benefit_card flex flex-col gap-2 rounded-xs bg-[#F5F6FF] px-4 py-3 text-left"
+          className="pass_benefit_card flex items-center justify-between gap-2 whitespace-nowrap rounded-xs bg-[#F5F6FF] px-3 py-2.5 text-xsmall14"
         >
-          <span className="w-fit rounded-xxs bg-primary px-2 py-0.5 text-xxsmall12 font-semibold text-white">
-            ALL-IN-ONE PASS
+          <span className="text-neutral-0">
+            올인원 패스 회원{' '}
+            <strong className="font-bold text-primary">{won(passPrice)}</strong>
           </span>
-          <span className="flex w-full items-center justify-between gap-3 text-xsmall14">
-            <span className="text-neutral-0">
-              <span className="whitespace-nowrap">올인원 패스 회원은</span>{' '}
-              <span className="whitespace-nowrap">
-                <strong className="font-bold text-primary">
-                  {won(passPrice)}
-                </strong>{' '}
-                참여
-              </span>
-            </span>
-            <span className="flex shrink-0 items-center whitespace-nowrap font-medium text-primary">
-              패스 혜택 보기
-              <ChevronRight size={16} />
-            </span>
+          <span className="flex shrink-0 items-center font-medium text-primary">
+            혜택 보기
+            <ChevronRight size={16} />
           </span>
         </Link>
       )}
 
-      <ApplyButton
-        state={applyState}
-        label="신청하기"
-        onNotify={openNoti}
-        onClick={() => {
-          if (!selected) {
-            setShowHint(true);
-            return;
-          }
-          onApply(selected.plan);
-        }}
-      />
+      {/* 화면이 낮아 패널이 넘쳐도 신청 버튼은 늘 보이게 아래에 붙인다 (패널 안쪽 여백 p-5 만큼 되감음) */}
+      <div className="sticky -bottom-5 -mb-5 bg-white pb-5">
+        <ApplyButton
+          state={applyState}
+          label="신청하기"
+          onNotify={openNoti}
+          onClick={() => {
+            if (!selected) {
+              setShowHint(true);
+              return;
+            }
+            onApply(selected.plan);
+          }}
+        />
+      </div>
     </div>
   );
 }
