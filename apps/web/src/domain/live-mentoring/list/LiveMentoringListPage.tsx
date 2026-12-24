@@ -2,15 +2,16 @@
 
 import { useState } from 'react';
 
-import { useLiveMentorInfiniteListQuery } from '@/api/live-mentoring/liveMentoring';
+import {
+  useLiveMentorInfiniteListQuery,
+  useLiveMentoringKeywordsQuery,
+} from '@/api/live-mentoring/liveMentoring';
 import type { LiveMentoringCategory } from '@/api/live-mentoring/liveMentoringSchema';
-import { useFilterProgramCategoryGroupsQuery } from '@/api/program-category/programCategory';
 import AiChat from '@/domain/ai-chat/AiChat';
 import LiveMentoringFilterSideBar from './LiveMentoringFilterSideBar';
 import LoadMoreSentinel from './LoadMoreSentinel';
 import MentorCard from './MentorCard';
 import MentoringCurationSection from './MentoringCurationSection';
-import { resolveMentoringKeywords } from './mentoringKeywords';
 
 /** 탐색 입력창 아래 예시 질문 */
 const AI_SUGGESTIONS = [
@@ -27,13 +28,9 @@ const AI_SUGGESTIONS = [
  */
 const LiveMentoringListPage = () => {
   const [categories, setCategories] = useState<LiveMentoringCategory[]>([]);
-  const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
+  const [keywordIds, setKeywordIds] = useState<number[]>([]);
 
-  const { data: categoryGroups } = useFilterProgramCategoryGroupsQuery();
-  const keywords = resolveMentoringKeywords(categoryGroups ?? []);
-  const programCategoryIds = keywords
-    .filter((keyword) => selectedKeywords.includes(keyword.label))
-    .flatMap((keyword) => keyword.categoryIds);
+  const { data: keywords = [] } = useLiveMentoringKeywordsQuery();
 
   // 서버가 `one-indexed-parameters: true` 라 page 는 1부터 이어 받는다
   const {
@@ -46,7 +43,7 @@ const LiveMentoringListPage = () => {
   } = useLiveMentorInfiniteListQuery({
     categories,
     sort: 'LATEST',
-    programCategoryIds,
+    keywordIds,
   });
   const openings = data?.pages.flatMap((page) => page.openingList) ?? [];
 
@@ -58,9 +55,9 @@ const LiveMentoringListPage = () => {
     );
   };
 
-  const handleToggleKeyword = (label: string) => {
-    setSelectedKeywords((prev) =>
-      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
+  const handleToggleKeyword = (id: number) => {
+    setKeywordIds((prev) =>
+      prev.includes(id) ? prev.filter((v) => v !== id) : [...prev, id],
     );
   };
 
@@ -86,7 +83,7 @@ const LiveMentoringListPage = () => {
           selected={categories}
           onToggle={handleToggleCategory}
           keywords={keywords}
-          selectedKeywords={selectedKeywords}
+          selectedKeywordIds={keywordIds}
           onToggleKeyword={handleToggleKeyword}
         />
 

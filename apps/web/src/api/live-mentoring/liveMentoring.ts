@@ -17,6 +17,7 @@ import {
   createLiveMentoringApplicationResponseSchema,
   liveMentorDetailSchema,
   liveMentoringEntrySchema,
+  liveMentoringKeywordListSchema,
   liveMentoringOpeningListSchema,
   liveMentoringQuestionSchema,
   liveMentoringRefundPreviewSchema,
@@ -92,16 +93,16 @@ export const useLiveMentorListQuery = (
  */
 export const useLiveMentorInfiniteListQuery = (
   params: Omit<UseLiveMentorListQueryParams, 'page'> & {
-    /** 노출 분류 id(LC-3772). 하나라도 붙은 멘토링만 남는다. 비어 있으면 전체 */
-    programCategoryIds?: number[];
+    /** 목록 키워드 id. 하나라도 붙은 멘토링만 남는다. 비어 있으면 전체 */
+    keywordIds?: number[];
   } = {},
 ) => {
-  const { categories = [], sort, programCategoryIds = [] } = params;
+  const { categories = [], sort, keywordIds = [] } = params;
   return useInfiniteQuery({
     queryKey: [
       ...LIVE_MENTOR_LIST_QUERY_KEY,
       'infinite',
-      { categories, sort, programCategoryIds },
+      { categories, sort, keywordIds },
     ],
     initialPageParam: 1,
     queryFn: async ({ pageParam }) => {
@@ -111,8 +112,7 @@ export const useLiveMentorInfiniteListQuery = (
           size: LIVE_MENTOR_LIST_SIZE,
           categories: categories.length > 0 ? categories : undefined,
           sortType: sort,
-          programCategoryIds:
-            programCategoryIds.length > 0 ? programCategoryIds : undefined,
+          keywordIds: keywordIds.length > 0 ? keywordIds : undefined,
         },
         paramsSerializer: { indexes: null },
       });
@@ -122,6 +122,16 @@ export const useLiveMentorInfiniteListQuery = (
       lastPageParam < last.pageInfo.totalPages ? lastPageParam + 1 : undefined,
   });
 };
+
+/** GET /live-mentoring/keyword — 목록 왼쪽 필터의 키워드. 어드민에서 정한 순서대로 온다 */
+export const useLiveMentoringKeywordsQuery = () =>
+  useQuery({
+    queryKey: ['liveMentoring', 'keyword'],
+    queryFn: async () => {
+      const res = await axios.get('/live-mentoring/keyword');
+      return liveMentoringKeywordListSchema.parse(res.data.data).keywordList;
+    },
+  });
 
 /** 서버 `max-page-size` 기본값 — OPEN 개설 전체를 한 페이지로 받는다. */
 const ALL_OPENINGS_SIZE = 2000;

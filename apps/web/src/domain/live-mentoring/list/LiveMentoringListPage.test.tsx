@@ -85,24 +85,13 @@ beforeAll(() => {
   };
 });
 
-/** 노출 분류 목록. "대기업"은 묶음 이름으로만, 마케팅은 분류 이름으로 있다 */
-const categoryGroupsResponse = {
+/** 어드민이 정한 순서 그대로 온다 */
+const keywordsResponse = {
   data: {
     data: {
-      programCategoryGroupList: [
-        {
-          id: 1,
-          title: '대기업',
-          categoryList: [
-            { id: 8, title: '대기업 자기소개서' },
-            { id: 9, title: '인적성' },
-          ],
-        },
-        {
-          id: 2,
-          title: '직무 특화',
-          categoryList: [{ id: 1, title: '마케팅' }],
-        },
+      keywordList: [
+        { id: 5, title: '마케팅' },
+        { id: 2, title: '대기업' },
       ],
     },
   },
@@ -112,8 +101,8 @@ beforeEach(() => {
   axiosGet.mockReset();
   axiosGet.mockImplementation((url: string) =>
     Promise.resolve(
-      url === '/program-category'
-        ? categoryGroupsResponse
+      url === '/live-mentoring/keyword'
+        ? keywordsResponse
         : listResponse(12, 1),
     ),
   );
@@ -226,13 +215,15 @@ describe('LiveMentoringListPage', () => {
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
-  it('키워드는 있는 분류만 보이고, 체크하면 그 분류 id 로 조회한다', async () => {
+  it('키워드는 서버가 준 순서대로 보이고, 체크하면 키워드 id 로 조회한다', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('키워드')).toBeInTheDocument());
 
-    expect(screen.getByText('대기업')).toBeInTheDocument();
-    expect(screen.getByText('마케팅')).toBeInTheDocument();
-    expect(screen.queryByText('영업')).not.toBeInTheDocument();
+    expect(
+      screen
+        .getByText('마케팅')
+        .compareDocumentPosition(screen.getByText('대기업')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     fireEvent.click(screen.getByText('대기업'));
     fireEvent.click(screen.getByText('마케팅'));
@@ -244,7 +235,7 @@ describe('LiveMentoringListPage', () => {
           size: 12,
           categories: undefined,
           sortType: 'LATEST',
-          programCategoryIds: [8, 9, 1],
+          keywordIds: [2, 5],
         },
         paramsSerializer: PARAMS_SERIALIZER,
       }),
@@ -277,12 +268,12 @@ describe('LiveMentoringListPage', () => {
         },
       },
     };
-    // 분류 목록 호출이 끼어도 순서가 틀어지지 않게 주소와 page 로 고른다
+    // 키워드 목록 호출이 끼어도 순서가 틀어지지 않게 주소와 page 로 고른다
     axiosGet.mockImplementation(
       (url: string, config?: { params: { page: number } }) =>
         Promise.resolve(
-          url === '/program-category'
-            ? categoryGroupsResponse
+          url === '/live-mentoring/keyword'
+            ? keywordsResponse
             : config?.params.page === 2
               ? secondPage
               : listResponse(12, 2),
