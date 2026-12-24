@@ -44,33 +44,27 @@ const PAGE_SIZE = 12;
 
 /**
  * 전체 프로그램 목록. 어드민 노출 분류(필터용)에 걸린 상품을 한 번에 받아 그린다.
- * 필터를 안 고르면 모든 필터용 카테고리의 상품, 고르면 고른 태그 중 하나라도 맞는 상품(match=ANY).
+ * 필터를 안 고르면 전체(분류 태그가 없는 노출 챌린지 포함), 고르면 고른 태그 중 하나라도 맞는 상품(match=ANY).
  * 챌린지는 기수·버전과 관계없이 한 장이다
  */
 const ProgramCatalogPage = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { data: groups = [] } = useFilterProgramCategoryGroupsQuery();
+  const { data: groups = [], isLoading: isGroupsLoading } =
+    useFilterProgramCategoryGroupsQuery();
 
   const query = useMemo(
     () => parseCatalogQuery(new URLSearchParams(searchParams), groups),
     [searchParams, groups],
   );
-  const allCategoryIds = useMemo(
-    () => groups.flatMap((g) => g.categoryList.map((c) => c.id)),
-    [groups],
-  );
   const hasCategory = query.categoryIds.length > 0;
-  const { data: targets = [], isLoading } = useProgramCategoryTargetsQuery(
-    hasCategory ? query.categoryIds : allCategoryIds,
-    'ANY',
-  );
+  const { data: targets = [], isLoading: isTargetsLoading } =
+    useProgramCategoryTargetsQuery(hasCategory ? query.categoryIds : null);
+  // 분류를 읽기 전에는 주소의 분류 필터를 알 수 없어 전체 목록이 잠깐 보인다. 그동안은 불러오는 중으로 둔다
+  const isLoading = isGroupsLoading || isTargetsLoading;
   // 분류 필터는 전체 분류 기준으로 거른다. 분류를 안 골랐을 때의 목록 조회와 같은 요청이라 캐시를 쓴다
-  const { data: allTargets } = useProgramCategoryTargetsQuery(
-    allCategoryIds,
-    'ANY',
-  );
+  const { data: allTargets } = useProgramCategoryTargetsQuery(null);
   const filterGroups = useMemo(() => {
     const visible = getCatalogCategoryIds(allTargets ?? [], query.categoryIds);
     return groups.map((group) => ({

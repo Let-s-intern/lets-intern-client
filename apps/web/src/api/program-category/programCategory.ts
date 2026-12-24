@@ -187,7 +187,8 @@ export const useCategoryLandingQuery = (slug: string) =>
  * 챌린지는 기수와 관계없이 대표 기수 하나로 합쳐 받는다
  */
 export const useProgramCategoryTargetsQuery = (
-  categoryIds: number[],
+  /** null 이면 전체. 분류 태그가 없는 노출 챌린지도 온다. 빈 배열이면 요청하지 않는다 */
+  categoryIds: number[] | null,
   /** ANY: 하나라도 / GROUP: 노출 목록끼리는 전부, 목록 안은 그 목록 필터 설정대로 */
   match: 'ANY' | 'GROUP' = 'ANY',
   /** 챌린지를 기수·버전과 관계없이 한 장으로 */
@@ -198,7 +199,7 @@ export const useProgramCategoryTargetsQuery = (
     queryFn: async () => {
       const res = await axios.get('/program-category/targets', {
         params: {
-          categoryIds: categoryIds.join(','),
+          categoryIds: categoryIds?.join(','),
           groupChallenges,
           match,
         },
@@ -207,7 +208,7 @@ export const useProgramCategoryTargetsQuery = (
         .object({ targetList: z.array(targetSchema) })
         .parse(res.data.data).targetList;
     },
-    enabled: categoryIds.length > 0,
+    enabled: categoryIds === null || categoryIds.length > 0,
   });
 
 const landingReviewSchema = z.object({
