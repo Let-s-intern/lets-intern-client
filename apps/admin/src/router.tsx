@@ -11,6 +11,9 @@ const TestHomePage = lazy(() => import('./domain/admin/dev-test/TestHomePage'));
 const ProgramCategoryPreviewPage = lazy(
   () => import('./domain/admin/dev-test/ProgramCategoryPreviewPage'),
 );
+const DefaultThumbnailPage = lazy(
+  () => import('./domain/admin/program/default-thumbnail/DefaultThumbnailPage'),
+);
 const ProgramCategoryPage = lazy(
   () => import('./domain/admin/program/category/ProgramCategoryPage'),
 );
@@ -370,6 +373,10 @@ export const router = createBrowserRouter([
       {
         path: '/program-category',
         element: withSuspense(<ProgramCategoryPage />),
+      },
+      {
+        path: '/default-thumbnail',
+        element: withSuspense(<DefaultThumbnailPage />),
       },
       { path: '/challenge/create', element: withSuspense(<ChallengeCreate />) },
       {

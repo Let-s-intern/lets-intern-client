@@ -36,6 +36,10 @@ export const navData = [
         name: '프로그램 분류',
         url: '/program-category',
       },
+      {
+        name: '썸네일 관리',
+        url: '/default-thumbnail',
+      },
     ],
   },
   {

@@ -12,8 +12,6 @@ import { FaTrashCan } from 'react-icons/fa6';
 /** 새로 추가한 버전은 challengeVersionId 가 null. 순서는 배열 순서라 sortOrder 는 없다 */
 export type ChallengeVersionDraft = Omit<ChallengeVersionReq, 'sortOrder'>;
 
-type ThumbnailField = 'thumbnail' | 'desktopThumbnail';
-
 const TITLE_MAX_LENGTH = 50;
 
 const emptyVersion: ChallengeVersionDraft = {
@@ -146,14 +144,7 @@ function ChallengeVersionSection({
         return;
       }
       autoThumbnails.current.add(url);
-      const current = latestVersions.current[index];
-      const followsAutoDesktop =
-        !current.desktopThumbnail ||
-        autoThumbnails.current.has(current.desktopThumbnail);
-      updateVersion(index, {
-        thumbnail: url,
-        ...(followsAutoDesktop ? { desktopThumbnail: url } : {}),
-      });
+      updateVersion(index, { thumbnail: url, desktopThumbnail: url });
       setThumbnailStatus(({ [index]: _, ...rest }) => rest);
     } catch {
       setThumbnailStatus((prev) => ({ ...prev, [index]: 'error' }));
@@ -201,8 +192,7 @@ function ChallengeVersionSection({
   };
 
   const handleThumbnailChange =
-    (index: number, field: ThumbnailField) =>
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
+    (index: number) => async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
       let url: string;
@@ -212,7 +202,8 @@ function ChallengeVersionSection({
         snackbar(getUploadErrorMessage(error));
         return;
       }
-      updateVersion(index, { [field]: url });
+      // 웹은 썸네일 한 장만 쓴다. 두 값에 같은 이미지를 저장한다
+      updateVersion(index, { thumbnail: url, desktopThumbnail: url });
     };
 
   return (
@@ -349,19 +340,10 @@ function ChallengeVersionSection({
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <ImageUpload
-                      label="모바일 썸네일 (필수)"
+                      label="썸네일 (필수)"
                       id={`version-${index}-thumbnail`}
                       image={version.thumbnail}
-                      onChange={handleThumbnailChange(index, 'thumbnail')}
-                    />
-                    <ImageUpload
-                      label="데스크탑 썸네일 (비우면 모바일 썸네일)"
-                      id={`version-${index}-desktopThumbnail`}
-                      image={version.desktopThumbnail}
-                      onChange={handleThumbnailChange(
-                        index,
-                        'desktopThumbnail',
-                      )}
+                      onChange={handleThumbnailChange(index)}
                     />
                   </div>
                   <Typography variant="caption" color="text.secondary">
