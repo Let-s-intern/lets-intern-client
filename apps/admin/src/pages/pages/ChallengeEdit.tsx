@@ -231,10 +231,8 @@ const ChallengeEdit: React.FC = () => {
       snackbar(getUploadErrorMessage(error));
       return;
     }
-    setInput((prev) => ({
-      ...prev,
-      [e.target.name]: url,
-    }));
+    // 웹은 썸네일 한 장만 쓴다. 두 값에 같은 이미지를 저장한다
+    setInput((prev) => ({ ...prev, thumbnail: url, desktopThumbnail: url }));
   };
 
   const handleChangeIsFreeTemplate = useCallback((checked: boolean) => {
@@ -513,17 +511,10 @@ const ChallengeEdit: React.FC = () => {
             hasVersions={(versionDrafts ?? challenge.versionList).length > 0}
           />
           <ImageUpload
-            label="모바일 썸네일 이미지 업로드"
+            label="썸네일 이미지 업로드"
             id="thumbnail"
             name="thumbnail"
             image={input.thumbnail ?? challenge.thumbnail}
-            onChange={onChangeImage}
-          />
-          <ImageUpload
-            label="데스크탑 썸네일 이미지 업로드"
-            id="desktopThumbnail"
-            name="desktopThumbnail"
-            image={input.desktopThumbnail ?? challenge.desktopThumbnail}
             onChange={onChangeImage}
           />
         </div>

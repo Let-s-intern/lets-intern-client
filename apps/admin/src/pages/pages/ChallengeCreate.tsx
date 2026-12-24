@@ -14,6 +14,7 @@ import ChallengeGalleryImagesEditor from '@/domain/admin/program/challenge/Chall
 import ChallengeEditorActionBar from '@/domain/admin/program/challenge/ChallengeEditorActionBar';
 import { useLeaveGuard } from '@/domain/admin/program/challenge/hooks/useLeaveGuard';
 import { getDefaultScheduleInput } from '@/domain/admin/program/challenge/utils/scheduleDefaultTime';
+import DefaultThumbnailPreview from '@/domain/admin/program/default-thumbnail/DefaultThumbnailPreview';
 import ChallengeVersionSection, {
   ChallengeVersionDraft,
 } from '@/domain/admin/program/challenge/ChallengeVersionSection';
@@ -163,10 +164,8 @@ const ChallengeCreate: React.FC = () => {
       snackbar(getUploadErrorMessage(error));
       return;
     }
-    setInput((prev) => ({
-      ...prev,
-      [e.target.name]: url,
-    }));
+    // 웹은 썸네일 한 장만 쓴다. 두 값에 같은 이미지를 저장한다
+    setInput((prev) => ({ ...prev, thumbnail: url, desktopThumbnail: url }));
   };
 
   const handleChangeIsFreeTemplate = useCallback((checked: boolean) => {
@@ -410,19 +409,15 @@ const ChallengeCreate: React.FC = () => {
             hasVersions={versions.length > 0}
           />
           <ImageUpload
-            label="모바일 썸네일 이미지 업로드"
+            label="썸네일 이미지 업로드"
             id="thumbnail"
             name="thumbnail"
             image={input.thumbnail}
             onChange={onChangeImage}
           />
-          <ImageUpload
-            label="데스크탑 썸네일 이미지 업로드"
-            id="desktopThumbnail"
-            name="desktopThumbnail"
-            image={input.desktopThumbnail}
-            onChange={onChangeImage}
-          />
+          {!input.thumbnail && (
+            <DefaultThumbnailPreview challengeType={input.challengeType} />
+          )}
         </div>
         {hasChallengeThemeColor(input.challengeType) && (
           <div className="mb-6">
