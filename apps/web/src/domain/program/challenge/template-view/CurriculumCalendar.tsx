@@ -54,11 +54,11 @@ const CurriculumCalendar = ({
       className="flex w-full flex-col items-center pt-[60px] md:overflow-x-hidden md:px-0 md:pb-[104px] md:pt-[100px]"
       style={{ backgroundColor: config.lightAccentColor }}
     >
-      <h2 className="mb-5 text-center text-[14px] font-bold md:mb-[60px] md:text-medium24 md:font-semibold">
+      <h2 className="mb-5 text-center text-[14px] font-bold md:mb-[60px] md:text-medium24 md:font-semibold min-[1025px]:text-balance">
         한눈에 보는 {'['} {challenge.title ?? ''} {']'} 일정
       </h2>
 
-      <div className="flex w-full flex-col items-center gap-4 md:h-[524px] md:w-fit md:flex-row md:items-center md:justify-center md:gap-3 md:overflow-x-hidden min-[1025px]:h-auto min-[1025px]:w-full min-[1025px]:flex-col min-[1025px]:gap-4 min-[1025px]:px-8">
+      <div className="flex w-full flex-col items-center gap-4 md:h-[524px] md:w-fit md:flex-row md:items-center md:justify-center md:gap-3 md:overflow-x-hidden min-[1025px]:h-auto min-[1025px]:w-full min-[1025px]:flex-col min-[1025px]:gap-4">
         {curriculumImage && (
           <div className="relative aspect-[320/239] w-full md:h-[522px] min-[1025px]:h-auto">
             <Image

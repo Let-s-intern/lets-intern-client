@@ -37,7 +37,7 @@ const curriculumSteps = (
         현직자와 직접 만나 실무 관점을 직접 듣고
         <br />
         희망 직무 / 산업, 고민 맞춤형으로 멘토를 배정하여 통해{` `}
-        <br className="md:hidden" />
+        <br className="md:hidden min-[1025px]:inline" />
         HR 직무 준비의 완성도를 한 단계 올려보세요
       </>
     ),

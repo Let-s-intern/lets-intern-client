@@ -78,7 +78,7 @@ const CurriculumStep = ({
     <MainTitle className="mb-3 mt-5 text-small20 tracking-[-0.5px] text-neutral-0 md:mb-6 md:text-xlarge28">
       {title}
     </MainTitle>
-    <p className="mb-[84px] whitespace-pre-line text-center text-xsmall14 font-normal text-neutral-35 md:text-medium22">
+    <p className="mb-[84px] whitespace-pre-line text-center text-xsmall14 font-normal text-neutral-35 md:text-medium22 min-[1025px]:text-balance">
       {description}
     </p>
     {visualExplanation}

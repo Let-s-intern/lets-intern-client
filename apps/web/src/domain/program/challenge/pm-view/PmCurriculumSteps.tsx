@@ -16,7 +16,7 @@ type LectureData = {
 
 const InstructorCard = ({ lecture }: { lecture: LectureData }) => (
   <div
-    className="relative flex h-[260px] w-full max-w-[340px] flex-col overflow-hidden rounded-xl p-0"
+    className="relative flex h-[260px] w-full max-w-[340px] flex-col overflow-hidden rounded-xl p-0 min-[1025px]:h-auto min-[1025px]:min-h-[260px]"
     style={{ background: PM_GRADIENT_BG }}
   >
     <div className="absolute right-0 top-0 z-0 pr-[19px] pt-8">
@@ -47,10 +47,10 @@ const InstructorCard = ({ lecture }: { lecture: LectureData }) => (
       </div>
 
       <div className="flex flex-1 flex-col gap-1">
-        <h4 className="text-xsmall18 font-bold text-neutral-0 md:text-small20">
+        <h4 className="text-xsmall18 font-bold text-neutral-0 md:text-small20 min-[1025px]:text-balance">
           {lecture.mentorName}
         </h4>
-        <p className="text-xxsmall14 text-neutral-30 md:text-small18">
+        <p className="text-xxsmall14 text-neutral-30 md:text-small18 min-[1025px]:text-balance">
           {lecture.topic}
         </p>
       </div>
@@ -72,7 +72,7 @@ export const PmSeminar = ({ lectures }: SeminarProps) => {
         />
       </div>
       {hasLectures && (
-        <div className="mx-auto grid w-full max-w-[1060px] grid-cols-1 place-items-center justify-center gap-5 min-[1025px]:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-[1060px] grid-cols-1 place-items-center justify-center gap-5 min-[1025px]:grid-cols-2 min-[1025px]:items-stretch">
           {lectures.map((lecture, index) => (
             <InstructorCard key={index} lecture={lecture} />
           ))}
@@ -129,7 +129,9 @@ const CheckItem = ({ children }: { children: string }) => (
       className="h-5 w-5 shrink-0"
       aria-hidden="true"
     />
-    <p className="text-xsmall14 md:text-small18">{children}</p>
+    <p className="text-xsmall14 md:text-small18 min-[1025px]:text-balance">
+      {children}
+    </p>
   </div>
 );
 
@@ -143,12 +145,12 @@ const SessionCard = ({
   image: string;
 }) => (
   <div
-    className="flex h-[281px] flex-col gap-5 rounded-lg p-4 md:h-[374px] md:gap-8"
+    className="flex h-[281px] flex-col gap-5 rounded-lg p-4 md:h-[374px] md:gap-8 min-[1025px]:h-auto"
     style={{ backgroundColor: PM_LIGHT_ACCENT }}
   >
     <img src={image} alt={title} className="w-full rounded-md" />
     <div>
-      <h3 className="mb-2.5 text-small18 font-semibold text-neutral-0 md:text-medium24">
+      <h3 className="mb-2.5 text-small18 font-semibold text-neutral-0 md:text-medium24 min-[1025px]:text-balance">
         {title}
       </h3>
       <div className="flex flex-col gap-1.5">
@@ -161,7 +163,7 @@ const SessionCard = ({
 );
 
 export const PmContentGrid = () => (
-  <div className="grid w-full max-w-[1324px] grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-3 md:gap-y-[30px]">
+  <div className="grid w-full max-w-[1324px] grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-3 md:gap-y-[30px] min-[1025px]:grid-cols-2">
     {SESSION_ITEMS.map((session, i) => (
       <SessionCard key={i} {...session} />
     ))}

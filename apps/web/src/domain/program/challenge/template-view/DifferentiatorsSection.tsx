@@ -25,17 +25,17 @@ const Checklist = ({
 
   return (
     <div
-      className="flex flex-col gap-3 rounded-xs p-5 md:gap-5 md:rounded-md md:px-[34px] md:py-[35px]"
+      className="flex flex-col gap-3 rounded-xs p-5 md:gap-5 md:rounded-md md:px-[34px] md:py-[35px] min-[1025px]:flex-1 min-[1025px]:px-5 min-[1025px]:py-7"
       style={{ backgroundColor: bgColor }}
     >
       {items.map((item, index) => (
         <div key={index} className="flex items-center gap-3">
           <ChallengeCheckbox
             style={{ color: checkboxColor }}
-            className="h-5 w-5 flex-shrink-0 md:h-9 md:w-9"
+            className="h-5 w-5 flex-shrink-0 md:h-9 md:w-9 min-[1025px]:h-7 min-[1025px]:w-7"
             aria-hidden="true"
           />
-          <span className="text-xxsmall12 text-neutral-35 md:text-small20">
+          <span className="text-xxsmall12 text-neutral-35 md:text-small20 min-[1025px]:text-balance min-[1025px]:text-small18">
             {item.text}
           </span>
         </div>
