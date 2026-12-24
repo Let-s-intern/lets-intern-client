@@ -23,6 +23,9 @@ const CHALLENGE_TYPE_CLASS: Record<ChallengeType, string> = {
   PM: 'bg-[#FCE6E6] text-[#C43A3A]',
   APTITUDE: 'bg-[#F1EBE2] text-[#8A6534]',
   SNS_CONTENT: 'bg-[#FCE7F3] text-[#9D174D]',
+  INDUSTRY_ANALYSIS: 'bg-[#EDF5D8] text-[#5B7A12]',
+  LETS_RUN: 'bg-[#E3E8F4] text-[#3B4F85]',
+  RETROSPECTIVE: 'bg-[#F5E9E0] text-[#8C4A2F]',
 };
 
 /** 막대 색상 클래스 (챌린지는 타입별, 그 외는 유형별) */

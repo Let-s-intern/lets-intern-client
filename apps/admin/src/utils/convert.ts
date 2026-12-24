@@ -87,6 +87,9 @@ export const challengeTypeToText: Record<ChallengeType, string> = {
   PM: 'PM',
   APTITUDE: '인적성',
   SNS_CONTENT: 'SNS 콘텐츠',
+  INDUSTRY_ANALYSIS: '산업/기업 분석',
+  LETS_RUN: '렛츠런',
+  RETROSPECTIVE: '회고',
 };
 
 export const challengeTypeToDisplay: Record<ChallengeType, string> = {
@@ -103,6 +106,9 @@ export const challengeTypeToDisplay: Record<ChallengeType, string> = {
   PM: 'PM',
   APTITUDE: '인적성 챌린지',
   SNS_CONTENT: 'SNS 콘텐츠 챌린지',
+  INDUSTRY_ANALYSIS: '산업/기업 분석 챌린지',
+  LETS_RUN: '렛츠런 챌린지',
+  RETROSPECTIVE: '회고 챌린지',
 };
 
 export const challengeTypes: ChallengeType[] = [
@@ -117,6 +123,9 @@ export const challengeTypes: ChallengeType[] = [
   'PM',
   'APTITUDE',
   'SNS_CONTENT',
+  'INDUSTRY_ANALYSIS',
+  'LETS_RUN',
+  'RETROSPECTIVE',
   // 지금도 쓰는 값이라 남기고 선택 목록 끝에 둔다
   'DOCUMENT_PREPARATION',
   'ETC',
