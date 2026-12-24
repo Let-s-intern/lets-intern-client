@@ -71,21 +71,24 @@ function VodPassOptionCard({ vodPass }: { vodPass: VodPassOption }) {
             {checked && <Check size={14} strokeWidth={3} color="white" />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-xsmall14 font-semibold text-neutral-10">
-                {title}
+            {/* 폭이 모자라면 가격이 아랫줄 오른쪽으로 내려간다 */}
+            <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="break-keep text-xsmall14 font-semibold text-neutral-10">
+                  {title}
+                </span>
+                <span className="shrink-0 rounded-full bg-neutral-95 px-2 py-0.5 text-xxsmall12 text-neutral-30">
+                  {durationDays}일
+                </span>
               </span>
-              <span className="rounded-full bg-neutral-95 px-2 py-0.5 text-xxsmall12 text-neutral-30">
-                {durationDays}일
+              <span className="ml-auto shrink-0 text-xsmall16 font-bold text-neutral-0">
+                +{price.toLocaleString()}원
               </span>
             </span>
             <span className="mt-1 block break-keep text-xxsmall12 leading-5 text-neutral-40">
               결제 즉시 이용이 시작됩니다. 이용 중인 이용권이 있으면 종료 후
               이어서 시작됩니다
             </span>
-          </span>
-          <span className="shrink-0 text-xsmall16 font-bold text-neutral-0">
-            +{price.toLocaleString()}원
           </span>
         </button>
         {checked && canSelectMonths && (
