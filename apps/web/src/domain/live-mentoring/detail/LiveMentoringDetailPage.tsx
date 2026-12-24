@@ -163,8 +163,11 @@ const LiveMentoringDetailPage = ({
     ? { ...data, template: previewTemplate }
     : data;
   const { profile, template } = detail;
-  const { intro, mentoringTypes, strategy, video, results, freeContent } =
-    template;
+  const { intro, mentoringTypes, strategy, video, results } = template;
+  // 서버 배포 전 응답과 옛 멘토 앱 미리보기에는 목록 없이 한 건만 온다
+  const freeContents =
+    template.freeContents ??
+    (template.freeContent ? [template.freeContent] : []);
   // 프로필을 덜 채운 멘토는 닉네임이 null 로 온다. 문구가 "null 멘토가 함께해요"가 되지 않게 폴백한다.
   const nickname = profile.nickname ?? '멘토';
   const period = slotPeriod(slots?.liveMentoringSlotList ?? []);
@@ -196,10 +199,15 @@ const LiveMentoringDetailPage = ({
         <DetailNavigation isReady={!isLoading && isReviewSettled} />
       )}
 
-      {/* 시안 0-2 · 취업 준비, 혼자 하기 막막하셨나요? */}
-      <DetailPainSection careers={detail.profile.careers} />
-      {/* 시안 0-3 · 멘토링 소개 */}
-      <DetailMentoringIntroSection id={LM_MENTORING_INTRO_ID} />
+      {/* 시안 0-2·0-3 은 멘토별로 어드민에서 함께 끈다(LC-3787) */}
+      {(template.mentoringIntro?.visible ?? true) && (
+        <>
+          {/* 시안 0-2 · 취업 준비, 혼자 하기 막막하셨나요? */}
+          <DetailPainSection careers={detail.profile.careers} />
+          {/* 시안 0-3 · 멘토링 소개 */}
+          <DetailMentoringIntroSection id={LM_MENTORING_INTRO_ID} />
+        </>
+      )}
 
       {/* 시안 1 · 멘토 소개 */}
       <DetailSection
@@ -291,10 +299,10 @@ const LiveMentoringDetailPage = ({
       </DetailSection>
 
       {/*
-        자유 입력란 슬롯(LC-3495). 섹션마다 하나씩 두고 위치가 맞는 하나만 그려진다.
+        자유 입력란 슬롯(LC-3495). 섹션마다 하나씩 두고 위치가 맞는 것만 그려진다.
         기준 섹션의 렌더 조건 밖에 둔다 — 기준 섹션이 꺼져도 자리는 그대로다.
       */}
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_INTRO" />
+      <DetailFreeContentSection freeContents={freeContents} at="AFTER_INTRO" />
 
       {/* 시안 2 · 멘토링 유형 */}
       {mentoringTypes.items.length > 0 && (
@@ -349,7 +357,7 @@ const LiveMentoringDetailPage = ({
         </DetailSection>
       )}
       <DetailFreeContentSection
-        freeContent={freeContent}
+        freeContents={freeContents}
         at="AFTER_MENTORING_TYPES"
       />
 
@@ -412,7 +420,10 @@ const LiveMentoringDetailPage = ({
           </ul>
         </DetailSection>
       )}
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_STRATEGY" />
+      <DetailFreeContentSection
+        freeContents={freeContents}
+        at="AFTER_STRATEGY"
+      />
 
       {/* 시안 4 · 이렇게 도와드려요(영상) — 다크 배경 */}
       {video.visible && video.videoUrl && (
@@ -439,7 +450,7 @@ const LiveMentoringDetailPage = ({
           )}
         </DetailSection>
       )}
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_VIDEO" />
+      <DetailFreeContentSection freeContents={freeContents} at="AFTER_VIDEO" />
 
       {/* 시안 5 · 결과 사례(Before/After) — 다크 배경 */}
       {results.visible && results.cases.length > 0 && (
@@ -529,15 +540,21 @@ const LiveMentoringDetailPage = ({
           </ul>
         </DetailSection>
       )}
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_RESULTS" />
+      <DetailFreeContentSection
+        freeContents={freeContents}
+        at="AFTER_RESULTS"
+      />
 
       {/* 후기 — 멘토 프로필과 같은 멘토 전체 후기. 없거나 조회에 실패하면 섹션째 빠진다 */}
       <DetailMentorReviewSection id={LM_REVIEW_ID} mentorId={mentorId} />
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_REVIEWS" />
+      <DetailFreeContentSection
+        freeContents={freeContents}
+        at="AFTER_REVIEWS"
+      />
 
       {/* 시안 6 · 플랜 */}
       <DetailPlanSection durationPrices={detail.durationPrices} />
-      <DetailFreeContentSection freeContent={freeContent} at="AFTER_PLAN" />
+      <DetailFreeContentSection freeContents={freeContents} at="AFTER_PLAN" />
 
       {/* 시안 7 · 진행 프로세스 */}
       <DetailProcessSection period={periodLabel} />

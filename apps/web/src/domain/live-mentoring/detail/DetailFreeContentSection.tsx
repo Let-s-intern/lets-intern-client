@@ -1,5 +1,5 @@
 import type {
-  LiveMentorDetail,
+  LiveMentoringFreeContent,
   LiveMentoringFreeContentPosition,
 } from '@/api/live-mentoring/liveMentoringSchema';
 import LexicalContent from '@/common/lexical/LexicalContent';
@@ -19,37 +19,39 @@ const DEFAULT_POSITION: LiveMentoringFreeContentPosition =
   'AFTER_MENTORING_TYPES';
 
 interface DetailFreeContentSectionProps {
-  freeContent: LiveMentorDetail['template']['freeContent'];
-  /** 이 슬롯의 자리. 자유 입력란의 위치가 같을 때만 그린다 */
+  freeContents: LiveMentoringFreeContent[];
+  /** 이 슬롯의 자리. 위치가 같은 자유 입력란만 그린다 */
   at: LiveMentoringFreeContentPosition;
 }
 
 /**
  * 자유 입력란 — 운영이 어드민에서 넣는 글·이미지(LC-3494, LC-3495).
  *
- * 페이지는 섹션마다 이 슬롯을 하나씩 두고, 위치가 맞는 슬롯 하나만 그려진다.
+ * 페이지는 섹션마다 이 슬롯을 하나씩 두고, 위치가 맞는 것만 받은 순서대로 그린다(LC-3787).
  * 꺼져 있거나, 본문이 비었거나, Lexical JSON 이 아니면 아무것도 그리지 않는다.
  */
 const DetailFreeContentSection = ({
-  freeContent,
+  freeContents,
   at,
-}: DetailFreeContentSectionProps) => {
-  if (!freeContent?.visible) return null;
-  if ((freeContent.position ?? DEFAULT_POSITION) !== at) return null;
+}: DetailFreeContentSectionProps) =>
+  freeContents.map((freeContent, i) => {
+    if (!freeContent.visible) return null;
+    if ((freeContent.position ?? DEFAULT_POSITION) !== at) return null;
 
-  const root = parseLexicalRoot(freeContent.content);
-  if (!root || isEmptyRoot(root as NodeWithChildren)) return null;
+    const root = parseLexicalRoot(freeContent.content);
+    if (!root || isEmptyRoot(root as NodeWithChildren)) return null;
 
-  return (
-    <section
-      data-free-content={at}
-      className="relative w-full bg-white py-16 md:py-24"
-    >
-      <div className="mw-1180 px-5">
-        <LexicalContent node={root} />
-      </div>
-    </section>
-  );
-};
+    return (
+      <section
+        key={i}
+        data-free-content={at}
+        className="relative w-full bg-white py-16 md:py-24"
+      >
+        <div className="mw-1180 px-5">
+          <LexicalContent node={root} />
+        </div>
+      </section>
+    );
+  });
 
 export default DetailFreeContentSection;

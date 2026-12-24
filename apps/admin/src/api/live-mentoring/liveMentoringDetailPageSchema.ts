@@ -4,7 +4,7 @@ import { z } from 'zod';
  * 어드민 1:1 상세페이지 편집 — `GET/PUT /api/v1/admin/live-mentoring/mentors/{mentorId}/detail-page`.
  *
  * 서버는 멘토 본인용(`/mentor/live-mentoring/detail-page`)과 같은 DTO 를 쓴다. 이 화면이 고치는
- * 편집 영역 6개와 머리에 쓰는 읽기 전용 값만 받는다. 멘토 앱 스키마와 같은 형태이지만 앱 간
+ * 편집 영역과 머리에 쓰는 읽기 전용 값만 받는다. 멘토 앱 스키마와 같은 형태이지만 앱 간
  * 공유가 금지라 따로 둔다.
  */
 
@@ -82,8 +82,10 @@ export const adminLiveMentoringDetailPageUpdateSchema = z.object({
     visible: z.boolean(),
     selectedReviewIds: z.array(z.number()),
   }),
-  /** 어드민만 고친다. 멘토 앱은 보내지 않아 서버가 기존 값을 지킨다 */
-  freeContent: detailPageFreeContentSchema,
+  /** 아래 둘은 어드민만 고친다. 멘토 앱은 보내지 않아 서버가 기존 값을 지킨다 */
+  freeContents: z.array(detailPageFreeContentSchema),
+  /** 모든 멘토에게 같은 문구로 나가는 고정 소개 영역의 노출 */
+  mentoringIntro: z.object({ visible: z.boolean() }),
 });
 
 export type AdminLiveMentoringDetailPageUpdate = z.infer<
@@ -100,10 +102,9 @@ export const adminLiveMentoringDetailPageSchema =
       })
       .nullish(),
     intro: z.object({ nickname: z.string().nullable() }).nullish(),
-    // 서버 배포 전에는 오지 않고, 저장한 적 없으면 position 이 null 일 수 있다
-    freeContent: detailPageFreeContentSchema
-      .extend({ position: freeContentPositionSchema.nullable() })
-      .nullish(),
+    // 서버 배포 전에는 오지 않는다
+    freeContents: z.array(detailPageFreeContentSchema).nullish(),
+    mentoringIntro: z.object({ visible: z.boolean() }).nullish(),
   });
 
 export type AdminLiveMentoringDetailPage = z.infer<
