@@ -15,19 +15,22 @@ import MentorDetailEditor from '@/domain/admin/user/mentor-detail/ui/MentorDetai
 import AdminLiveMentoringParticipantTable from '@/domain/live-mentoring/AdminLiveMentoringParticipantTable';
 import AdminLiveMentoringTable from '@/domain/live-mentoring/AdminLiveMentoringTable';
 import AdminLiveMentoringDetailPageEditor from '@/domain/live-mentoring/detail-page/AdminLiveMentoringDetailPageEditor';
+import LiveMentoringKeywordField from '@/domain/live-mentoring/keyword/LiveMentoringKeywordField';
+import LiveMentoringKeywordManager from '@/domain/live-mentoring/keyword/LiveMentoringKeywordManager';
 import ReviewMentorBar from '@/domain/live-mentoring/ui/ReviewMentorBar';
 import MentorPickStatus from '@/domain/mentor/pick/ui/MentorPickStatus';
 import MentorReviewExposureSection from '@/domain/mentor/review-exposure/ui/MentorReviewExposureSection';
 import LiveMentoringCategoryField from '@/domain/admin/program/category/LiveMentoringCategoryField';
 import { twMerge } from '@/lib/twMerge';
 
-type Tab = 'products' | 'participants' | 'reviews' | 'detailPage';
+type Tab = 'products' | 'participants' | 'reviews' | 'detailPage' | 'keywords';
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'products', label: '상품 관리' },
   { id: 'participants', label: '참여자' },
   { id: 'reviews', label: '후기' },
   { id: 'detailPage', label: '상세페이지' },
+  { id: 'keywords', label: '목록 키워드' },
 ];
 
 const TAB_DESCRIPTION: Record<Tab, string> = {
@@ -39,6 +42,8 @@ const TAB_DESCRIPTION: Record<Tab, string> = {
     '멘토 프로필과 1:1 LIVE 멘토링 상세에 뜨는 후기를 멘토별로 관리합니다. 노출을 끄거나 별점·내용을 고칠 수 있으며, 원본 후기는 바뀌지 않습니다.',
   detailPage:
     '멘토의 1:1 LIVE 멘토링 상세페이지를 멘토 대신 고칩니다. 저장하면 공개 페이지에 바로 반영됩니다.',
+  keywords:
+    '웹 1:1 LIVE 멘토링 목록의 왼쪽 필터에 이 순서대로 보입니다. 숨긴 키워드와 열린 멘토링이 없는 키워드는 보이지 않습니다. 멘토 소개에 붙는 키워드는 멘토 관리에서 바꿉니다.',
 };
 
 const LEAVE_DETAIL_PAGE_MESSAGE =
@@ -135,6 +140,8 @@ export default function AdminLiveMentoringPage() {
           onEditMentor={setEditingMentorId}
           onEditDetailPage={(id) => showMentorTab('detailPage', id)}
         />
+      ) : activeTab === 'keywords' ? (
+        <LiveMentoringKeywordManager />
       ) : activeTab === 'reviews' ? (
         mentorId ? (
           <>
@@ -157,7 +164,8 @@ export default function AdminLiveMentoringPage() {
               description="상세페이지를 수정하고 있습니다."
               onChangeMentor={() => setActiveTab('products')}
             />
-            <div className="mb-4">
+            <div className="mb-4 flex flex-col gap-4">
+              <LiveMentoringKeywordField mentorId={mentorId} />
               <LiveMentoringCategoryField mentorId={mentorId} />
             </div>
             <AdminLiveMentoringDetailPageEditor
