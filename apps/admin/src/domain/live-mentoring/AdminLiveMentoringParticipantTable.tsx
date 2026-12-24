@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAdminRefundMutation } from '@/api/adminRefund';
 import {
   ADMIN_LIVE_MENTORING_PARTICIPANT_QUERY_KEY,
+  ADMIN_LIVE_MENTORING_SALES_QUERY_KEY,
   useAdminLiveMentoringParticipantsQuery,
 } from '@/api/live-mentoring/liveMentoring';
 import type { AdminLiveMentoringParticipant } from '@/api/live-mentoring/liveMentoringSchema';
@@ -23,6 +24,7 @@ import {
   MenteeSubmissionDialog,
   submissionSummary,
 } from './ui/MenteeSubmission';
+import SalesSummary from './ui/SalesSummary';
 
 const PAGE_SIZE = 20;
 
@@ -131,6 +133,9 @@ const AdminLiveMentoringParticipantTable = ({
       queryClient.invalidateQueries({
         queryKey: ADMIN_LIVE_MENTORING_PARTICIPANT_QUERY_KEY,
       });
+      queryClient.invalidateQueries({
+        queryKey: ADMIN_LIVE_MENTORING_SALES_QUERY_KEY,
+      });
       snackbar(`${refundedAmount.toLocaleString()}원이 환불되었습니다.`);
     },
     // 서버 메시지를 그대로 보여준다. 뭉개면 운영이 다음 행동을 정할 수 없다.
@@ -176,6 +181,8 @@ const AdminLiveMentoringParticipantTable = ({
           )}
         </div>
       )}
+
+      <SalesSummary mentorId={mentorId} />
 
       <div className="overflow-x-auto rounded-lg border border-neutral-80">
         <table className="w-full min-w-[1080px] border-collapse">
@@ -278,6 +285,15 @@ const AdminLiveMentoringParticipantTable = ({
                       {row.originalPrice != null && (
                         <span className="text-xs text-neutral-40">
                           정가 {formatPrice(row.originalPrice)}
+                        </span>
+                      )}
+                      {/* 환불해도 결제 금액은 그대로라, 실제로 남은 돈을 함께 적는다. */}
+                      {row.refunded && row.refundAmount != null && (
+                        <span className="text-xs text-neutral-40">
+                          매출{' '}
+                          {formatPrice(
+                            (row.paidAmount ?? 0) - row.refundAmount,
+                          )}
                         </span>
                       )}
                     </div>

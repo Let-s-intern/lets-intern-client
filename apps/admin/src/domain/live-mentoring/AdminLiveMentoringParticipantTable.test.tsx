@@ -18,8 +18,16 @@ vi.mock('@/api/live-mentoring/liveMentoring', () => ({
     'adminLiveMentoring',
     'participants',
   ],
+  ADMIN_LIVE_MENTORING_SALES_QUERY_KEY: ['adminLiveMentoring', 'sales'],
   useAdminLiveMentoringParticipantsQuery: (params: unknown) =>
     participantsQuery(params),
+}));
+
+// 매출 영역 자체는 SalesSummary.test.tsx 가 검증한다.
+vi.mock('./ui/SalesSummary', () => ({
+  default: ({ mentorId }: { mentorId?: number }) => (
+    <div>{`매출영역 ${mentorId ?? '전체'}`}</div>
+  ),
 }));
 
 const refundMutate = vi.fn();
@@ -302,6 +310,46 @@ describe('AdminLiveMentoringParticipantTable', () => {
     mockList([{ ...participant, refunded: true, refundAmount: 45000 }]);
     render(<AdminLiveMentoringParticipantTable />);
     expect(screen.getByText('환불 45,000원')).toBeInTheDocument();
+  });
+
+  it('부분 환불 건은 결제 금액 아래에 남은 매출을 적는다', () => {
+    mockList([
+      {
+        ...participant,
+        status: 'CANCELED',
+        refunded: true,
+        refundAmount: 20000,
+      },
+    ]);
+    render(<AdminLiveMentoringParticipantTable />);
+    expect(screen.getByText('45,000원')).toBeInTheDocument();
+    expect(screen.getByText('매출 25,000원')).toBeInTheDocument();
+  });
+
+  it('환불하지 않은 건에는 매출을 따로 적지 않는다', () => {
+    mockList([participant]);
+    render(<AdminLiveMentoringParticipantTable />);
+    expect(screen.queryByText(/^매출 /)).not.toBeInTheDocument();
+  });
+
+  it('보고 있는 멘토를 매출 영역에 넘기고, 목록 조회가 실패해도 매출은 보여준다', () => {
+    mockList([], { data: undefined, isError: true });
+    render(<AdminLiveMentoringParticipantTable mentorId={21} />);
+    expect(screen.getByText('매출영역 21')).toBeInTheDocument();
+  });
+
+  it('환불에 성공하면 목록과 매출을 함께 다시 불러온다', () => {
+    const invalidate = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    mockList([participant]);
+    render(<AdminLiveMentoringParticipantTable />);
+    act(() => refundCallbacks.onSuccess?.(45000));
+    expect(invalidate.mock.calls.map(([filters]) => filters?.queryKey)).toEqual(
+      [
+        ['adminLiveMentoring', 'participants'],
+        ['adminLiveMentoring', 'sales'],
+      ],
+    );
+    invalidate.mockRestore();
   });
 
   it('슬롯을 잡지 못한 신청도 목록에서 빠지지 않는다', () => {

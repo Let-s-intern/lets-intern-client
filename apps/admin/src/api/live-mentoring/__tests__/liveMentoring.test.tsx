@@ -143,6 +143,29 @@ describe('liveMentoring API', () => {
     });
   });
 
+  it('매출 조회 훅은 멘토를 넘기고 일별 매출을 돌려준다', async () => {
+    getMock.mockClear();
+    const day = {
+      date: '2026-11-23',
+      paidAmount: 39000,
+      paidCount: 2,
+      refundAmount: 19500,
+      refundCount: 1,
+    };
+    getMock.mockResolvedValue({ data: { data: { dailySalesList: [day] } } });
+
+    const { result } = renderHook(
+      () => liveMentoringApi.useAdminLiveMentoringSalesQuery(21),
+      { wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(getMock).toHaveBeenCalledWith('/admin/live-mentoring/sales', {
+      params: { mentorId: 21 },
+    });
+    expect(result.current.data?.dailySalesList).toEqual([day]);
+  });
+
   it('강제 종료 훅은 개설 id 로 close 엔드포인트를 호출한다', async () => {
     const { result } = renderHook(
       () => liveMentoringApi.useCloseLiveMentoringOpeningMutation(),
