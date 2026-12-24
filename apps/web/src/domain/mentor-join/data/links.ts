@@ -1,4 +1,3 @@
-export const KAKAO_CHAT_URL = 'https://open.kakao.com/me/Letscareerwinter';
 export const MENTOR_JOIN_PATH = '/mentor-join';
 export const MENTOR_APPLY_PATH = '/mentor-apply';
 export const MENTOR_APPLY_STATUS_PATH = '/mentor-apply/status';

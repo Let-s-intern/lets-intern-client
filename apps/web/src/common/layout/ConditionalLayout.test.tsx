@@ -109,21 +109,23 @@ describe('ConditionalLayout — 멘토 모집 화면 (LC-3529)', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('신청서 작성 중에는 시안 헤더의 신청 버튼을 숨긴다', () => {
+  it('신청서 주소에서는 시안 헤더의 버튼을 숨긴다', () => {
     mockAuth = { isInitialized: true, isLoggedIn: false };
     renderAt('/mentor-apply');
     expect(
-      screen.queryByRole('link', { name: '신청하기' }),
+      screen.queryByRole('button', { name: '1월에 다시 오픈될 예정이에요' }),
     ).not.toBeInTheDocument();
   });
 
-  it('신청 현황 조회에서는 시안 헤더의 버튼을 보인다', () => {
+  it('신청 현황 조회에서는 시안 헤더에 재오픈 안내를 보인다', () => {
     mockAuth = { isInitialized: true, isLoggedIn: false };
     renderAt('/mentor-apply/status');
-    expect(screen.getByRole('link', { name: '신청하기' })).toHaveAttribute(
-      'href',
-      '/mentor-apply',
-    );
+    expect(
+      screen.getByRole('button', { name: '1월에 다시 오픈될 예정이에요' }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole('link', { name: '신청하기' }),
+    ).not.toBeInTheDocument();
   });
 });
 
