@@ -145,6 +145,12 @@ export type LiveMentoringFreeContentPosition = z.infer<
   typeof liveMentoringFreeContentPositionSchema
 >;
 
+const liveMentoringFreeContentSchema = z.object({
+  visible: z.boolean(),
+  content: z.string().nullable(),
+  position: liveMentoringFreeContentPositionSchema.nullable(),
+});
+
 /**
  * 상세 페이지 템플릿 — 시안 10개 섹션 중 **멘토가 편집하는 1~5번**과
  * 편집 불가 고정 섹션으로 나뉜다.
@@ -189,13 +195,10 @@ export const liveMentoringTemplateSchema = z.object({
    * (`liveMentoringTemplateUpdateSchema`)에 넣지 않는다. 서버는 요청에 없으면 기존 값을 지킨다.
    * 미리보기(`TemplatePreview`)는 템플릿을 통째로 넘기므로 여기서 받아 두면 그대로 전달된다.
    */
-  freeContent: z
-    .object({
-      visible: z.boolean(),
-      content: z.string().nullable(),
-      position: liveMentoringFreeContentPositionSchema.nullable(),
-    })
-    .nullish(),
+  freeContent: liveMentoringFreeContentSchema.nullish(),
+  /** 자유 입력란 여러 건과 고정 소개 영역의 노출(LC-3787). 위와 같이 어드민 전용이고 미리보기로만 넘긴다 */
+  freeContents: z.array(liveMentoringFreeContentSchema).nullish(),
+  mentoringIntro: z.object({ visible: z.boolean() }).nullish(),
   /*
    * 시안 7(진행 프로세스)·10(FAQ)은 계약에 없다.
    * 멘토가 편집하지 않고 운영 확정 문구라, 서버를 거치지 않고

@@ -57,11 +57,13 @@ describe('DetailFreeContentSection', () => {
     render(
       <DetailFreeContentSection
         at="AFTER_STRATEGY"
-        freeContent={{
-          visible: true,
-          content: lexical('운영 안내 문구'),
-          position: 'AFTER_STRATEGY',
-        }}
+        freeContents={[
+          {
+            visible: true,
+            content: lexical('운영 안내 문구'),
+            position: 'AFTER_STRATEGY',
+          },
+        ]}
       />,
     );
     expect(screen.getByText('운영 안내 문구')).toBeInTheDocument();
@@ -71,11 +73,13 @@ describe('DetailFreeContentSection', () => {
     const { container } = render(
       <DetailFreeContentSection
         at="AFTER_VIDEO"
-        freeContent={{
-          visible: true,
-          content: lexical('운영 안내 문구'),
-          position: 'AFTER_STRATEGY',
-        }}
+        freeContents={[
+          {
+            visible: true,
+            content: lexical('운영 안내 문구'),
+            position: 'AFTER_STRATEGY',
+          },
+        ]}
       />,
     );
     expect(container).toBeEmptyDOMElement();
@@ -85,11 +89,13 @@ describe('DetailFreeContentSection', () => {
     render(
       <DetailFreeContentSection
         at="AFTER_MENTORING_TYPES"
-        freeContent={{
-          visible: true,
-          content: lexical('기본 자리'),
-          position: null,
-        }}
+        freeContents={[
+          {
+            visible: true,
+            content: lexical('기본 자리'),
+            position: null,
+          },
+        ]}
       />,
     );
     expect(screen.getByText('기본 자리')).toBeInTheDocument();
@@ -104,15 +110,38 @@ describe('DetailFreeContentSection', () => {
     const { container } = render(
       <DetailFreeContentSection
         at="AFTER_PLAN"
-        freeContent={{ ...partial, position: 'AFTER_PLAN' }}
+        freeContents={[{ ...partial, position: 'AFTER_PLAN' }]}
       />,
     );
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('같은 위치에 여러 건이면 받은 순서대로 모두 그린다', () => {
+    const { container } = render(
+      <DetailFreeContentSection
+        at="AFTER_PLAN"
+        freeContents={[
+          {
+            visible: true,
+            content: lexical('둘째 자리 아님'),
+            position: 'AFTER_VIDEO',
+          },
+          { visible: true, content: lexical('첫째'), position: 'AFTER_PLAN' },
+          { visible: false, content: null, position: 'AFTER_PLAN' },
+          { visible: true, content: lexical('둘째'), position: 'AFTER_PLAN' },
+        ]}
+      />,
+    );
+    expect(
+      [...container.querySelectorAll('[data-free-content]')].map(
+        (section) => section.textContent,
+      ),
+    ).toEqual(['첫째', '둘째']);
+  });
+
   it('자유 입력란이 없는 응답이면 그리지 않는다', () => {
     const { container } = render(
-      <DetailFreeContentSection at="AFTER_PLAN" freeContent={undefined} />,
+      <DetailFreeContentSection at="AFTER_PLAN" freeContents={[]} />,
     );
     expect(container).toBeEmptyDOMElement();
   });

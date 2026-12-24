@@ -455,6 +455,22 @@ describe('LiveMentoringDetailPage', () => {
       expect(isBefore(free, screen.getByText('서류 완성도 UP!'))).toBe(true);
     });
 
+    it('목록이 오면 단일 값은 보지 않고 목록만 각자 자리에 그린다', async () => {
+      const detailData = detail();
+      Object.assign(detailData.data.data.template, {
+        freeContent: freeContent('AFTER_INTRO'),
+        freeContents: [freeContent('AFTER_INTRO'), freeContent('AFTER_PLAN')],
+      });
+      mockApis(detailData);
+      renderDetail();
+
+      const [first, second] = await screen.findAllByText('운영 자유 입력');
+      expect(screen.getAllByText('운영 자유 입력')).toHaveLength(2);
+      const types = screen.getByText('포트폴리오 피드백');
+      expect(isBefore(first, types)).toBe(true);
+      expect(isBefore(types, second)).toBe(true);
+    });
+
     it('멘토 소개 뒤로 두면 유형보다 앞에 그린다', async () => {
       const detailData = detail();
       Object.assign(detailData.data.data.template, {
@@ -512,6 +528,30 @@ describe('LiveMentoringDetailPage', () => {
       const free = await screen.findByText('운영 자유 입력');
       expect(isBefore(screen.getByText('서류 완성도 UP!'), free)).toBe(true);
       expect(isBefore(free, screen.getByText('✓ 경험 연결'))).toBe(true);
+    });
+  });
+
+  describe('멘토링 소개 노출 (LC-3787)', () => {
+    const PAIN = /혼자 하기 막막하셨나요/;
+    const INTRO = /1:1 LIVE 멘토링으로 빠르게 정리해요/;
+
+    it('값이 없으면 소개를 그린다', async () => {
+      mockApis(detail());
+      renderDetail();
+      expect(await screen.findByText(PAIN)).toBeInTheDocument();
+      expect(screen.getByText(INTRO)).toBeInTheDocument();
+    });
+
+    it('끄면 두 소개 섹션을 모두 빼고 멘토 소개부터 그린다', async () => {
+      const detailData = detail();
+      Object.assign(detailData.data.data.template, {
+        mentoringIntro: { visible: false },
+      });
+      mockApis(detailData);
+      renderDetail();
+      expect(await screen.findByText('멘토 자기소개 본문')).toBeInTheDocument();
+      expect(screen.queryByText(PAIN)).not.toBeInTheDocument();
+      expect(screen.queryByText(INTRO)).not.toBeInTheDocument();
     });
   });
 

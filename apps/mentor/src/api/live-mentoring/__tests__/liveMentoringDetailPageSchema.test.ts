@@ -197,6 +197,19 @@ describe('자유 입력란 (LC-3494) — 어드민만 편집', () => {
     expect(parsed.freeContent).toEqual(FREE_CONTENT);
   });
 
+  it('여러 건과 소개 노출도 받아 두되 저장 payload 에는 넣지 않는다 (LC-3787)', () => {
+    const parsed = liveMentoringDetailPageSchema.parse({
+      ...DETAIL_PAGE_RESPONSE,
+      freeContents: [FREE_CONTENT],
+      mentoringIntro: { visible: false },
+    });
+    expect(parsed.freeContents).toEqual([FREE_CONTENT]);
+    expect(parsed.mentoringIntro).toEqual({ visible: false });
+    const payload = toTemplateUpdatePayload(parsed);
+    expect(payload).not.toHaveProperty('freeContents');
+    expect(payload).not.toHaveProperty('mentoringIntro');
+  });
+
   it('응답에 없어도 파싱한다', () => {
     const parsed = liveMentoringDetailPageSchema.parse(DETAIL_PAGE_RESPONSE);
     expect(parsed.freeContent).toBeUndefined();

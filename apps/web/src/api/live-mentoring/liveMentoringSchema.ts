@@ -154,6 +154,15 @@ export type LiveMentoringFreeContentPosition = z.infer<
   typeof liveMentoringFreeContentPositionSchema
 >;
 
+const liveMentoringFreeContentSchema = z.object({
+  visible: z.boolean(),
+  content: z.string().nullable(),
+  position: liveMentoringFreeContentPositionSchema.nullable(),
+});
+export type LiveMentoringFreeContent = z.infer<
+  typeof liveMentoringFreeContentSchema
+>;
+
 /**
  * 상세 페이지 템플릿 — 멘토가 상세 페이지 설정에서 편집한 시안 1~5번 섹션 + 고정 섹션.
  * mentor 앱(`apps/mentor/src/api/live-mentoring/liveMentoringSchema.ts`)과 **동일 형태**여야
@@ -232,13 +241,14 @@ export const liveMentoringTemplateSchema = z.object({
    * 자유 입력란 — 어드민만 편집한다(LC-3494). `content` 는 Lexical JSON 이고, 꺼져 있으면
    * 공개 응답에서 null 이다. 서버 배포 전 응답에는 없으므로 nullish.
    */
-  freeContent: z
-    .object({
-      visible: z.boolean(),
-      content: z.string().nullable(),
-      position: liveMentoringFreeContentPositionSchema.nullable(),
-    })
-    .nullish(),
+  freeContent: liveMentoringFreeContentSchema.nullish(),
+  /**
+   * 자유 입력란 여러 건(LC-3787). 같은 위치면 이 순서대로 그린다. 이 값이 있으면 위의
+   * `freeContent`(첫 항목과 같다)는 보지 않는다. 서버 배포 전 응답에는 없으므로 nullish.
+   */
+  freeContents: z.array(liveMentoringFreeContentSchema).nullish(),
+  /** 고정 소개 영역(0-2·0-3)의 노출. 어드민만 바꾼다(LC-3787). 없으면 켠 것으로 본다 */
+  mentoringIntro: z.object({ visible: z.boolean() }).nullish(),
   /*
    * 시안 7(진행 프로세스)·10(FAQ)은 계약에 없다.
    * 멘토가 편집하지 않고 운영 확정 문구라, 서버를 거치지 않고
