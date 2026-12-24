@@ -13,6 +13,7 @@ import { ChallengeContent } from '@/types/interface';
 import { useParams } from 'next/navigation';
 import { useEffect, useMemo } from 'react';
 import { challengeColors } from './challengeColors';
+import { toDetailViewType } from '@/domain/program/challenge/etc-theme/detailViewType';
 import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
 
 const {
@@ -86,7 +87,7 @@ export function useChallengeDetailView(challenge: ChallengeIdPrimitive) {
   const etcPalette = useEtcPalette();
 
   const styles = useMemo(() => {
-    switch (challenge.challengeType) {
+    switch (toDetailViewType(challenge.challengeType)) {
       case CAREER_START:
         return {
           moreReviewMainColor: challengeColors._1A1D5F,

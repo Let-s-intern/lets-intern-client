@@ -1,9 +1,23 @@
 import { Button, TextField } from '@mui/material';
 import { useState } from 'react';
 
+import type { ChallengeType } from '@/schema';
+
 /** 기타 유형 상세의 기본 포인트 컬러. 웹의 challengeColors.F26646 과 같다 */
 const DEFAULT_COLOR = '#F26646';
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
+
+/** 기타와 기타에서 갈라져 나온 구분. 웹의 toDetailViewType 과 같은 목록이다 */
+const THEME_COLOR_TYPES: ChallengeType[] = [
+  'ETC',
+  'INDUSTRY_ANALYSIS',
+  'LETS_RUN',
+  'RETROSPECTIVE',
+];
+
+/** 상세 페이지 포인트 컬러를 지정할 수 있는 구분인지 */
+export const hasChallengeThemeColor = (type?: ChallengeType | null) =>
+  !!type && THEME_COLOR_TYPES.includes(type);
 
 interface Props {
   value?: string;
@@ -11,7 +25,7 @@ interface Props {
   onChange: (value: string | undefined) => void;
 }
 
-/** 기타(ETC) 유형 챌린지 상세 페이지의 포인트 컬러. desc.themeColor 에 저장된다 */
+/** 기타(ETC) 계열 챌린지 상세 페이지의 포인트 컬러. desc.themeColor 에 저장된다 */
 const ChallengeThemeColorField = ({ value, onChange }: Props) => {
   const [text, setText] = useState(value ?? '');
   const isInvalid = text !== '' && !HEX_COLOR.test(text);

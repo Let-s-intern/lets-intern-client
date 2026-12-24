@@ -90,6 +90,9 @@ export const challengeTypeSchema = z.enum([
   'PM',
   'APTITUDE',
   'SNS_CONTENT',
+  'INDUSTRY_ANALYSIS',
+  'LETS_RUN',
+  'RETROSPECTIVE',
 ]);
 
 export type ChallengeType = z.infer<typeof challengeTypeSchema>;
