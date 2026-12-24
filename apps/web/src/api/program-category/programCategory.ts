@@ -83,6 +83,8 @@ const targetSchema = z.object({
   mentorCompany: z.string().nullish(),
   mentorJob: z.string().nullish(),
   categoryIds: z.array(z.number()),
+  // 어드민 노출 순서 (LC-3785). 작을수록 앞, 정하지 않았으면 null. 1:1 LIVE 멘토링은 렛커 픽이 먼저다
+  displayOrder: z.number().nullish(),
 });
 export type ProgramCategoryTarget = z.infer<typeof targetSchema>;
 

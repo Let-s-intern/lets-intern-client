@@ -95,6 +95,27 @@ describe('전체 프로그램 목록', () => {
     expect(getRecruitStatus(upcoming, now)).toBe('UPCOMING');
   });
 
+  it('어드민에서 정한 카드가 모집 상태보다 먼저 오고, 마감되면 정했어도 맨 뒤다', () => {
+    const now = dayjs('2026-11-20T12:00:00');
+    const make = (
+      targetId: number,
+      beginning: string,
+      deadline: string,
+      displayOrder: number | null,
+    ) => target('CHALLENGE', { targetId, beginning, deadline, displayOrder });
+    const result = filterCatalogTargets(
+      [
+        make(1, '2026-11-01T00:00:00', '2026-11-30T00:00:00', null),
+        make(2, '2026-10-01T00:00:00', '2026-10-30T00:00:00', 0),
+        make(3, '2026-11-01T00:00:00', '2026-11-30T00:00:00', 2),
+        make(4, '2026-12-01T00:00:00', '2026-12-30T00:00:00', 1),
+      ],
+      'CHALLENGE',
+      now,
+    );
+    expect(result.map((t) => t.targetId)).toEqual([4, 3, 1, 2]);
+  });
+
   it('블로그·무료 자료집은 어떤 유형을 골라도 안 나온다', () => {
     for (const hidden of ['BLOG', 'MAGNET'] as const) {
       expect(filterCatalogTargets([target(hidden)], hidden, now)).toEqual([]);
