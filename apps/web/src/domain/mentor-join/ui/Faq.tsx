@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { KAKAO_CHAT_URL } from '../data/links';
+import ReopenNotice from './ReopenNotice';
 
 type FaqItem = { question: string; answer: string };
 
@@ -83,7 +83,7 @@ const FAQ_TABS: { label: string; items: FaqItem[] }[] = [
       {
         question: '궁금한 점은 어디로 문의하면 되나요?',
         answer:
-          "아래 '1:1 채팅 문의하기'를 눌러 카카오톡 오픈채팅으로 편하게 문의해주세요.",
+          '멘토 모집은 1월에 다시 오픈될 예정이에요. 그 전에 궁금한 점은 official@letscareer.co.kr로 문의해주세요.',
       },
     ],
   },
@@ -162,16 +162,7 @@ export function Faq() {
         <p className="text-lg font-semibold leading-[1.4] text-[#5c5f66] sm:text-xl">
           아직 궁금증이 풀리지 않았다면?
         </p>
-        <a
-          href={KAKAO_CHAT_URL}
-          data-track-target="inquiry"
-          data-track-location="faq"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-12 items-center justify-center rounded-[8px] border border-[#cfcfcf] bg-white px-6 text-base font-medium leading-[1.45] text-[#3e4148] hover:bg-zinc-50 sm:h-14 sm:text-lg"
-        >
-          1:1 채팅 문의하기
-        </a>
+        <ReopenNotice className="h-12 rounded-[8px] px-6 text-base font-medium leading-[1.45] sm:h-14 sm:text-lg" />
       </div>
     </div>
   );

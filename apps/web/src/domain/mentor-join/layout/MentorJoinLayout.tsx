@@ -12,6 +12,7 @@ import {
   MENTOR_APPLY_STATUS_PATH,
   MENTOR_JOIN_PATH,
 } from '../data/links';
+import ReopenNotice from '../ui/ReopenNotice';
 
 /** 멘토 모집 랜딩·신청서·현황 조회를 감싸는 경로인지 */
 export const isMentorJoinPath = (pathname: string) =>
@@ -76,14 +77,8 @@ function MentorJoinHeader() {
             >
               신청 현황 조회
             </Link>
-            <Link
-              href={MENTOR_APPLY_PATH}
-              data-track-target="apply"
-              data-track-location="header"
-              className="rounded-[6px] bg-[#4d55f5] px-2.5 py-2 font-semibold text-white hover:bg-[#3a41d6] sm:px-3"
-            >
-              신청하기
-            </Link>
+            {/* 좁은 화면에서는 문구가 로고를 밀어내므로 숨긴다. 랜딩은 하단 고정 바가 같은 안내를 한다 */}
+            <ReopenNotice className="hidden rounded-[6px] px-3 py-2 font-semibold sm:block" />
           </div>
         )}
       </nav>

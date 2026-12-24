@@ -72,7 +72,7 @@ describe('MentorApplyStatusPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('회원 신청이 없으면 안내와 신청하기 버튼을 보인다', async () => {
+  it('회원 신청이 없으면 안내와 눌리지 않는 재오픈 버튼을 보인다', async () => {
     authState = { isInitialized: true, isLoggedIn: true };
     get.mockResolvedValue({ data: { data: { applicationList: [] } } });
     renderPage();
@@ -80,10 +80,12 @@ describe('MentorApplyStatusPage', () => {
     expect(
       await screen.findByText('아직 신청한 내역이 없습니다.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '신청하기' })).toHaveAttribute(
-      'href',
-      '/mentor-apply',
-    );
+    expect(
+      screen.getByRole('button', { name: '1월에 다시 오픈될 예정이에요' }),
+    ).toBeDisabled();
+    expect(
+      screen.queryByRole('link', { name: '신청하기' }),
+    ).not.toBeInTheDocument();
   });
 
   it('로그인 상태를 복원하기 전에는 폼도 목록도 그리지 않는다', () => {

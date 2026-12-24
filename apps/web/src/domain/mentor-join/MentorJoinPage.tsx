@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ChallengeShowcase } from './ui/ChallengeShowcase';
 import { ProgramScroller } from './ui/ProgramScroller';
 import { Faq } from './ui/Faq';
+import ReopenNotice from './ui/ReopenNotice';
 import MentorJoinClickTracker from './ui/MentorJoinClickTracker';
 import {
   featuredSeminarPreview,
@@ -423,19 +424,6 @@ function Lines({ lines }: { lines: ReactNode[] }) {
       {line}
     </span>
   ));
-}
-
-/** 모집을 쉬는 동안 신청·문의 버튼 자리에 두는, 눌리지 않는 안내 버튼 */
-function ReopenNotice({ className }: { className: string }) {
-  return (
-    <button
-      type="button"
-      disabled
-      className={`cursor-not-allowed whitespace-nowrap bg-[#cfcfcf] text-center text-[#4c4f56] ${className}`}
-    >
-      1월에 다시 오픈될 예정이에요
-    </button>
-  );
 }
 
 export default function MentorJoinPage() {
