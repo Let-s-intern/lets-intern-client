@@ -124,8 +124,10 @@ const ProgramBestReviewSection = ({
           </div>
         </div>
       </div>
-      {/* 데스크탑: 3개 고정 */}
-      <div className="mx-auto hidden w-full max-w-[1160px] gap-3 px-10 md:flex lg:px-0">
+      {/* 데스크탑: 3개 고정. 챌린지는 1025px 이상에서 신청 패널 때문에 본문이 좁아 세로로 쌓는다 */}
+      <div
+        className={`mx-auto hidden w-full max-w-[1160px] gap-3 px-10 md:flex lg:px-0 ${type === 'challenge' ? 'min-[1025px]:flex-col min-[1025px]:px-8' : ''}`}
+      >
         {reviews.slice(0, 3).map((review, index) => (
           <ProgramDetailReviewItem
             key={index}
@@ -135,6 +137,7 @@ const ProgramBestReviewSection = ({
             bgColor={
               type === 'challenge' ? styles.primaryLightColor : '#edeefe'
             }
+            stacked={type === 'challenge'}
           />
         ))}
       </div>
