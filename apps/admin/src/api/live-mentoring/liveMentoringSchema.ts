@@ -266,6 +266,27 @@ export type AdminLiveMentoringParticipantList = z.infer<
 >;
 
 /**
+ * 하루치 결제와 환불 — 서버 `LiveMentoringDailySalesVo`.
+ *
+ * 결제는 결제한 날, 환불은 환불한 날에 잡힌다. 0원 결제는 건수에 들어가지 않는다.
+ */
+export const adminLiveMentoringDailySalesSchema = z.object({
+  date: z.string(),
+  paidAmount: z.number(),
+  paidCount: z.number(),
+  refundAmount: z.number(),
+  refundCount: z.number(),
+});
+export type AdminLiveMentoringDailySales = z.infer<
+  typeof adminLiveMentoringDailySalesSchema
+>;
+
+/** 거래가 있던 날만 날짜 오름차순으로 온다. */
+export const adminLiveMentoringSalesSchema = z.object({
+  dailySalesList: z.array(adminLiveMentoringDailySalesSchema),
+});
+
+/**
  * 멘토 상품 설정 — `GET`/`PUT /admin/live-mentoring/mentors/{mentorId}/settings`.
  *
  * 멘토 앱 설정 화면과 같은 응답(`GetLiveMentoringSettingsResponseDto`)이다. 어드민 다이얼로그가

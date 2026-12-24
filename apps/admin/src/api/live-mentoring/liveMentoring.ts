@@ -6,6 +6,7 @@ import {
   adminLiveMentoringListSchema,
   adminLiveMentoringParticipantListSchema,
   adminLiveMentoringReservationListSchema,
+  adminLiveMentoringSalesSchema,
   adminLiveMentoringSettingsSchema,
   type AdminLiveMentoringSettingsInput,
   type AdminLiveMentoringSlotInput,
@@ -279,6 +280,25 @@ export const useAdminLiveMentoringParticipantsQuery = ({
         params: mentorId != null ? { mentorId, page, size } : { page, size },
       });
       return adminLiveMentoringParticipantListSchema.parse(res.data.data);
+    },
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const ADMIN_LIVE_MENTORING_SALES_QUERY_KEY = [
+  'adminLiveMentoring',
+  'sales',
+] as const;
+
+/** GET /admin/live-mentoring/sales — 전체 기간의 일별 매출. mentorId 를 주면 그 멘토 건만. */
+export const useAdminLiveMentoringSalesQuery = (mentorId?: number) => {
+  return useQuery({
+    queryKey: [...ADMIN_LIVE_MENTORING_SALES_QUERY_KEY, { mentorId }],
+    queryFn: async () => {
+      const res = await axios.get(`${ADMIN_PATH}/sales`, {
+        params: mentorId != null ? { mentorId } : {},
+      });
+      return adminLiveMentoringSalesSchema.parse(res.data.data);
     },
     refetchOnWindowFocus: false,
   });
