@@ -21,7 +21,7 @@ const MentoringCurationSection = () => {
   if (!curation || items.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-5 rounded-md border border-primary-20 bg-primary-5 px-5 py-6 md:mb-12 md:gap-8 md:px-8 md:py-8">
+    <section className="flex flex-col gap-5 rounded-md border border-primary-20 bg-primary-5 px-5 py-6 md:gap-8 md:px-8 md:py-8">
       <h2 className="text-small18 font-semibold text-neutral-0 md:text-small20">
         {curation.curationInfo.title}
       </h2>

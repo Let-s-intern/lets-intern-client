@@ -2,10 +2,7 @@
 
 import { useState } from 'react';
 
-import {
-  type LiveMentorSort,
-  useLiveMentorInfiniteListQuery,
-} from '@/api/live-mentoring/liveMentoring';
+import { useLiveMentorInfiniteListQuery } from '@/api/live-mentoring/liveMentoring';
 import type { LiveMentoringCategory } from '@/api/live-mentoring/liveMentoringSchema';
 import { useFilterProgramCategoryGroupsQuery } from '@/api/program-category/programCategory';
 import AiChat from '@/domain/ai-chat/AiChat';
@@ -14,7 +11,6 @@ import LoadMoreSentinel from './LoadMoreSentinel';
 import MentorCard from './MentorCard';
 import MentoringCurationSection from './MentoringCurationSection';
 import { resolveMentoringKeywords } from './mentoringKeywords';
-import SortSelect from './SortSelect';
 
 /** 탐색 입력창 아래 예시 질문 */
 const AI_SUGGESTIONS = [
@@ -27,11 +23,10 @@ const AI_SUGGESTIONS = [
  * 1대1 라이브 멘토링 카탈로그 (PRD §5 S1).
  *
  * 프로그램 목록의 `catalog=mentoring` 탭 본문으로 렌더된다.
- * 좌측 멘토링 전용 필터 + 그리드 + 정렬. 12개씩 무한 스크롤로 이어 붙인다.
+ * 좌측 멘토링 전용 필터 + 그리드. 최신순으로 12개씩 무한 스크롤로 이어 붙인다.
  */
 const LiveMentoringListPage = () => {
   const [categories, setCategories] = useState<LiveMentoringCategory[]>([]);
-  const [sort, setSort] = useState<LiveMentorSort>('LATEST');
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
 
   const { data: categoryGroups } = useFilterProgramCategoryGroupsQuery();
@@ -48,7 +43,11 @@ const LiveMentoringListPage = () => {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-  } = useLiveMentorInfiniteListQuery({ categories, sort, programCategoryIds });
+  } = useLiveMentorInfiniteListQuery({
+    categories,
+    sort: 'LATEST',
+    programCategoryIds,
+  });
   const openings = data?.pages.flatMap((page) => page.openingList) ?? [];
 
   const handleToggleCategory = (category: LiveMentoringCategory) => {
@@ -63,10 +62,6 @@ const LiveMentoringListPage = () => {
     setSelectedKeywords((prev) =>
       prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
     );
-  };
-
-  const handleSortChange = (next: LiveMentorSort) => {
-    setSort(next);
   };
 
   return (
@@ -97,10 +92,6 @@ const LiveMentoringListPage = () => {
 
         <main className="flex min-w-0 flex-1 flex-col gap-5 md:gap-6">
           <MentoringCurationSection />
-          <div className="flex items-center justify-end">
-            <SortSelect value={sort} onChange={handleSortChange} />
-          </div>
-
           {isError ? (
             <p className="py-20 text-center text-neutral-40">
               멘토 목록을 불러오지 못했습니다.
