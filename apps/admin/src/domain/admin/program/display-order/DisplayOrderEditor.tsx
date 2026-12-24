@@ -37,10 +37,10 @@ const CardRow = ({
         <img
           src={card.thumbnail}
           alt=""
-          className="h-9 w-12 shrink-0 rounded object-cover"
+          className="rounded h-9 w-12 shrink-0 object-cover"
         />
       ) : (
-        <div className="h-9 w-12 shrink-0 rounded bg-neutral-90" />
+        <div className="rounded h-9 w-12 shrink-0 bg-neutral-90" />
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm text-neutral-10">
