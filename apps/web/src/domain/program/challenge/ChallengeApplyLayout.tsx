@@ -37,7 +37,9 @@ const ChallengeApplyLayout = ({
       </div>
       {showPanel ? (
         <div className="mx-auto flex w-full max-w-[1160px] min-[1025px]:gap-8 min-[1025px]:px-10 xl:px-0">
-          <div className="min-w-0 flex-1">{children}</div>
+          <div className="min-w-0 flex-1 min-[1025px]:break-keep min-[1025px]:[overflow-wrap:break-word]">
+            {children}
+          </div>
           <div className="hidden w-[320px] shrink-0 pt-28 min-[1025px]:block">
             <FollowApplyPanel
               challenge={challengeTransformed}
