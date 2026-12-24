@@ -10,6 +10,8 @@ process.env.NEXT_PUBLIC_API_BASE_PATH ??= 'https://api.example.com';
 process.env.NEXT_PUBLIC_SERVER_API ??= 'https://api.example.com/v1';
 process.env.NEXT_PUBLIC_SERVER_API_V2 ??= 'https://api.example.com/v2';
 process.env.NEXT_PUBLIC_SERVER_API_V3 ??= 'https://api.example.com/v3';
+// 비면 멤버십 결제 버튼이 '출시 전' 으로 잠겨, .env.local 이 없는 워크트리와 CI 에서만 실패한다.
+process.env.NEXT_PUBLIC_MEMBERSHIP_CHALLENGE_ID ??= '1';
 
 const nextJest = require('next/jest.js');
 

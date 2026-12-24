@@ -169,16 +169,16 @@ describe('MentoringSection 구간 분류', () => {
 });
 
 /*
-  ApplicationCategory 는 커리어 성장 위젯도 함께 쓴다. 멘토링 탭은 프로그램 바로
-  오른쪽이고(LC-3301), 기존 탭을 지우면 그쪽이 회귀한다.
+  ApplicationCategory 는 커리어 성장 위젯도 함께 쓴다. 기존 탭을 지우면 그쪽이 회귀한다.
 */
 describe('신청현황 탭 구성', () => {
-  it('멘토링 탭은 프로그램 바로 오른쪽이다', () => {
+  it('전체, 프로그램, 올인원패스, 멘토링 순서로 시작한다', () => {
     const values = APPLICATION_CATEGORY_OPTIONS.map((option) => option.value);
-    expect(values.slice(0, 3)).toEqual([
+    expect(values.slice(0, 4)).toEqual([
+      'ALL',
       'PROGRAM',
+      'MEMBERSHIP',
       'MENTORING',
-      'LIBRARY',
     ] satisfies ApplicationCategory[]);
   });
 

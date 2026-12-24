@@ -1,3 +1,10 @@
+// `@letscareer/api` 의 import.meta 를 jest 가 파싱하지 못한다. 여기서는 옵션 모양만 본다
+jest.mock('@letscareer/api', () => ({
+  createDefaultAxios: jest.fn(() => ({})),
+  createV2Axios: jest.fn(() => ({})),
+  fetchJson: jest.fn(),
+}));
+
 import {
   BlogType,
   blogBannerListQueryOptions,
