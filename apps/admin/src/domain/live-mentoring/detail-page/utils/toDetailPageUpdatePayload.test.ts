@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { AdminLiveMentoringDetailPageUpdate } from '@/api/live-mentoring/liveMentoringDetailPageSchema';
-
 import {
+  type DetailPageForm,
   findDetailPageBlock,
   toDetailPageForm,
   toDetailPageUpdatePayload,
@@ -11,7 +10,7 @@ import {
 
 const EMBED = 'https://www.youtube.com/embed/rlmvx1Ayg0s';
 
-const base = (): AdminLiveMentoringDetailPageUpdate => ({
+const base = (): DetailPageForm => ({
   hero: { bullets: ['첫 불릿'] },
   mentoringTypes: {
     title: '유형 제목',
@@ -52,11 +51,15 @@ const base = (): AdminLiveMentoringDetailPageUpdate => ({
     ],
   },
   reviews: { visible: true, selectedReviewIds: [3] },
-  freeContent: {
-    visible: true,
-    content: '{"root":{}}',
-    position: 'AFTER_STRATEGY',
-  },
+  freeContents: [
+    {
+      uid: 'saved-0',
+      visible: true,
+      content: '{"root":{}}',
+      position: 'AFTER_STRATEGY',
+    },
+  ],
+  mentoringIntro: { visible: false },
 });
 
 describe('toYoutubeEmbedUrl', () => {
@@ -133,12 +136,12 @@ describe('toDetailPageUpdatePayload', () => {
     expect(toDetailPageUpdatePayload(form).strategy.title).toBe('');
   });
 
-  it('자유 입력란은 항상 함께 보낸다', () => {
-    expect(toDetailPageUpdatePayload(base()).freeContent).toEqual({
-      visible: true,
-      content: '{"root":{}}',
-      position: 'AFTER_STRATEGY',
-    });
+  it('자유 입력란 목록은 화면용 uid 를 떼고, 소개 노출과 함께 보낸다', () => {
+    const payload = toDetailPageUpdatePayload(base());
+    expect(payload.freeContents).toEqual([
+      { visible: true, content: '{"root":{}}', position: 'AFTER_STRATEGY' },
+    ]);
+    expect(payload.mentoringIntro).toEqual({ visible: false });
   });
 
   it('후기 선택 목록은 그대로 돌려보낸다', () => {
@@ -176,25 +179,27 @@ describe('findDetailPageBlock', () => {
 });
 
 describe('toDetailPageForm', () => {
-  it('자유 입력란이 없는 응답은 꺼진 빈 입력란·기본 위치로 채운다', () => {
-    const { freeContent: _, ...withoutFreeContent } = base();
-    expect(toDetailPageForm(withoutFreeContent).freeContent).toEqual({
-      visible: false,
-      content: null,
-      position: 'AFTER_MENTORING_TYPES',
-    });
+  it('목록과 소개 노출이 없는 응답은 빈 목록과 켬으로 채운다', () => {
+    const { freeContents: _, mentoringIntro: __, ...rest } = base();
+    const form = toDetailPageForm(rest);
+    expect(form.freeContents).toEqual([]);
+    expect(form.mentoringIntro).toEqual({ visible: true });
   });
 
-  it('위치가 null 이면 기본 위치로, 나머지는 응답 값을 쓴다', () => {
+  it('자유 입력란을 페이지에 보이는 순서로 정렬하고 같은 위치는 순서를 지킨다', () => {
     const form = toDetailPageForm({
       ...base(),
-      freeContent: { visible: true, content: 'X', position: null },
+      freeContents: [
+        { visible: true, content: 'A', position: 'AFTER_PLAN' },
+        { visible: true, content: 'B', position: 'AFTER_INTRO' },
+        { visible: true, content: 'C', position: 'AFTER_PLAN' },
+      ],
     });
-    expect(form.freeContent).toEqual({
-      visible: true,
-      content: 'X',
-      position: 'AFTER_MENTORING_TYPES',
-    });
+    expect(form.freeContents.map((item) => item.content)).toEqual([
+      'B',
+      'A',
+      'C',
+    ]);
   });
 
   it('읽기 전용 값은 폼에 넣지 않는다', () => {

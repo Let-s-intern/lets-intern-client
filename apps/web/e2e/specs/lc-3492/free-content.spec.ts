@@ -72,6 +72,7 @@ test.describe('LC-3492 자유 입력란', () => {
         if (title.trim() && subtitle.trim()) await editor.setVisible(true);
         else flow.note('전략 제목·설명이 비어 전략 노출을 켜지 않음');
         await editor.openTab('자유 입력란');
+        await editor.ensureFreeContent();
         await editor.setVisible(true);
         await editor.selectFreeContentPosition('취업 성공 전략 뒤');
         await editor.writeFreeContent(text);

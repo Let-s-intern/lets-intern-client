@@ -5,18 +5,19 @@ import {
   useAdminLiveMentoringDetailPageQuery,
   useUpdateAdminLiveMentoringDetailPageMutation,
 } from '@/api/live-mentoring/liveMentoringDetailPage';
-import type { AdminLiveMentoringDetailPageUpdate } from '@/api/live-mentoring/liveMentoringDetailPageSchema';
 import { twMerge } from '@/lib/twMerge';
 
 import { publicDetailUrl } from '../constants';
 import FreeContentField from './ui/FreeContentField';
 import HeroField from './ui/HeroField';
+import MentoringIntroField from './ui/MentoringIntroField';
 import MentoringTypesField from './ui/MentoringTypesField';
 import ResultsField from './ui/ResultsField';
 import ReviewsVisibleField from './ui/ReviewsVisibleField';
 import StrategyField from './ui/StrategyField';
 import VideoField from './ui/VideoField';
 import {
+  type DetailPageForm,
   findDetailPageBlock,
   toDetailPageForm,
   toDetailPageUpdatePayload,
@@ -24,6 +25,7 @@ import {
 
 type TabId =
   | 'hero'
+  | 'mentoringIntro'
   | 'mentoringTypes'
   | 'strategy'
   | 'video'
@@ -33,6 +35,7 @@ type TabId =
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'hero', label: '핵심 소개' },
+  { id: 'mentoringIntro', label: '멘토링 소개' },
   { id: 'mentoringTypes', label: '멘토링 유형' },
   { id: 'strategy', label: '취업 성공 전략' },
   { id: 'video', label: '소개 영상' },
@@ -65,11 +68,8 @@ export default function AdminLiveMentoringDetailPageEditor({
   const { mutate: save, isPending: isSaving } =
     useUpdateAdminLiveMentoringDetailPageMutation(mentorId);
 
-  const [form, setForm] = useState<AdminLiveMentoringDetailPageUpdate | null>(
-    null,
-  );
-  const [original, setOriginal] =
-    useState<AdminLiveMentoringDetailPageUpdate | null>(null);
+  const [form, setForm] = useState<DetailPageForm | null>(null);
+  const [original, setOriginal] = useState<DetailPageForm | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('hero');
   const [message, setMessage] = useState<Message>(null);
   // 자유 입력란 에디터는 비제어라, 폼을 통째로 바꿀 때(불러오기·취소) 이 값을 올려 다시 마운트한다
@@ -115,7 +115,7 @@ export default function AdminLiveMentoringDetailPageEditor({
     );
   }
 
-  const patch = (partial: Partial<AdminLiveMentoringDetailPageUpdate>) =>
+  const patch = (partial: Partial<DetailPageForm>) =>
     setForm((prev) => (prev ? { ...prev, ...partial } : prev));
 
   const handleSave = () => {
@@ -192,6 +192,11 @@ export default function AdminLiveMentoringDetailPageEditor({
       <div className="max-w-3xl rounded-lg border border-neutral-80 p-6">
         {activeTab === 'hero' ? (
           <HeroField value={form.hero} onChange={(hero) => patch({ hero })} />
+        ) : activeTab === 'mentoringIntro' ? (
+          <MentoringIntroField
+            value={form.mentoringIntro}
+            onChange={(mentoringIntro) => patch({ mentoringIntro })}
+          />
         ) : activeTab === 'mentoringTypes' ? (
           <MentoringTypesField
             value={form.mentoringTypes}
@@ -219,9 +224,9 @@ export default function AdminLiveMentoringDetailPageEditor({
           />
         ) : (
           <FreeContentField
-            key={formVersion}
-            value={form.freeContent}
-            onChange={(freeContent) => patch({ freeContent })}
+            formVersion={formVersion}
+            value={form.freeContents}
+            onChange={(freeContents) => patch({ freeContents })}
           />
         )}
       </div>

@@ -37,6 +37,12 @@ export class AdminLiveMentoringDetailPageEditPage extends BasePage {
       .setChecked(visible);
   }
 
+  /** 자유 입력란이 하나도 없으면 하나 만든다 */
+  async ensureFreeContent(): Promise<void> {
+    if (await this.page.getByRole('combobox').count()) return;
+    await this.page.getByRole('button', { name: '자유 입력란 추가' }).click();
+  }
+
   /** 자유 입력란 위치. 드롭다운에 보이는 이름으로 고른다(예: 「취업 성공 전략 뒤」) */
   async selectFreeContentPosition(label: string): Promise<void> {
     await this.page.getByRole('combobox').click();

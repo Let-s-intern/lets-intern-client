@@ -4,29 +4,39 @@ import {
   adminLiveMentoringDetailPageUpdateSchema,
 } from '@/api/live-mentoring/liveMentoringDetailPageSchema';
 
+import { type FreeContentItem, sortFreeContents } from './freeContents';
+
 /*
  * 멘토 앱 상세페이지 저장(`apps/mentor/src/pages/live-mentoring/settings/` 의 `saveTemplate`,
  * `hiddenSectionPayload.ts`, `autosaveGate.ts`)과 같은 결과를 내야 한다. 앱 간 공유가 금지라 옮겨 왔다.
  * 멘토 앱 규칙이 바뀌면 여기도 같이 고친다.
  */
 
+/** 편집 폼. 자유 입력란에 화면용 `uid` 가 붙는 것 말고는 PUT 본문과 같다 */
+export type DetailPageForm = Omit<
+  AdminLiveMentoringDetailPageUpdate,
+  'freeContents'
+> & { freeContents: FreeContentItem[] };
+
 const isBlank = (value: string | null | undefined) => !value?.trim();
 
 /**
  * 조회 응답 → 편집 폼. 편집 영역만 떼어 낸다.
- * 자유 입력란이 아직 없으면(서버 배포 전, 저장한 적 없음) 꺼진 빈 입력란·기본 위치로 시작한다.
+ * 서버 배포 전 응답에는 자유 입력란 목록과 소개 노출이 없다. 빈 목록과 켬으로 시작한다.
  */
 export const toDetailPageForm = (
   data: AdminLiveMentoringDetailPage,
-): AdminLiveMentoringDetailPageUpdate => ({
+): DetailPageForm => ({
   ...adminLiveMentoringDetailPageUpdateSchema
-    .omit({ freeContent: true })
+    .omit({ freeContents: true, mentoringIntro: true })
     .parse(data),
-  freeContent: {
-    visible: data.freeContent?.visible ?? false,
-    content: data.freeContent?.content ?? null,
-    position: data.freeContent?.position ?? 'AFTER_MENTORING_TYPES',
-  },
+  freeContents: sortFreeContents(
+    (data.freeContents ?? []).map((item, i) => ({
+      ...item,
+      uid: `saved-${i}`,
+    })),
+  ),
+  mentoringIntro: data.mentoringIntro ?? { visible: true },
 });
 
 /**
@@ -70,9 +80,7 @@ export const toYoutubeEmbedUrl = (input: string): string | null => {
  *
  * 서버는 켜 둔 섹션의 제목·설명이 비면 400 이다. 꺼 둔 섹션은 검사하지 않는다(LC-3289).
  */
-export const findDetailPageBlock = (
-  form: AdminLiveMentoringDetailPageUpdate,
-): string | null => {
+export const findDetailPageBlock = (form: DetailPageForm): string | null => {
   const { mentoringTypes, strategy, video, results } = form;
 
   if (isBlank(mentoringTypes.title) || isBlank(mentoringTypes.subtitle))
@@ -113,7 +121,7 @@ export const findDetailPageBlock = (
  * 보게 되면서(LC-3289) 걷어냈다.
  */
 export const toDetailPageUpdatePayload = (
-  form: AdminLiveMentoringDetailPageUpdate,
+  form: DetailPageForm,
 ): AdminLiveMentoringDetailPageUpdate => {
   const {
     hero,
@@ -122,7 +130,8 @@ export const toDetailPageUpdatePayload = (
     video,
     results,
     reviews,
-    freeContent,
+    freeContents,
+    mentoringIntro,
   } = form;
 
   const videoUrl = video.videoUrl?.trim()
@@ -167,6 +176,11 @@ export const toDetailPageUpdatePayload = (
         .filter((item) => item.beforeCaption && item.afterCaption),
     },
     reviews,
-    freeContent,
+    freeContents: freeContents.map(({ visible, content, position }) => ({
+      visible,
+      content,
+      position,
+    })),
+    mentoringIntro,
   };
 };

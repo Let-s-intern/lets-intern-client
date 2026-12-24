@@ -100,7 +100,7 @@ const TAB_ENTRIES: SearchEntry[] = [
     label: '상세페이지',
     path: '/live-mentoring?tab=detailPage',
     parents: ['프로그램 관리', '1:1 LIVE 멘토링'],
-    keywords: ['상세 페이지 수정', '자유 입력란'],
+    keywords: ['상세 페이지 수정', '자유 입력란', '멘토링 소개 노출'],
   },
   {
     label: '신청 현황',
