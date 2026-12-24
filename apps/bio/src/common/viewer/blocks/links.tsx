@@ -47,7 +47,7 @@ function Details({
           {data.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-[4px] px-1.5 py-0.5 text-[11px] font-bold"
+              className="bio-tag rounded-[4px] px-1.5 py-0.5 text-[11px] font-bold"
               style={{
                 background: 'var(--btn)',
                 color: 'var(--on-btn)',
@@ -111,6 +111,7 @@ function RowCard({
   large?: boolean;
 }) {
   const action = useActionClass();
+  const { depth } = useViewer().design;
   return (
     <TrackedLink
       url={data.url}
@@ -135,7 +136,13 @@ function RowCard({
       <div className={clsx('min-w-0 flex-1', !data.image && 'px-2')}>
         <Details data={data} center={!data.image} />
       </div>
-      {data.image && !large && <span className="w-[20px] shrink-0" />}
+      {data.image &&
+        !large &&
+        (depth ? (
+          <ChevronRight size={20} className="shrink-0 opacity-40" />
+        ) : (
+          <span className="w-[20px] shrink-0" />
+        ))}
     </TrackedLink>
   );
 }
@@ -160,7 +167,7 @@ function ImageCard({
       url={data.url}
       blockId={blockId}
       item={item}
-      className={clsx('bio-card block w-full', action)}
+      className={clsx('bio-card bio-split block w-full', action)}
       style={cardStyle}
     >
       {data.image ? (
@@ -169,7 +176,7 @@ function ImageCard({
         <div className={clsx('w-full bg-black/5', ratio ?? 'aspect-[16/9]')} />
       )}
       {large ? (
-        <div className="flex items-center gap-3 px-[18px] py-4">
+        <div className="bio-fill flex items-center gap-3 px-[18px] py-4">
           <div className="min-w-0 flex-1">
             <Details data={data} large />
           </div>
@@ -183,7 +190,7 @@ function ImageCard({
           </span>
         </div>
       ) : (
-        <div className="p-3">
+        <div className="bio-fill p-3">
           <Details data={data} />
         </div>
       )}

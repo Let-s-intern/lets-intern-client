@@ -81,6 +81,248 @@
   filter: brightness(1.08);
   box-shadow: 0 0 18px var(--btn);
 }
+/* 버튼색으로 채우는 액션. 카드 배경과 내용 사이에 색을 깐다 */
+@property --bio-w1 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 200%;
+}
+@property --bio-w2 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 200%;
+}
+@property --bio-w3 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 200%;
+}
+@property --bio-w4 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 200%;
+}
+.bio-button {
+  --fill: var(--on-btn);
+  --on-fill: var(--btn);
+}
+.bio-paint {
+  isolation: isolate;
+  transition: color 0.5s;
+}
+/* 이미지가 있는 카드는 아래 글자 칸만 채운다 */
+.bio-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bio-paint.bio-split::after {
+  content: none;
+}
+.bio-paint::after,
+.bio-paint .bio-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--fill);
+  opacity: 1;
+}
+.bio-paint:hover {
+  color: var(--on-fill) !important;
+}
+.bio-paint:hover .text-danger {
+  color: inherit;
+}
+.bio-paint:hover .bio-tag {
+  outline: 1px solid currentColor;
+}
+/* 흰 상자 안의 버튼은 채우면 배경에 묻히므로 윤곽을 남긴다 */
+.bio-button.bio-paint::after {
+  box-shadow: inset 0 0 0 1.5px var(--on-fill);
+}
+/* 물방울 넷이 왼쪽부터 차례로 바닥에서 떠오른다 */
+.bio-act-splash::after,
+.bio-act-splash .bio-fill::after {
+  background:
+    radial-gradient(
+      ellipse 21.25% 85% at 12.5% var(--bio-w1),
+      var(--fill) 99%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 21.25% 85% at 42.5% var(--bio-w2),
+      var(--fill) 99%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 21.25% 85% at 72.5% var(--bio-w3),
+      var(--fill) 99%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 21.25% 85% at 102.5% var(--bio-w4),
+      var(--fill) 99%,
+      transparent
+    );
+  transition:
+    --bio-w1 0.45s,
+    --bio-w2 0.45s 0.08s,
+    --bio-w3 0.45s 0.16s,
+    --bio-w4 0.45s 0.24s;
+}
+.bio-act-splash:hover::after,
+.bio-act-splash:hover .bio-fill::after {
+  --bio-w1: 50%;
+  --bio-w2: 50%;
+  --bio-w3: 50%;
+  --bio-w4: 50%;
+}
+.bio-act-swipe::after,
+.bio-act-swipe .bio-fill::after {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s;
+}
+.bio-act-swipe:hover::after,
+.bio-act-swipe:hover .bio-fill::after {
+  transform: scaleX(1);
+}
+.bio-act-circle::after,
+.bio-act-circle .bio-fill::after {
+  clip-path: circle(0% at 50% 50%);
+  transition: clip-path 0.45s;
+}
+.bio-act-circle:hover::after,
+.bio-act-circle:hover .bio-fill::after {
+  clip-path: circle(75% at 50% 50%);
+}
+.bio-act-rise::after,
+.bio-act-rise .bio-fill::after {
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.35s;
+}
+.bio-act-rise:hover::after,
+.bio-act-rise:hover .bio-fill::after {
+  transform: scaleY(1);
+}
+.bio-act-curtain::after,
+.bio-act-curtain .bio-fill::after {
+  transform: scaleX(0);
+  transition: transform 0.35s;
+}
+.bio-act-curtain:hover::after,
+.bio-act-curtain:hover .bio-fill::after {
+  transform: scaleX(1);
+}
+.bio-act-diagonal::after,
+.bio-act-diagonal .bio-fill::after {
+  clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%);
+  transition: clip-path 0.45s;
+}
+.bio-act-diagonal:hover::after,
+.bio-act-diagonal:hover .bio-fill::after {
+  clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%);
+}
+/* 버튼색을 밝고 어둡게 섞은 띠가 흐른다. 글자가 읽히도록 섞는 양은 적게 둔다 */
+.bio-act-gradient::after,
+.bio-act-gradient .bio-fill::after {
+  background: linear-gradient(
+      100deg,
+      var(--fill),
+      color-mix(in oklch, var(--fill) 78%, #ff5cb0),
+      color-mix(in oklch, var(--fill) 78%, #4d9dff),
+      var(--fill)
+    )
+    0 0 / 300% 100%;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.bio-act-gradient:hover::after,
+.bio-act-gradient:hover .bio-fill::after {
+  opacity: 1;
+  animation: bio-flow 4s linear infinite;
+}
+.bio-act-outline::after {
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--fill);
+  transition: opacity 0.2s;
+}
+.bio-act-outline:hover::after {
+  opacity: 1;
+}
+.bio-act-press:hover {
+  transform: scale(0.97);
+}
+.bio-act-tilt:hover {
+  transform: rotate(-1.5deg) scale(1.01);
+}
+.bio-act-jelly:hover {
+  animation: bio-jelly 0.6s;
+}
+@keyframes bio-flow {
+  to {
+    background-position: -300% 0;
+  }
+}
+@keyframes bio-jelly {
+  30% {
+    transform: scale(1.04, 0.92);
+  }
+  50% {
+    transform: scale(0.97, 1.05);
+  }
+  70% {
+    transform: scale(1.02, 0.97);
+  }
+}
+.bio-act-heartbeat:hover {
+  animation: bio-heartbeat 1.6s ease-in-out infinite;
+}
+.bio-act-rainbow::after {
+  z-index: 1;
+  padding: 3px;
+  border-radius: inherit;
+  background: linear-gradient(
+      90deg,
+      #ff6b6b,
+      #ffd23f,
+      #3ddc97,
+      #4d9dff,
+      #a06bff,
+      #ff6b6b
+    )
+    0 0 / 200% 100%;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.bio-act-rainbow:hover::after {
+  opacity: 1;
+  animation: bio-rainbow 2.5s linear infinite;
+}
+@keyframes bio-heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  12%,
+  28% {
+    transform: scale(1.04);
+  }
+  20% {
+    transform: scale(1);
+  }
+}
+@keyframes bio-rainbow {
+  to {
+    background-position: -200% 0;
+  }
+}
 /* 편집 중인 블럭 테두리 */
 .bio-active {
   position: relative;

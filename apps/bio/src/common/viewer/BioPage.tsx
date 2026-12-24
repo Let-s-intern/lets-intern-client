@@ -8,6 +8,7 @@ import { type Feeds, feedItems, isFeedBlock } from '@/common/doc/feed';
 import { PersonShape } from '@/common/doc/icons';
 import { searchText } from '@/common/doc/label';
 import type { BioDoc, Block, Profile } from '@/common/doc/schema';
+import { currentTab, tabOf, tabPath } from '@/common/doc/tabs';
 import { utmOf } from '@/common/doc/url';
 import { missingReason } from '@/common/doc/visibility';
 import { BackgroundEffect } from './BackgroundEffect';
@@ -17,6 +18,7 @@ import { Img, Sheet, TrackedLink } from './parts';
 import { SharePanel } from './SharePanel';
 import { StickerLayer } from './Sticker';
 import { SubmitForm } from './SubmitForm';
+import { TabBar } from './TabBar';
 import { backgroundOf, fontOf, outerOf, themeVars } from './theme';
 
 type Dialog = 'share' | 'subscribe' | 'proposal' | null;
@@ -52,6 +54,7 @@ function ProfileHeader({
   onProposal: () => void;
 }) {
   const { layout, cover } = profile;
+  const { depth } = useViewer().design;
   return (
     <header className="relative flex flex-col items-center pb-5 text-center">
       {layout === 'backdrop' && (
@@ -91,18 +94,25 @@ function ProfileHeader({
         <Avatar
           profile={profile}
           className={clsx(
-            'relative size-[96px] rounded-[38px]',
-            layout === 'banner'
-              ? '-mt-[74px] ring-4 ring-white'
-              : 'mt-[63px] border border-white/70',
+            'relative size-[96px]',
+            depth ? 'rounded-[28px]' : 'rounded-[38px]',
+            layout === 'banner' ? '-mt-[74px]' : 'mt-[63px]',
+            // 새 디자인은 테두리 없이 평평하게 둔다
+            !depth &&
+              (layout === 'banner'
+                ? 'ring-4 ring-white'
+                : 'border border-white/70'),
           )}
         />
       )}
       {profile.title && (
         <h1
           className={clsx(
-            'relative mt-4 px-5 font-bold',
-            NAME_SIZE[profile.size],
+            'relative mt-4 px-5',
+            depth
+              ? 'text-[26px] font-extrabold leading-tight tracking-[-0.03em]'
+              : 'font-bold',
+            !(depth && profile.size === 'm') && NAME_SIZE[profile.size],
           )}
         >
           {profile.title}
@@ -111,8 +121,11 @@ function ProfileHeader({
       {profile.description && (
         <p
           className={clsx(
-            'relative mt-1.5 whitespace-pre-line px-5',
-            DESCRIPTION_SIZE[profile.size],
+            'relative whitespace-pre-line px-5',
+            depth ? 'mt-2.5 leading-relaxed opacity-65' : 'mt-1.5',
+            depth && profile.size === 'm'
+              ? 'text-[15px]'
+              : DESCRIPTION_SIZE[profile.size],
           )}
         >
           {profile.description}
@@ -122,7 +135,12 @@ function ProfileHeader({
         <button
           type="button"
           onClick={onProposal}
-          className="relative mt-5 flex h-[38px] items-center gap-1 rounded-[14px] bg-white px-3 text-base font-medium text-[#111]"
+          className={clsx(
+            'relative mt-5 flex h-[38px] items-center bg-white text-[#111]',
+            depth
+              ? 'gap-1.5 rounded-full px-4 text-sm font-semibold shadow-[0_4px_14px_rgb(20_30_80/10%)] transition-transform hover:-translate-y-0.5'
+              : 'gap-1 rounded-[14px] px-3 text-base font-medium',
+          )}
         >
           <Mail size={17} strokeWidth={1.8} />{' '}
           {profile.proposalButton || '협업 제안'}
@@ -181,11 +199,15 @@ export interface BioPageProps {
   guestbook: GuestbookEntry[];
   feeds: Feeds;
   track?: (blockId: string, item?: string) => void;
+  /** 처음 보여줄 서브 페이지 */
+  startTab?: string;
   /** 편집기 미리보기 */
   preview?: {
     activeId: string | null;
     onSelect: (id: string) => void;
     onStickerMove: (id: string, x: number, y: number) => void;
+    tab: string;
+    onTab: (id: string) => void;
   };
 }
 
@@ -198,11 +220,14 @@ export function BioPage({
   guestbook,
   feeds,
   track = noop,
+  startTab = '',
   preview,
 }: BioPageProps) {
-  const { profile, design, settings, blocks } = doc;
+  const { profile, design, settings, blocks, tabs } = doc;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState(startTab);
+  const tab = currentTab(tabs, preview ? preview.tab : picked);
   const [closed, setClosed] = useState<string[]>([]);
   const [scrolled, setScrolled] = useState(false);
   const top = useRef<HTMLDivElement>(null);
@@ -251,6 +276,7 @@ export function BioPage({
     (b) =>
       // 미완성 공지는 다른 블럭처럼 목록에 자리만 보여준다
       (b.type !== 'notice' || missingReason(b)) &&
+      tabOf(b, tabs) === tab &&
       (!word || b.type === 'search' || textOf(b).includes(word)),
   );
   const dialogAvatar = (
@@ -402,6 +428,28 @@ export function BioPage({
               {subscribeButton}
             </div>
           )}
+          {tabs.length > 0 && (
+            <TabBar
+              tabs={tabs}
+              value={tab}
+              onChange={(id) => {
+                // 다른 탭에는 검색 칸이 없을 수 있어 찾던 말을 비운다
+                setQuery('');
+                if (preview) {
+                  preview.onTab(id);
+                  return;
+                }
+                setPicked(id);
+                // 다시 불러오지 않고 주소만 바꿔 이 탭을 바로 공유할 수 있게 한다
+                const { pathname } = new URL(url);
+                window.history.replaceState(
+                  null,
+                  '',
+                  `${pathname}${tabPath(tabs, id)}${location.search}`,
+                );
+              }}
+            />
+          )}
           <div
             className={clsx(
               'relative flex flex-col gap-3.5 px-[15px]',
@@ -457,7 +505,11 @@ export function BioPage({
         </Content>
         {dialog === 'share' && (
           <Sheet title="페이지 공유" bare onClose={() => setDialog(null)}>
-            <SharePanel url={url} hero={dialogAvatar} cover={profile.image} />
+            <SharePanel
+              url={`${url}${tabPath(tabs, tab)}`}
+              hero={dialogAvatar}
+              cover={profile.image}
+            />
           </Sheet>
         )}
         {dialog === 'subscribe' && (
@@ -487,8 +539,13 @@ export function BioPage({
             <SubmitForm
               kind="proposal"
               collect={{ name: true, email: true, phone: false }}
-              message="제안 내용을 적어 주세요"
-              button="제안 보내기"
+              // 버튼 이름을 바꿨으면 제안이 아닐 수 있어 두루 맞는 말을 쓴다
+              message={
+                profile.proposalButton
+                  ? '내용을 적어 주세요'
+                  : '제안 내용을 적어 주세요'
+              }
+              button={profile.proposalButton ? '보내기' : '제안 보내기'}
             />
           </Sheet>
         )}

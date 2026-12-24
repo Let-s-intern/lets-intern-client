@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import {
   FaClock,
+  FaArrowRight,
   FaClone,
   FaEllipsis,
   FaPerson,
@@ -21,12 +22,14 @@ import {
   type FeedType,
   newId,
 } from '@/common/doc/schema';
+import { reorderIn, tabName, tabOf } from '@/common/doc/tabs';
 import { Toggle } from '@/common/ui/form';
 import { SortableList } from '@/common/ui/SortableList';
 import { useEditor } from '../hooks/useEditor';
 import { BlockForm } from './BlockForm';
 import { BlockIcon, BlockPicker, ScheduleModal } from './BlockModals';
 import { ProfileForm } from './ProfileForm';
+import { SubPages } from './SubPages';
 
 const PROFILE = 'profile';
 
@@ -39,7 +42,7 @@ function BlockCard({
   handle: React.ReactNode;
   onInsert: () => void;
 }) {
-  const { update, updateBlock, activeId, setActiveId } = useEditor();
+  const { doc, update, updateBlock, activeId, setActiveId, tab } = useEditor();
   const [menu, setMenu] = useState(false);
   const [scheduling, setScheduling] = useState(false);
   const open = activeId === block.id;
@@ -129,6 +132,25 @@ function BlockCard({
                 >
                   <FaClone size={15} /> 블럭 복사
                 </button>
+                {block.type !== 'notice' &&
+                  doc.tabs
+                    .filter(({ id }) => id !== tab)
+                    .map(({ id }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className="flex min-h-[52px] w-full items-center gap-4 px-3.5 text-left hover:bg-[#F3F4F7]"
+                        onClick={() => {
+                          setActiveId(null);
+                          updateBlock(block.id, (b) => {
+                            b.tab = id;
+                          });
+                        }}
+                      >
+                        <FaArrowRight size={15} className="shrink-0" />
+                        {tabName(doc.tabs, id)}에 옮기기
+                      </button>
+                    ))}
                 <button
                   type="button"
                   className="flex h-[52px] w-full items-center gap-4 px-3.5 hover:bg-[#F3F4F7]"
@@ -203,7 +225,7 @@ function BlockCard({
 }
 
 export function PagePanel() {
-  const { doc, update, activeId, setActiveId } = useEditor();
+  const { doc, update, activeId, setActiveId, tab } = useEditor();
   /** 새 블럭을 넣을 위치. null 이면 창이 닫혀 있다 */
   const [insertAt, setInsertAt] = useState<number | null>(null);
 
@@ -214,6 +236,7 @@ export function PagePanel() {
         ? { title: FEED_INFO[type as FeedType].title, pick: true }
         : undefined,
     );
+    block.tab = tab;
     // 공지는 늘 맨 위에 보이므로 목록에서도 맨 앞에 둔다
     const index = type === 'notice' ? 0 : (insertAt ?? doc.blocks.length);
     update((draft) => {
@@ -229,8 +252,10 @@ export function PagePanel() {
   const profileOpen = activeId === PROFILE;
   const notices = doc.blocks.filter((b) => b.type === 'notice');
   const others = doc.blocks.filter((b) => b.type !== 'notice');
+  const shown = others.filter((b) => tabOf(b, doc.tabs) === tab);
   return (
     <div>
+      <SubPages row />
       {notices.map((block) => (
         <BlockCard
           key={block.id}
@@ -273,18 +298,20 @@ export function PagePanel() {
         {profileOpen && <ProfileForm />}
       </div>
       <SortableList
-        items={others}
+        items={shown}
         onChange={(blocks) =>
           update((draft) => {
-            draft.blocks = [...notices, ...blocks];
+            draft.blocks = [...notices, ...reorderIn(others, blocks)];
           })
         }
       >
-        {(block, handle, index) => (
+        {(block, handle) => (
           <BlockCard
             block={block}
             handle={handle}
-            onInsert={() => setInsertAt(notices.length + index + 1)}
+            onInsert={() =>
+              setInsertAt(notices.length + others.indexOf(block) + 1)
+            }
           />
         )}
       </SortableList>

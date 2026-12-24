@@ -45,12 +45,14 @@ export function PublicPage({
   url,
   guestbook,
   feeds,
+  startTab,
 }: {
   doc: BioDoc;
   pageId: string;
   url: string;
   guestbook: GuestbookEntry[];
   feeds: Feeds;
+  startTab: string;
 }) {
   const viewed = useRef(false);
   useEffect(() => {
@@ -107,6 +109,7 @@ export function PublicPage({
         guestbook={guestbook}
         feeds={feeds}
         track={track}
+        startTab={startTab}
       />
       {ga4 && (
         <>

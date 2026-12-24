@@ -10,6 +10,7 @@ import {
   slugSchema,
 } from './schema';
 import { snsHref } from './sns';
+import { currentTab, reorderIn, tabAt, tabName, tabOf, tabPath } from './tabs';
 import { musicEmbed, safeUrl, utmOf, videoEmbed, withUtm } from './url';
 import { isScheduledVisible, missingReason, toPublicDoc } from './visibility';
 
@@ -59,6 +60,54 @@ describe('문서 스키마', () => {
     for (const slug of ['admin', 'A', '한글주소', '-ab', 'a/b']) {
       expect(slugSchema.safeParse(slug).success).toBe(false);
     }
+  });
+});
+
+describe('서브 페이지', () => {
+  const tabs = [
+    { id: 'a', name: '프로그램' },
+    { id: 'b', name: ' ' },
+  ];
+  const at = (id: string, tab: string) =>
+    block('text', { body: id }, { id, tab });
+
+  it('탭이 생기기 전에 저장한 문서는 탭 없이 열린다', () => {
+    const doc = docSchema.parse({
+      blocks: [{ id: 'x', type: 'link', data: {} }],
+    });
+    expect(doc.tabs).toEqual([]);
+    expect(tabOf(doc.blocks[0], doc.tabs)).toBe(currentTab(doc.tabs, ''));
+  });
+
+  it('탭이 없거나 지워진 블럭은 첫 탭에 보인다', () => {
+    expect(tabOf(at('1', 'b'), tabs)).toBe('b');
+    expect(tabOf(at('1', ''), tabs)).toBe('a');
+    expect(tabOf(at('1', 'gone'), tabs)).toBe('a');
+    expect(currentTab(tabs, 'gone')).toBe('a');
+  });
+
+  it('이름이 비면 순서로 부른다', () => {
+    expect(tabName(tabs, 'a')).toBe('프로그램');
+    expect(tabName(tabs, 'b')).toBe('페이지 1');
+    expect(tabName([{ id: 'a', name: '' }], 'a')).toBe('홈화면');
+  });
+
+  it('서브 페이지마다 주소가 있고 없는 주소는 걸러낸다', () => {
+    expect(tabPath(tabs, 'a')).toBe('');
+    expect(tabPath(tabs, 'b')).toBe('/page1');
+    expect(tabAt(tabs)).toBe('a');
+    expect(tabAt([])).toBe('');
+    expect(tabAt(tabs, ['page1'])).toBe('b');
+    for (const path of [['page0'], ['page2'], ['x'], ['page1', 'x']]) {
+      expect(tabAt(tabs, path)).toBeNull();
+    }
+    expect(tabAt([], ['page1'])).toBeNull();
+  });
+
+  it('한 탭의 순서를 바꿔도 다른 탭의 블럭은 그대로다', () => {
+    const [one, two, three] = [at('1', 'a'), at('2', 'b'), at('3', 'a')];
+    const next = reorderIn([one, two, three], [three, one]);
+    expect(next.map((b) => b.id)).toEqual(['3', '2', '1']);
   });
 });
 

@@ -32,6 +32,7 @@ import { useEditor } from '../hooks/useEditor';
 import { NewPageForm } from './NewPageForm';
 import { PageShortUrl, usePageAddress } from './PageShortUrl';
 import { SettingsModal, SlugField } from './SettingsModal';
+import { PageTypes, SubPages, useAddSubPage } from './SubPages';
 
 const TABS = [
   { id: 'edit', name: '페이지', icon: PageNavIcon },
@@ -99,7 +100,8 @@ function Preview({
   url: string;
   guestbook: GuestbookEntry[];
 }) {
-  const { doc, feeds, pageId, activeId, setActiveId, update } = useEditor();
+  const { doc, feeds, pageId, activeId, setActiveId, update, tab, setTab } =
+    useEditor();
   const router = useRouter();
   const box = useRef<HTMLDivElement>(null);
 
@@ -129,8 +131,14 @@ function Preview({
     [update],
   );
   const preview = useMemo(
-    () => ({ activeId, onSelect: select, onStickerMove: moveSticker }),
-    [activeId, select, moveSticker],
+    () => ({
+      activeId,
+      onSelect: select,
+      onStickerMove: moveSticker,
+      tab,
+      onTab: setTab,
+    }),
+    [activeId, select, moveSticker, tab, setTab],
   );
   return (
     <PhoneFrame className="h-[820px] w-[386px]">
@@ -180,8 +188,9 @@ export function EditorShell({
   const pathname = usePathname();
   const router = useRouter();
   const [modal, setModal] = useState<
-    'settings' | 'share' | 'slug' | 'short' | 'new' | null
+    'settings' | 'share' | 'slug' | 'short' | 'new' | 'multi' | null
   >(null);
+  const { add: addSubPage } = useAddSubPage();
   const [copied, setCopied] = useState(false);
   const scale = usePhoneScale();
   const url = `${origin}/${slug}`;
@@ -293,6 +302,7 @@ export function EditorShell({
               페이지 추가
             </button>
           </div>
+          <SubPages />
           <div
             style={{
               width: PHONE.width * scale,
@@ -403,6 +413,18 @@ export function EditorShell({
         </Modal>
       )}
       {modal === 'new' && (
+        <Modal title="페이지 유형" onClose={close}>
+          <PageTypes
+            onMulti={() => setModal('multi')}
+            onSub={() => {
+              addSubPage();
+              close();
+              router.push(`/admin/${pageId}/edit`);
+            }}
+          />
+        </Modal>
+      )}
+      {modal === 'multi' && (
         <Modal title="페이지 추가" onClose={close}>
           <NewPageForm />
         </Modal>

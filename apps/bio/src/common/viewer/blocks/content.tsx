@@ -126,6 +126,8 @@ export function TextBlock({ block }: { block: Block<'text'> }) {
 
 export function GalleryBlock({ block }: { block: Block<'gallery'> }) {
   const { images, layout, url, slide, keepRatio } = block.data;
+  // 한 장이면 넘길 것이 없어 그림자가 잘리지 않게 둔다
+  const raised = useViewer().design.depth && images.length === 1;
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const sliding =
@@ -195,7 +197,11 @@ export function GalleryBlock({ block }: { block: Block<'gallery'> }) {
     <div>
       <div
         ref={track}
-        className="no-scrollbar relative flex snap-x snap-mandatory items-center gap-2.5 overflow-x-auto"
+        className={clsx(
+          'relative flex',
+          !raised &&
+            'no-scrollbar snap-x snap-mandatory items-center gap-2.5 overflow-x-auto',
+        )}
       >
         {images.map(({ id, src }) => (
           <div
@@ -203,8 +209,14 @@ export function GalleryBlock({ block }: { block: Block<'gallery'> }) {
             className={clsx(
               'shrink-0 snap-center overflow-hidden',
               layout === 'carousel' ? 'w-[80%]' : 'w-full',
+              raised &&
+                url &&
+                'transition-transform duration-200 hover:-translate-y-1',
             )}
-            style={{ borderRadius: 'var(--radius)' }}
+            style={{
+              borderRadius: 'var(--radius)',
+              boxShadow: raised ? 'var(--shadow)' : undefined,
+            }}
           >
             {image(src, 'aspect-[16/10]')}
           </div>

@@ -177,6 +177,8 @@ export type BlockDataOf<T extends BlockType> = z.infer<(typeof blockData)[T]>;
 
 const blockBase = {
   id,
+  /** 블럭이 놓인 서브 페이지. 비었거나 없는 것이면 홈화면에 보인다 */
+  tab: z.string().max(64).default(''),
   visible: flag(true),
   highlight: flag(),
   schedule: z
@@ -223,7 +225,28 @@ export const designSchema = z.object({
   buttonScope: z.enum(['partial', 'full']).default('partial'),
   radius: z.number().min(0).max(40).default(12),
   action: z
-    .enum(['ripple', 'wave', 'fill', 'none', 'lift', 'shake', 'glow'])
+    .enum([
+      'ripple',
+      'wave',
+      'fill',
+      'none',
+      'lift',
+      'shake',
+      'glow',
+      'splash',
+      'swipe',
+      'circle',
+      'heartbeat',
+      'rainbow',
+      'rise',
+      'curtain',
+      'diagonal',
+      'gradient',
+      'outline',
+      'press',
+      'jelly',
+      'tilt',
+    ])
     .default('ripple'),
   shadow: z
     .object({
@@ -233,6 +256,8 @@ export const designSchema = z.object({
       opacity: z.number().min(0).max(100).default(12),
     })
     .default({}),
+  /** 프로필, 이미지, 링크 카드에 그림자와 움직임을 더한다. 이미 만든 페이지가 바뀌지 않게 기본은 끔 */
+  depth: flag(),
   textColor: z.enum(['auto', 'custom']).default('auto'),
   customTextColor: color('#111111'),
   stickers: list(
@@ -301,7 +326,12 @@ export const settingsSchema = z.object({
   linkTarget: z.enum(['new', 'same']).default('new'),
 });
 
+/** 홈화면을 포함한 서브 페이지 수 */
+export const MAX_TABS = 10;
+
 export const docSchema = z.object({
+  /** 서브 페이지. 첫 번째가 홈화면이고, 비어 있으면 탭 없이 모두 보여준다 */
+  tabs: list(z.object({ id, name: text(20) }), MAX_TABS),
   profile: profileSchema.default({}),
   design: designSchema.default({}),
   settings: settingsSchema.default({}),
@@ -309,6 +339,7 @@ export const docSchema = z.object({
 });
 
 export type BioDoc = z.infer<typeof docSchema>;
+export type Tab = BioDoc['tabs'][number];
 export type Design = BioDoc['design'];
 export type Profile = BioDoc['profile'];
 export type Settings = BioDoc['settings'];
