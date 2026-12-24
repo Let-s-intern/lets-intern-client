@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { ChallengeShowcase } from './ui/ChallengeShowcase';
@@ -13,8 +12,6 @@ import {
   getVodHighlights,
 } from './data/programHighlights';
 import {
-  KAKAO_CHAT_URL,
-  MENTOR_APPLY_PATH,
   LETSCAREER_MENTORING_URL,
   LETSCAREER_SEMINAR_URL,
   LETSCAREER_VOD_URL,
@@ -428,6 +425,19 @@ function Lines({ lines }: { lines: ReactNode[] }) {
   ));
 }
 
+/** 모집을 쉬는 동안 신청·문의 버튼 자리에 두는, 눌리지 않는 안내 버튼 */
+function ReopenNotice({ className }: { className: string }) {
+  return (
+    <button
+      type="button"
+      disabled
+      className={`cursor-not-allowed whitespace-nowrap bg-[#cfcfcf] text-center text-[#4c4f56] ${className}`}
+    >
+      1월에 다시 오픈될 예정이에요
+    </button>
+  );
+}
+
 export default function MentorJoinPage() {
   return (
     <>
@@ -463,26 +473,7 @@ export default function MentorJoinPage() {
                 <br />그 과정에 렛츠커리어와 함께 해주세요.
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <Link
-                href={MENTOR_APPLY_PATH}
-                data-track-target="apply"
-                data-track-location="hero"
-                className="w-[136px] whitespace-nowrap rounded-[6px] bg-[#5f66f6] px-4 py-3 text-center text-base font-medium leading-[1.5] text-white hover:bg-[#4d55f5] sm:w-[150px] sm:px-5 sm:text-xl"
-              >
-                멘토 신청하기
-              </Link>
-              <a
-                href={KAKAO_CHAT_URL}
-                data-track-target="inquiry"
-                data-track-location="hero"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-[136px] whitespace-nowrap rounded-[6px] bg-[#27272d] px-4 py-3 text-center text-base font-medium leading-[1.5] text-white hover:bg-zinc-700 sm:w-[150px] sm:px-5 sm:text-xl"
-              >
-                문의하기
-              </a>
-            </div>
+            <ReopenNotice className="rounded-[6px] px-4 py-3 text-base font-medium leading-[1.5] sm:px-5 sm:text-xl" />
           </div>
         </div>
       </section>
@@ -1041,14 +1032,7 @@ export default function MentorJoinPage() {
             시도해보세요
           </span>
         </h2>
-        <Link
-          href={MENTOR_APPLY_PATH}
-          data-track-target="apply"
-          data-track-location="bottom_cta"
-          className="flex h-12 items-center justify-center gap-2 rounded-[8px] bg-[linear-gradient(272deg,#9762f5_1.88%,#544cff_98.12%)] px-7 py-4 text-xl font-semibold leading-none text-white hover:brightness-110 sm:h-16 sm:px-10 sm:py-6 sm:text-2xl"
-        >
-          3분만에 멘토 신청하기
-        </Link>
+        <ReopenNotice className="h-12 rounded-[8px] px-5 text-xl font-semibold leading-none sm:h-16 sm:px-10 sm:text-2xl" />
       </section>
 
       {/* 플로팅 바가 페이지 끝(푸터)을 가리지 않도록 높이만큼 비워둔다 */}
@@ -1058,26 +1042,7 @@ export default function MentorJoinPage() {
           <p className="hidden text-xl font-semibold leading-[1.4] text-[#fafafa] md:block">
             취업 멘토링의 시작은 렛츠커리어
           </p>
-          <div className="flex flex-1 items-center gap-3 md:flex-none">
-            <a
-              href={KAKAO_CHAT_URL}
-              data-track-target="inquiry"
-              data-track-location="floating_bar"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 rounded-[6px] bg-white px-5 py-3 text-center text-base font-medium leading-normal text-[#4d55f5] hover:bg-[#eef0ff] md:flex-none"
-            >
-              문의하기
-            </a>
-            <Link
-              href={MENTOR_APPLY_PATH}
-              data-track-target="apply"
-              data-track-location="floating_bar"
-              className="flex-[2] whitespace-nowrap rounded-[6px] bg-[#4d55f5] px-5 py-3 text-center text-base font-medium leading-normal text-white hover:bg-[#3a41d6] md:flex-none"
-            >
-              3분만에 멘토 신청하기
-            </Link>
-          </div>
+          <ReopenNotice className="flex-1 rounded-[6px] px-5 py-3 text-base font-medium leading-normal md:flex-none" />
         </div>
       </div>
     </>
