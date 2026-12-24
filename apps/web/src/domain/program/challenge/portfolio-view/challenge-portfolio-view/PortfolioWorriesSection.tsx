@@ -37,7 +37,7 @@ const PortfolioWorriesSection: React.FC = () => {
           ].map((item) => (
             <div
               key={item.content}
-              className="flex items-center gap-5 rounded-md bg-white px-6 py-4 text-left md:flex-col md:px-8 md:py-5 md:text-center"
+              className="flex items-center gap-5 rounded-md bg-white px-6 py-4 text-left md:flex-col md:px-8 md:py-5 md:text-center min-[1025px]:px-4"
             >
               <p className="text-xxlarge36">{item.icon}</p>
               <p className="break-keep text-xsmall16 font-medium">
