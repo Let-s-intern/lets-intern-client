@@ -20,6 +20,7 @@ export interface SearchNavSection {
 const MENU_KEYWORDS: Record<string, string[]> = {
   '/program-category': ['카테고리', '필터', '노출 목록', '분류'],
   '/default-thumbnail': ['기본 썸네일', '이미지', '챌린지 썸네일'],
+  '/program-display-order': ['순서', '정렬', '프로그램 목록'],
   '/mentors': ['멘토'],
   '/mentors/register': ['멘토 추가'],
   '/mentors/keywords': ['키워드', '해시태그', '태그'],

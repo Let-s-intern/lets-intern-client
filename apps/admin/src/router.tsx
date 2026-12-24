@@ -14,6 +14,9 @@ const ProgramCategoryPreviewPage = lazy(
 const DefaultThumbnailPage = lazy(
   () => import('./domain/admin/program/default-thumbnail/DefaultThumbnailPage'),
 );
+const DisplayOrderPage = lazy(
+  () => import('./domain/admin/program/display-order/DisplayOrderPage'),
+);
 const ProgramCategoryPage = lazy(
   () => import('./domain/admin/program/category/ProgramCategoryPage'),
 );
@@ -377,6 +380,10 @@ export const router = createBrowserRouter([
       {
         path: '/default-thumbnail',
         element: withSuspense(<DefaultThumbnailPage />),
+      },
+      {
+        path: '/program-display-order',
+        element: withSuspense(<DisplayOrderPage />),
       },
       { path: '/challenge/create', element: withSuspense(<ChallengeCreate />) },
       {
