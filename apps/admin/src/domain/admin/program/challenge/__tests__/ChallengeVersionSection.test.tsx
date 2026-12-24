@@ -264,30 +264,33 @@ describe('ChallengeVersionSection', () => {
       );
     });
 
-    it.each([
-      ['thumbnail', 'version-1-thumbnail'],
-      ['desktopThumbnail', 'version-1-desktopThumbnail'],
-    ])(
-      '%s 업로드는 업로드한 url 로 그 카드의 값만 바꾼다',
-      async (field, inputId) => {
-        uploadFile.mockResolvedValueOnce('https://cdn/uploaded.png');
-        const onChange = renderSection();
-        fireEvent.click(expandButton(2));
+    it('썸네일 칸은 하나이고, 올린 이미지를 그 카드의 두 값에 똑같이 넣는다', async () => {
+      uploadFile.mockResolvedValueOnce('https://cdn/uploaded.png');
+      const onChange = renderSection();
+      fireEvent.click(expandButton(2));
+      expect(
+        document.getElementById('version-1-desktopThumbnail'),
+      ).not.toBeInTheDocument();
 
-        const file = new File(['img'], 'thumb.png', { type: 'image/png' });
-        const input = document.getElementById(inputId) as HTMLInputElement;
-        fireEvent.change(input, { target: { files: [file] } });
+      const file = new File(['img'], 'thumb.png', { type: 'image/png' });
+      const input = document.getElementById(
+        'version-1-thumbnail',
+      ) as HTMLInputElement;
+      fireEvent.change(input, { target: { files: [file] } });
 
-        await waitFor(() =>
-          expect(onChange).toHaveBeenCalledWith([
-            versions[0],
-            { ...versions[1], [field]: 'https://cdn/uploaded.png' },
-            versions[2],
-          ]),
-        );
-        expect(uploadFile).toHaveBeenCalledWith({ file, type: 'CHALLENGE' });
-      },
-    );
+      await waitFor(() =>
+        expect(onChange).toHaveBeenCalledWith([
+          versions[0],
+          {
+            ...versions[1],
+            thumbnail: 'https://cdn/uploaded.png',
+            desktopThumbnail: 'https://cdn/uploaded.png',
+          },
+          versions[2],
+        ]),
+      );
+      expect(uploadFile).toHaveBeenCalledWith({ file, type: 'CHALLENGE' });
+    });
 
     it('업로드가 용량 초과로 실패하면 원인을 snackbar 로 알리고 값을 바꾸지 않는다', async () => {
       const file = new File(['img'], 'thumb.png', { type: 'image/png' });
