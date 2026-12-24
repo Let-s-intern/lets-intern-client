@@ -339,7 +339,7 @@ const ChallengePointView = ({
             </Heading2>
             <ProgramRecommendSlider
               buttonStyle={{ backgroundColor: styles.buttonBgColor }}
-              className="-mx-5 mt-8 max-w-[1000px] px-5 md:mx-auto md:mt-16 lg:px-0 min-[1025px]:px-8"
+              className="-mx-5 mt-8 max-w-[1000px] px-5 md:mx-auto md:mt-16 lg:px-0 min-[1025px]:[&>div>div>div]:h-auto min-[1025px]:[&>div>div]:w-auto min-[1025px]:[&>div]:grid min-[1025px]:[&>div]:min-w-0 min-[1025px]:[&>div]:grid-cols-3 min-[1025px]:[&>div]:gap-4"
               list={slideList}
               trailingSlide={curationTrailingSlide}
             />
@@ -363,7 +363,7 @@ const ChallengePointView = ({
               >
                 진행 방식
               </p>
-              <Heading2 className="py-3 pt-2 text-white md:pt-3">
+              <Heading2 className="py-3 pt-2 text-white md:pt-3 min-[1025px]:text-balance">
                 {josa(challengeTitle, '은/는')}
                 <br className="md:hidden" /> {weekText}간 아래와 같이 진행돼요
               </Heading2>

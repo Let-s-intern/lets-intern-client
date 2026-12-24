@@ -52,10 +52,10 @@ const SummaryItem = ({ title, description, icon }: SummaryItemData) => {
         />
       </div>
       <div className="flex flex-col gap-1 text-left">
-        <div className="whitespace-pre-line text-xsmall16 font-bold text-neutral-10 md:text-small20">
+        <div className="whitespace-pre-line text-xsmall16 font-bold text-neutral-10 md:text-small20 min-[1025px]:text-small18">
           {title}
         </div>
-        <div className="whitespace-pre-line text-xsmall14 text-neutral-30 md:text-small18">
+        <div className="whitespace-pre-line text-xsmall14 text-neutral-30 md:text-small18 min-[1025px]:text-xsmall16">
           {description}
         </div>
       </div>
@@ -65,7 +65,7 @@ const SummaryItem = ({ title, description, icon }: SummaryItemData) => {
 
 const SummaryGrid = ({ items }: { items: SummaryItemData[] }) => {
   return (
-    <div className="grid w-full max-w-[1000px] grid-cols-1 gap-2.5 md:grid-cols-2">
+    <div className="grid w-full max-w-[1000px] grid-cols-1 gap-2.5 md:grid-cols-2 min-[1025px]:grid-cols-1 xl:grid-cols-2">
       {items.map((item, idx) => (
         <SummaryItem key={idx} {...item} />
       ))}
@@ -83,7 +83,7 @@ function ChallengeSummarySection({
   if (challengeType !== 'CAREER_START' || !isResumeTemplate) return null;
 
   return (
-    <section className="flex w-full flex-col items-center bg-[#F1F4FF] px-5 pb-12 pt-[60px] text-center md:px-0 md:pb-[120px] md:pt-[100px]">
+    <section className="flex w-full flex-col items-center bg-[#F1F4FF] px-5 pb-12 pt-[60px] text-center md:px-0 md:pb-[120px] md:pt-[100px] min-[1025px]:px-8">
       <div className="md:small20 mb-2 text-xsmall16 font-bold text-[#4A76FF] md:mb-3">
         수많은 취준생의 어려움을 해결하고자 기획했습니다.
       </div>

@@ -10,6 +10,7 @@ import SectionHeader from '@/common/header/SectionHeader';
 import SectionMainHeader from '@/common/header/SectionMainHeader';
 import SectionSubHeader from '@/common/header/SectionSubHeader';
 import PriceSummary from '@/common/price/PriceSummary';
+import { twMerge } from '@/lib/twMerge';
 import FeedbackMentoringLink from '../ui/FeedbackMentoringLink';
 import { CSSProperties, memo, useMemo } from 'react';
 import { useEtcPalette } from '@/domain/program/challenge/etc-theme/EtcPaletteContext';
@@ -38,11 +39,11 @@ const PricePlanCard = memo(function PricePlanCard({
   paragraphStyle,
 }: CardProps) {
   return (
-    <div className="w-72 rounded-sm bg-white px-5 py-7 text-left text-neutral-0 md:flex-1 min-[1025px]:w-auto min-[1025px]:min-w-0 min-[1025px]:px-4">
+    <div className="w-72 rounded-sm bg-white px-5 py-7 text-left text-neutral-0 md:flex-1 min-[1025px]:w-auto min-[1025px]:min-w-0 min-[1025px]:px-3">
       <h4 className="mb-6 text-xsmall16 font-bold md:text-small20">{title}</h4>
       <p
         style={paragraphStyle}
-        className="mb-[52px] min-h-28 whitespace-pre-line break-keep rounded-xxs bg-[#F1F4FF] px-3 py-5 text-xsmall14 font-medium md:text-small18 min-[1025px]:text-xsmall16"
+        className="mb-[52px] min-h-28 whitespace-pre-line break-keep rounded-xxs bg-[#F1F4FF] px-3 py-5 text-xsmall14 font-medium md:text-small18 min-[1025px]:text-xsmall14"
       >
         {description}
       </p>
@@ -114,6 +115,12 @@ function ChallengePricePlanSection({ challengeType, priceInfoList }: Props) {
     (item) => item.challengePricePlanType === 'LIGHT',
   );
 
+  // 베이직 카드는 항상 나온다
+  const planCount =
+    1 +
+    [lightPriceInfo, standardPriceInfo, premiumPriceInfo].filter(Boolean)
+      .length;
+
   const {
     basicRegularPrice,
     basicDiscountAmount,
@@ -136,8 +143,16 @@ function ChallengePricePlanSection({ challengeType, priceInfoList }: Props) {
         <br className="md:hidden" /> 선택할 수 있어요!
       </SectionMainHeader>
       {/* 좌우 슬라이드 */}
-      <div className="-mx-5 overflow-x-auto px-5 md:max-w-[1000px] lg:mx-auto lg:px-0 min-[1025px]:px-8">
-        <div className="flex min-w-fit items-center gap-3 min-[1025px]:min-w-0 min-[1025px]:items-stretch">
+      <div className="-mx-5 overflow-x-auto px-5 md:max-w-[1000px] lg:mx-auto lg:px-0">
+        <div
+          className={twMerge(
+            'flex min-w-fit items-center gap-3 min-[1025px]:grid min-[1025px]:min-w-0 min-[1025px]:items-stretch',
+            // 신청 패널이 있는 폭에서 3열은 1280px 부터만 들어간다. 2개·4개 플랜은 2열
+            planCount === 3
+              ? 'min-[1025px]:grid-cols-1 xl:grid-cols-3'
+              : 'min-[1025px]:grid-cols-2',
+          )}
+        >
           {lightPriceInfo && (
             <PricePlanCard
               paragraphStyle={paragraphStyle}

@@ -44,7 +44,7 @@ function ChallengeIntroPersonalStatement() {
 
   return (
     <section className="flex w-full flex-col items-center">
-      <div className="w-full max-w-[1000px] px-5 py-20 md:py-40 md:text-center min-[1025px]:px-8 xl:px-0">
+      <div className="w-full max-w-[1000px] px-5 py-20 md:py-40 md:text-center min-[1025px]:px-8">
         <div className="flex flex-col gap-2 md:items-center md:gap-3">
           <Badge>
             <Clock width={isDesktop ? 40 : 24} height={isDesktop ? 40 : 24} />
@@ -53,7 +53,7 @@ function ChallengeIntroPersonalStatement() {
           <Heading2>{TITLE1.join('\n')}</Heading2>
         </div>
         <Description className="mb-10 mt-3 md:mb-20 md:mt-8">
-          {DESCRITION1[0]} <br className="md:hidden" />
+          {DESCRITION1[0]} <br className="md:hidden min-[1025px]:inline" />
           {DESCRITION1[1]}
           <br />
           {DESCRITION1[2]} <br className="md:hidden" />
@@ -153,7 +153,7 @@ function BoxItem({
       <span className="block text-small20 font-bold text-[#008CC3]">
         {title}
       </span>
-      <p className="block whitespace-pre text-xxsmall12 font-medium text-neutral-40 md:whitespace-normal md:text-small18">
+      <p className="block whitespace-pre text-xxsmall12 font-medium text-neutral-40 md:whitespace-normal md:text-small18 min-[1025px]:whitespace-pre-line">
         {children}
       </p>
     </div>

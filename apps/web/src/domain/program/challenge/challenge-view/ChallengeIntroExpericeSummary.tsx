@@ -69,7 +69,7 @@ const ChallengeIntroExpericeSummary = ({
                   <div
                     key={index}
                     className={twMerge(
-                      'h-20 whitespace-pre rounded-md bg-white px-2.5 py-3 text-[10px] font-semibold md:h-40 md:px-5 md:py-6 md:text-small20',
+                      'h-20 whitespace-pre rounded-md bg-white px-2.5 py-3 text-[10px] font-semibold md:h-40 md:px-5 md:py-6 md:text-small20 min-[1025px]:whitespace-pre-line min-[1025px]:px-4 min-[1025px]:text-xsmall14 xl:text-xsmall16',
                       box === '' && 'hidden md:invisible md:block',
                     )}
                   >
@@ -79,8 +79,8 @@ const ChallengeIntroExpericeSummary = ({
               })}
             </div>
             {/* grid 양 옆에 회색 그라데이션 박스 */}
-            <div className="absolute bottom-0 left-0 top-0 h-full w-40 bg-gradient-to-r from-neutral-90 to-transparent md:w-80" />
-            <div className="absolute bottom-0 right-0 top-0 h-full w-40 bg-gradient-to-l from-neutral-90 to-transparent md:w-80" />
+            <div className="absolute bottom-0 left-0 top-0 h-full w-40 bg-gradient-to-r from-neutral-90 to-transparent md:w-80 min-[1025px]:w-60" />
+            <div className="absolute bottom-0 right-0 top-0 h-full w-40 bg-gradient-to-l from-neutral-90 to-transparent md:w-80 min-[1025px]:w-60" />
           </div>
         </div>
       </div>
@@ -102,7 +102,7 @@ const ChallengeIntroExpericeSummary = ({
           </div>
           <div className="flex w-full flex-col gap-y-[60px] md:gap-y-[70px]">
             <div>
-              <div className="mb-8 md:mb-20 md:flex md:items-center md:justify-between">
+              <div className="mb-8 md:mb-20 md:flex md:items-center md:justify-between min-[1025px]:mb-14 min-[1025px]:flex-col min-[1025px]:items-stretch min-[1025px]:gap-6">
                 <div className="md:flex md:gap-3">
                   <CircularBox className="mb-2 h-5 w-5 shrink-0 bg-[color:var(--etc-primary,#F26646)] text-xsmall14 font-semibold md:mt-0.5 md:h-8 md:w-8 md:text-small20">
                     1
@@ -125,15 +125,16 @@ const ChallengeIntroExpericeSummary = ({
                   </div>
                 </div>
                 <img
+                  className="min-[1025px]:mx-auto"
                   src="/images/strategy-experience-summary-1.svg"
                   alt="K(지식), S(스킬), A(태도)"
                 />
               </div>
             </div>
             <div>
-              <div className="mb-8 md:flex md:items-center md:justify-between">
+              <div className="mb-8 md:flex md:items-center md:justify-between min-[1025px]:flex-col min-[1025px]:items-stretch min-[1025px]:gap-6">
                 <div className="md:flex md:gap-3">
-                  <CircularBox className="mb-2 h-5 w-5 bg-[color:var(--etc-primary,#F26646)] text-xsmall14 font-semibold md:mt-0.5 md:h-8 md:w-8 md:text-small20">
+                  <CircularBox className="mb-2 h-5 w-5 bg-[color:var(--etc-primary,#F26646)] text-xsmall14 font-semibold md:mt-0.5 md:h-8 md:w-8 md:text-small20 min-[1025px]:shrink-0">
                     2
                   </CircularBox>
                   <div>
@@ -154,6 +155,7 @@ const ChallengeIntroExpericeSummary = ({
                   </div>
                 </div>
                 <img
+                  className="min-[1025px]:mx-auto"
                   src="/images/strategy-experience-summary-2.svg"
                   alt="형식적이고 뻔한 내용이 아니라 역량 키워드에 맞춰 서류를 정리해야 합니다."
                 />
