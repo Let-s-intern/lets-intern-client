@@ -40,6 +40,10 @@ export const navData = [
         name: '썸네일 관리',
         url: '/default-thumbnail',
       },
+      {
+        name: '노출 순서',
+        url: '/program-display-order',
+      },
     ],
   },
   {

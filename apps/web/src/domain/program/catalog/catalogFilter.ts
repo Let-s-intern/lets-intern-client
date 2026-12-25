@@ -133,9 +133,6 @@ const STATUS_ORDER: Record<RecruitStatus, number> = {
   CLOSED: 3,
 };
 
-/**
- * 숨길 유형을 빼고, 고른 유형만 남기고, 모집 중 → 모집 예정 → 상시 → 마감 순으로
- */
 /** 모집 중에는 상시 신청 상품(VOD·자료집·멘토링)도 넣는다 */
 const STATUS_MATCH: Record<CatalogStatus, RecruitStatus[]> = {
   PROCEEDING: ['OPEN', 'ALWAYS'],
@@ -163,6 +160,10 @@ export const getCatalogCategoryIds = (
     ...selectedIds,
   ]);
 
+/**
+ * 숨길 유형을 빼고, 고른 유형만 남기고, 어드민에서 정한 카드 → 모집 중 → 모집 예정 → 상시 → 마감 순으로.
+ * 마감된 카드는 순서를 정했어도 맨 뒤다
+ */
 export const filterCatalogTargets = (
   targets: ProgramCategoryTarget[],
   type: ProgramCategoryTargetType,
@@ -175,12 +176,23 @@ export const filterCatalogTargets = (
     .filter(
       (t) => !status || STATUS_MATCH[status].includes(getRecruitStatus(t, now)),
     )
-    .map((t, index) => ({
-      t,
-      index,
-      order: STATUS_ORDER[getRecruitStatus(t, now)],
-    }))
-    .sort((a, b) => a.order - b.order || a.index - b.index)
+    .map((t, index) => {
+      const recruitStatus = getRecruitStatus(t, now);
+      return {
+        t,
+        index,
+        closed: Number(recruitStatus === 'CLOSED'),
+        displayOrder: t.displayOrder ?? Number.MAX_SAFE_INTEGER,
+        order: STATUS_ORDER[recruitStatus],
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.closed - b.closed ||
+        a.displayOrder - b.displayOrder ||
+        a.order - b.order ||
+        a.index - b.index,
+    )
     .map(({ t }) => t);
 
 /**
