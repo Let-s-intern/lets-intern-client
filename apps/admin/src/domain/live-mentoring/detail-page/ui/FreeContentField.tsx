@@ -18,7 +18,7 @@ import { twMerge } from '@/lib/twMerge';
 import {
   DEFAULT_FREE_CONTENT_POSITION,
   type FreeContentItem,
-  freeContentExcerpt,
+  freeContentLabel,
   moveFreeContent,
   sortFreeContents,
 } from '../utils/freeContents';
@@ -128,7 +128,7 @@ export default function FreeContentField({
                         : 'border-neutral-80 text-neutral-20',
                     )}
                   >
-                    {freeContentExcerpt(item.content) || '글 없음'}
+                    {freeContentLabel(item.content)}
                     {item.visible ? '' : ' (숨김)'}
                   </button>
                   {i === index ? (

@@ -46,18 +46,22 @@ export const moveFreeContent = (
   };
 };
 
-type LexicalNode = { text?: string; children?: LexicalNode[] };
+type LexicalNode = { type?: string; text?: string; children?: LexicalNode[] };
 
-/** 목록에서 항목을 알아볼 수 있게 본문 앞부분을 뽑는다. 글이 없으면 빈 문자열 */
-export const freeContentExcerpt = (content: string | null): string => {
-  const collect = (node: LexicalNode): string =>
-    node.text ?? (node.children ?? []).map(collect).join(' ');
+/** 목록에서 항목을 알아볼 이름. 본문 앞부분, 글이 없으면 이미지 수를 쓴다 */
+export const freeContentLabel = (content: string | null): string => {
+  let imageCount = 0;
+  const collect = (node: LexicalNode): string => {
+    if (node.type === 'image' || node.type === 'inline-image') imageCount += 1;
+    return node.text ?? (node.children ?? []).map(collect).join(' ');
+  };
   try {
-    return collect(JSON.parse(content ?? '').root)
+    const text = collect(JSON.parse(content ?? '').root)
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 30);
+    return text || (imageCount > 0 ? `이미지 ${imageCount}장` : '글 없음');
   } catch {
-    return '';
+    return '글 없음';
   }
 };
