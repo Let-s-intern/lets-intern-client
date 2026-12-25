@@ -55,24 +55,6 @@ export const CATEGORY_FILTER_ORDER: LiveMentoringCategory[] = [
   'CAREER_COFFEE_CHAT',
 ];
 
-/**
- * 필터 사이드바 "키워드" 묶음에 노출할 노출 분류 이름과 순서 (LC-3772).
- *
- * 멘토링 유형(멘토가 고르는 enum)과 따로, 어드민이 멘토링에 붙이는 노출 분류(program_category)로 거른다.
- * 이름이 같은 분류를 찾고, 없으면 이름이 같은 분류 묶음 전체를 쓴다(예: "대기업" 묶음).
- * 둘 다 없으면 그 키워드는 보이지 않는다 — 어드민에서 분류를 만들면 바로 나타난다.
- * 유형과 겹치는 분류(이력서·면접 등)는 넣지 않는다. 같은 조건이 두 번 보이게 된다.
- */
-export const MENTORING_KEYWORDS = [
-  '대기업',
-  '직무무관',
-  '기획',
-  '마케팅',
-  'HR',
-  '영업',
-  '개발',
-] as const;
-
 /** 진행시간 라벨 (예: "30분"). */
 export const durationLabel = (durationMin: LiveMentoringDuration): string =>
   `${durationMin}분`;

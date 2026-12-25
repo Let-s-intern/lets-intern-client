@@ -714,3 +714,14 @@ export const liveMentoringEntrySchema = z.object({
   questionEditDeadline: z.string().nullable(),
 });
 export type LiveMentoringEntry = z.infer<typeof liveMentoringEntrySchema>;
+
+/** 목록 왼쪽 필터의 키워드. 어드민 「목록 키워드」 에서 관리한다 */
+export const liveMentoringKeywordSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+});
+export type LiveMentoringKeyword = z.infer<typeof liveMentoringKeywordSchema>;
+
+export const liveMentoringKeywordListSchema = z.object({
+  keywordList: z.array(liveMentoringKeywordSchema),
+});
