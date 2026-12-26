@@ -44,7 +44,7 @@ const DifferentSection = ({
               ? `${challengeTitle}에서 얻어갈 수 있는 것들`
               : '비교 불가!'}
           </p>
-          <div className="whitespace-pre text-[22px] font-bold text-black md:text-center md:text-xlarge28">
+          <div className="whitespace-pre text-[22px] font-bold text-black md:text-center md:text-xlarge28 min-[1025px]:whitespace-pre-line">
             {isResumeTemplate ? (
               <>
                 <span>렛츠커리어 챌린지만의 차별점</span>
@@ -85,16 +85,16 @@ const DifferentSection = ({
         ))}
         {deposit >= 10000 && (
           <div
-            className="relative flex w-full gap-x-2 overflow-hidden rounded-md px-5 pb-10 pt-[30px] text-small18 font-bold md:px-10 md:py-[50px] md:text-medium22"
+            className="relative flex w-full gap-x-2 overflow-hidden rounded-md px-5 pb-10 pt-[30px] text-small18 font-bold md:px-10 md:py-[50px] md:text-medium22 min-[1025px]:py-9 min-[1025px]:text-small18 xl:text-medium22"
             style={{
               backgroundColor: styles.primaryLightColor,
               color: styles.primaryLightColor,
             }}
           >
             <span style={{ color: styles.primaryColor }}>혜택</span>
-            <p className="z-10 whitespace-pre text-black">
+            <p className="z-10 whitespace-pre text-black min-[1025px]:whitespace-pre-line">
               모든 커리큘럼을 따라오기만 하면,
-              <br className="md:hidden" /> {deposit / 10000}
+              <br className="md:hidden min-[1025px]:inline" /> {deposit / 10000}
               만원을 페이백해드려요!
             </p>
             {challengeType === PERSONAL_STATEMENT ? (

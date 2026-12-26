@@ -60,7 +60,7 @@ function CheckListSection({ config }: Props) {
       style={{ backgroundColor }}
     >
       <div className="flex w-full max-w-[320px] flex-col md:max-w-[1000px] md:px-10 lg:px-0 min-[1025px]:px-8">
-        <div className="flex w-full flex-col gap-16 md:gap-32 md:px-16">
+        <div className="flex w-full flex-col gap-16 md:gap-32 md:px-16 min-[1025px]:max-xl:px-0">
           {items.map((item, index) => (
             <div
               key={item.title[0]}
@@ -68,7 +68,9 @@ function CheckListSection({ config }: Props) {
             >
               <Box
                 className={`text-small16 relative flex w-full max-w-[860px] flex-col py-6 font-semibold md:p-10 md:text-medium24 ${
-                  index === 0 ? 'justify-center gap-1 md:flex-row' : ' '
+                  index === 0
+                    ? 'justify-center gap-1 md:flex-row min-[1025px]:max-xl:flex-col'
+                    : ' '
                 }`}
                 style={{ backgroundColor: lightAccentColor }}
               >
@@ -93,7 +95,7 @@ function CheckListSection({ config }: Props) {
                     {group.map((ele) => (
                       <span
                         key={ele}
-                        className="shrink-0 text-xsmall14 text-neutral-35 xs:text-xsmall14 md:text-small20"
+                        className="shrink-0 text-xsmall14 text-neutral-35 xs:text-xsmall14 md:text-small20 min-[1025px]:shrink min-[1025px]:text-balance"
                       >
                         {ele}
                       </span>

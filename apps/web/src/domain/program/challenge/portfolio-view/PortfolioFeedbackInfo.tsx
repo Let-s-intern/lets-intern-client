@@ -170,7 +170,7 @@ const PortfolioFeedbackInfo = () => {
               asdf
             </Description> */}
           </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-10">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-10 min-[1025px]:grid-cols-1 xl:grid-cols-2">
             {/* 프리미엄 옵션 */}
             <div className="mx-auto max-w-[500px] rounded-lg bg-white p-4 md:p-8">
               <div className="mx-auto overflow-hidden rounded-xxl">

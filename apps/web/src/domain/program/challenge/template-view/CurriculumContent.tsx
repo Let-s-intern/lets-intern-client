@@ -51,7 +51,7 @@ function Highlight({
         : 'bg-transparent';
 
   const textStyle = hasHighlightColor
-    ? 'text-xsmall16 font-semibold md:text-small18'
+    ? 'text-xsmall16 font-semibold md:text-small18 min-[1025px]:text-balance'
     : 'text-xxsmall12 text-neutral-0 md:text-xsmall16';
 
   const paddingClass = hasHighlightColor ? 'px-3 py-2.5' : '';

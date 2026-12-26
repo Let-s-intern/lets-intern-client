@@ -121,7 +121,7 @@ function ChallengeCurriculum({
         {title}
       </Heading2>
 
-      <div className="flex w-full flex-col gap-4 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-8">
+      <div className="flex w-full flex-col gap-4 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-8 min-[1025px]:grid-cols-1 min-[1025px]:gap-x-4 xl:grid-cols-2">
         {curriculum.map((item) => (
           <CurriculumItem
             key={item.id}
@@ -172,7 +172,7 @@ function CurriculumItem({
         />
       </div>
       {isOpen && (
-        <div className="mt-3.5 whitespace-pre-line rounded-md bg-neutral-100 px-4 py-3 text-xsmall14 font-semibold text-neutral-0 md:px-4 md:py-8 md:text-small20">
+        <div className="mt-3.5 whitespace-pre-line rounded-md bg-neutral-100 px-4 py-3 text-xsmall14 font-semibold text-neutral-0 md:px-4 md:py-8 md:text-small20 min-[1025px]:px-3 min-[1025px]:text-xsmall16">
           {item.content}
         </div>
       )}

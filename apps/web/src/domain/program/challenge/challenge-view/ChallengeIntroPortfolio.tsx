@@ -130,11 +130,10 @@ function ChallengeIntroPortfolio({ weekText }: { weekText: string }) {
         </div>
 
         <div className="mx-auto flex max-w-[876px] flex-col items-end gap-[30px] text-right font-medium">
-          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20">
+          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20 min-[1025px]:max-xl:[&_br]:hidden">
             각 프로젝트의 배경-문제-해결-결과 흐름을 다시 재정립하면서{' '}
             <span className="font-bold">
-              스스로의 역량을
-              <Break />
+              스스로의 역량을 <Break />
               객관적으로 돌아볼 수 있었고, 실제 포트폴리오 문서 완성에 큰 도움
             </span>
             이 되었습니다.
@@ -149,11 +148,10 @@ function ChallengeIntroPortfolio({ weekText }: { weekText: string }) {
             />
           </p>
 
-          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20">
+          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20 min-[1025px]:max-xl:[&_br]:hidden">
             포폴이 디자인이라고 생각해서 정말 막막했는데{' '}
             <span className="font-bold">
-              경험을 먼저 정리하고
-              <Break />
+              경험을 먼저 정리하고 <Break />
               구조화하고 백지 피피티를 완성하니 훨씬 더 만들기가 쉬웠던 것
               같아요!
             </span>
@@ -168,11 +166,10 @@ function ChallengeIntroPortfolio({ weekText }: { weekText: string }) {
             />
           </p>
 
-          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20">
+          <p className="relative w-fit break-keep rounded-xl bg-white px-5 py-3 text-xxsmall12 md:px-10 md:py-6 md:text-small20 min-[1025px]:max-xl:[&_br]:hidden">
             기존에는 사진만 마구 넣은 포트폴리오였는데, 챌린지 이후로{' '}
             <span className="font-bold">
-              가시성도 정말
-              <Break />
+              가시성도 정말 <Break />
               많이 좋아졌고,
             </span>{' '}
             필살기 경험만 넣어서{' '}
@@ -238,7 +235,7 @@ function TemplateItem({ template }: { template: Template }) {
             key={item.description}
             className="h-fit overflow-hidden rounded-md bg-[#4A76FF] pl-6 pt-5 md:flex-1"
           >
-            <div className="mb-5 flex items-center gap-2">
+            <div className="mb-5 flex items-center gap-2 min-[1025px]:min-h-12">
               <FaCheck size={20} color="#F8AE00" />
               <span className="text-xsmall16 font-semibold text-white">
                 {item.description}

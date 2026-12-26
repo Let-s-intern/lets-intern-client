@@ -116,14 +116,23 @@ function VodPassOptionCard({
           </span>
         </button>
         {checked && canSelectMonths && (
-          <div className="flex items-center justify-between gap-3 border-t border-neutral-90 px-3.5 py-3">
+          <div
+            className={twMerge(
+              'flex items-center justify-between gap-3 border-t border-neutral-90 px-3.5 py-3',
+              compact && 'flex-wrap gap-y-2',
+            )}
+          >
             <span className="min-w-0 text-xxsmall12 text-neutral-30">
               <span className="block text-xsmall14 font-medium text-neutral-10">
                 이용 기간
               </span>
-              {additionalMonthPrice > 0 &&
-                `2개월부터 매월 +${additionalMonthPrice.toLocaleString()}원 · `}
-              최대 {maxMonths}개월
+              {!compact && (
+                <>
+                  {additionalMonthPrice > 0 &&
+                    `2개월부터 매월 +${additionalMonthPrice.toLocaleString()}원 · `}
+                  최대 {maxMonths}개월
+                </>
+              )}
             </span>
             <span className="flex shrink-0 items-center gap-2">
               <button
@@ -151,6 +160,17 @@ function VodPassOptionCard({
                 +
               </button>
             </span>
+            {/* 좁은 패널에서는 스테퍼 옆에 다 못 들어가 아래에 두 줄로 둔다 */}
+            {compact && (
+              <span className="w-full whitespace-nowrap text-xxsmall12 text-neutral-30">
+                {additionalMonthPrice > 0 && (
+                  <span className="block">
+                    2개월부터 매월 +{additionalMonthPrice.toLocaleString()}원
+                  </span>
+                )}
+                <span className="block">최대 {maxMonths}개월</span>
+              </span>
+            )}
           </div>
         )}
       </div>

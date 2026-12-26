@@ -83,7 +83,7 @@ const ChallengeView: React.FC<{
         {/* 1025px 이상은 본문 오른쪽에 신청 패널이 따라온다 (스마트스토어형). 1024px 까지는 하단 플로팅 */}
         {/* 헤더와 같은 1160px 가운데 정렬 — 본문 폭은 줄이고 패널은 본문 쪽으로 붙인다 */}
         <div className="mx-auto flex w-full max-w-[1160px] min-[1025px]:gap-8 min-[1025px]:px-10 xl:px-0">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 min-[1025px]:break-keep min-[1025px]:[overflow-wrap:break-word]">
             <TemplateModeBody challenge={challenge}>
               <ProgramDetailNavigation
                 challengeType={viewType}

@@ -92,7 +92,7 @@ const SidebarButton = ({
       }
       onClick={onClick}
     >
-      <div className="flex items-center gap-2.5 text-small18 font-semibold md:text-small20">
+      <div className="flex items-center gap-2.5 text-small18 font-semibold md:text-small20 min-[1025px]:max-xl:flex-col min-[1025px]:max-xl:items-start min-[1025px]:max-xl:gap-0">
         <span>WEEK {index + 1}</span>
         <span>{date}</span>
       </div>

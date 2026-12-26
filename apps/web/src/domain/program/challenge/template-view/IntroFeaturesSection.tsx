@@ -78,12 +78,12 @@ function IntroFeaturesSection({ config, content }: Props) {
         <MainTitle className="flex flex-col items-center gap-1">
           {getTitle(weekText)}
         </MainTitle>
-        <div className="text-small14 mt-3 text-neutral-0 md:mt-5 md:text-center md:text-small18">
+        <div className="text-small14 mt-3 text-neutral-0 md:mt-5 md:text-center md:text-small18 min-[1025px]:text-balance">
           {description}
         </div>
       </div>
 
-      <div className="flex w-full max-w-[1132px] flex-col gap-5 px-5 py-[53px] md:flex-row md:gap-5 md:px-0">
+      <div className="flex w-full max-w-[1132px] flex-col gap-5 px-5 py-[53px] md:flex-row md:gap-5 md:px-0 min-[1025px]:flex-col">
         {cards.map((item, index) => (
           <Card
             key={index}

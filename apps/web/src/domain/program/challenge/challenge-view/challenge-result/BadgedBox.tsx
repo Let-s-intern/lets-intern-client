@@ -20,7 +20,7 @@ function BadgedBox({
   return (
     <Box
       className={twMerge(
-        'flex w-full min-w-[260px] flex-col overflow-hidden p-0 md:p-0',
+        'flex w-full min-w-[260px] flex-col overflow-hidden p-0 md:p-0 min-[1025px]:min-w-0',
         className,
       )}
     >

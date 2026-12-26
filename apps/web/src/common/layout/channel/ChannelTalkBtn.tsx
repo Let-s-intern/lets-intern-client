@@ -10,6 +10,7 @@ import { usePathname } from 'next/navigation';
 type ChannelTalkBtnProps = React.ComponentProps<'button'>;
 
 const programDetailPathRegex = /^\/program\/(live|challenge|vod)\/\d+/; // 프로그램 상세페이지
+const challengeDetailPathRegex = /^\/program\/challenge\/\d+/; // 챌린지 상세 (1025px 이상에서 오른쪽에 신청 패널이 있다)
 const libraryDetailPathRegex = /^\/library\/\d+/; // 라이브러리 상세페이지
 const challengeDashboardPathRegex = /^\/challenge\/\d+\/\d+/; // 챌린지 대시보드 (전용 문의 버튼을 쓴다)
 const allInOnePassPaymentInputPathRegex =
@@ -51,6 +52,7 @@ const ChannelTalkBtn = (props: ChannelTalkBtnProps) => {
   const isFeedbackMentoringPage = pathname.startsWith(
     '/challenge/feedback-mentoring',
   );
+  const isChallengeDetail = challengeDetailPathRegex.test(pathname);
   const isChallengeDashboard = challengeDashboardPathRegex.test(pathname);
   const hiddenByPathname =
     isB2BPage || isFeedbackMentoringPage || isChallengeDashboard;
@@ -58,6 +60,7 @@ const ChannelTalkBtn = (props: ChannelTalkBtnProps) => {
   return (
     <button
       id="custom-channel-button"
+      aria-label={isChallengeDetail ? '문의하기' : undefined}
       className={twMerge(
         'fixed right-4 z-30 flex w-32 items-center rounded-full bg-neutral-100 shadow-05 md:right-6 md:w-36',
         programDetailPathRegex.test(pathname) ||
@@ -69,12 +72,20 @@ const ChannelTalkBtn = (props: ChannelTalkBtnProps) => {
           (pathname.startsWith('/plan-upgrade') && isUpTo991)
           ? 'bottom-32'
           : 'bottom-20',
+        // 신청 패널과 겹치지 않게 왼쪽 아래에 아이콘만 둔다. 패널 밖 여백에 버튼이 다 들어가는 폭부터 원래 자리
+        isChallengeDetail &&
+          'min-[1025px]:left-2 min-[1025px]:right-auto min-[1025px]:w-14 min-[1536px]:left-auto min-[1536px]:right-6 min-[1536px]:w-36',
         (isHidden || hiddenByPathname) && 'hidden',
         props.className,
       )}
       onClick={() => channelService.showMessenger()}
     >
-      <div className="flex flex-1 items-center justify-center pl-2 text-xsmall14 font-semibold md:text-xsmall16">
+      <div
+        className={twMerge(
+          'flex flex-1 items-center justify-center pl-2 text-xsmall14 font-semibold md:text-xsmall16',
+          isChallengeDetail && 'min-[1025px]:hidden min-[1536px]:flex',
+        )}
+      >
         문의하기
       </div>
       <div className="flex h-12 w-12 translate-x-px items-center justify-center rounded-full bg-primary sm:h-14 sm:w-14">

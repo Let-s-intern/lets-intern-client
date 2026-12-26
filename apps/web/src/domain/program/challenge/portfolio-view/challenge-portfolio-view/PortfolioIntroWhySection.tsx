@@ -77,7 +77,7 @@ const PortfolioIntroWhySection: React.FC<{ weekText: string }> = ({
             },
           ].map((item, index) => (
             <div
-              className="flex flex-col gap-6 rounded-md bg-[#F0F4FF] px-8 py-10 md:px-10 md:py-12"
+              className="flex flex-col gap-6 rounded-md bg-[#F0F4FF] px-8 py-10 md:px-10 md:py-12 min-[1025px]:px-6"
               key={index}
             >
               <h3 className="text-small18 font-bold md:text-medium24">

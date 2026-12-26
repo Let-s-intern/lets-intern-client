@@ -35,7 +35,7 @@ const CurriculumCard = ({
       </div>
       {showArrow && (
         <DoubleArrow
-          className="absolute -right-10 z-10 hidden md:block md:h-[60px] md:w-[60px]"
+          className="absolute -right-10 z-10 hidden md:block md:h-[60px] md:w-[60px] min-[1025px]:hidden"
           aria-hidden="true"
         />
       )}
@@ -61,7 +61,7 @@ function CurriculumPointsSection({ config, content }: Props) {
       </MainTitle>
 
       {curriculumCards && (
-        <div className="mt-[54px] flex w-full max-w-[1090px] flex-col gap-7 px-5 md:flex-row md:gap-5 md:overflow-x-hidden md:px-0">
+        <div className="mt-[54px] flex w-full max-w-[1090px] flex-col gap-7 px-5 md:flex-row md:gap-5 md:overflow-x-hidden md:px-0 min-[1025px]:flex-col">
           {curriculumCards.map((item, index) => (
             <CurriculumCard
               key={index}

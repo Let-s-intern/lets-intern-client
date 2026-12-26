@@ -21,7 +21,7 @@ const Card = ({ order, title, description, imageUrl, styles }: CardProps) => {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-[1000px] flex-col gap-x-[50px] gap-y-6 rounded-md border p-4 pb-[26px] text-black md:flex-row md:items-center md:px-10 md:pt-6"
+      className="mx-auto flex w-full max-w-[1000px] flex-col gap-x-[50px] gap-y-6 rounded-md border p-4 pb-[26px] text-black md:flex-row md:items-center md:px-10 md:pt-6 min-[1025px]:flex-col xl:flex-row"
       style={{
         backgroundColor: styles.primaryLightColor,
         borderColor: styles.borderColor,
@@ -31,8 +31,7 @@ const Card = ({ order, title, description, imageUrl, styles }: CardProps) => {
         <img
           src={isDesktop ? imageUrl.desktop : imageUrl.mobile}
           alt="1:1 멘토링 이미지"
-          className="w-full flex-none rounded-t-md md:w-[288px] md:rounded-md lg:w-[464px] lg:translate-y-[26px] lg:rounded-b-none"
-          style={{ width: isDesktop ? '464px' : '288px' }}
+          className="w-[288px] flex-none rounded-t-md md:rounded-md lg:w-[464px] lg:translate-y-[26px] lg:rounded-b-none min-[1025px]:w-full min-[1025px]:max-w-[464px] min-[1025px]:translate-y-0 min-[1025px]:rounded-md xl:w-[288px]"
         />
       )}
       <div className="flex w-full flex-col gap-y-3">

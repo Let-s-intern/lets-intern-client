@@ -136,9 +136,9 @@ const RecruitmentInfoSection = ({ challenge }: Props) => {
       <MainTitle className="mb-5 flex flex-col items-center md:mb-[100px]">
         모집 개요
       </MainTitle>
-      <div className="flex w-full min-w-[320px] max-w-[1000px] flex-col gap-4 md:flex-row md:gap-3">
+      <div className="flex w-full min-w-[320px] max-w-[1000px] flex-col gap-4 md:flex-row md:gap-3 min-[1025px]:flex-col">
         {/* 좌측: 모집 정보  */}
-        <div className="flex w-full flex-col gap-3 md:w-[325px] md:flex-none">
+        <div className="flex w-full flex-col gap-3 md:w-[325px] md:flex-none min-[1025px]:w-full min-[1025px]:flex-row">
           <Box className="gap-6">
             <InfoRow
               label="시작 일자"

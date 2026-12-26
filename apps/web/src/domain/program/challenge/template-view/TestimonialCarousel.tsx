@@ -40,7 +40,7 @@ const TestimonialCard = ({
   starColor: string;
 }) => {
   return (
-    <div className="min-h-[282px] w-[300px] rounded-xs bg-static-100 p-5 shadow-sm md:w-[371px] md:rounded-sm">
+    <div className="min-h-[282px] w-[300px] rounded-xs bg-static-100 p-5 shadow-sm md:w-[371px] md:rounded-sm min-[1025px]:min-h-0 min-[1025px]:w-full">
       <div
         className="mb-3 flex w-fit items-center rounded-xs px-2 py-1.5"
         style={{ backgroundColor: starBadgeBgColor }}
@@ -54,7 +54,7 @@ const TestimonialCard = ({
           />
         ))}
       </div>
-      <div className="min-h-[210px] text-neutral-0">
+      <div className="min-h-[210px] text-neutral-0 min-[1025px]:min-h-0">
         <p className="mb-2 line-clamp-1 break-keep text-xsmall16 font-bold md:text-small20">
           {title}
         </p>
@@ -119,8 +119,8 @@ const TestimonialCarousel: React.FC<Props> = ({
           })}
         </Swiper>
       </div>
-      {/* 데스크탑: 3개 고정 */}
-      <div className="mx-auto hidden w-full max-w-[1160px] gap-3 px-[60px] md:flex lg:px-0 min-[1025px]:px-8">
+      {/* 데스크탑: 3개 고정. 신청 패널이 있는 1025px 이상에서는 한 열로 쌓는다 */}
+      <div className="mx-auto hidden w-full max-w-[1160px] gap-3 px-[60px] md:flex lg:px-0 min-[1025px]:grid min-[1025px]:px-8">
         {displayedReviews.map((item, idx) => {
           const hasScore =
             typeof item.score === 'number' && typeof item.npsScore === 'number';
@@ -132,6 +132,7 @@ const TestimonialCarousel: React.FC<Props> = ({
               review={item}
               color={starColor}
               bgColor={starBadgeBgColor}
+              stacked
             />
           ) : (
             <TestimonialCard

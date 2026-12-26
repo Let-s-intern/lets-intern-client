@@ -33,7 +33,9 @@ const CheckItem = ({ children }: { children: ReactNode }) => (
       className="h-6 w-6 shrink-0"
       aria-hidden="true"
     />
-    <p className="text-xsmall14 md:text-medium22">{children}</p>
+    <p className="text-xsmall14 md:text-medium22 min-[1025px]:text-balance">
+      {children}
+    </p>
   </div>
 );
 
@@ -70,7 +72,8 @@ export const Contents = () => {
 
   const missionItems: ReactNode[] = [
     <span key="mission">
-      카카오 / 코드잇 / LG전자 등의 사전 과제를 <br /> 보고, 직접 고민해 보기
+      카카오 / 코드잇 / LG전자 등의 사전 과제를{' '}
+      <br className="min-[1025px]:hidden" /> 보고, 직접 고민해 보기
     </span>,
   ];
 
@@ -97,7 +100,7 @@ export const Contents = () => {
           <h3 className="mb-2 text-small20 font-bold text-neutral-80 md:text-medium24">
             HR 직무 맞춤형 서류 작성
           </h3>
-          <p className="text-xsmall14 text-neutral-85 md:text-small20">
+          <p className="text-xsmall14 text-neutral-85 md:text-small20 min-[1025px]:text-balance">
             내가 희망하는 HR 세부 직무에 맞는 자기소개서와 포트폴리오를 완성해
             나가요
           </p>
@@ -121,7 +124,7 @@ type LectureData = {
 
 const InstructorCard = ({ lecture }: { lecture: LectureData }) => (
   <div
-    className="relative flex h-[260px] w-full max-w-[340px] flex-col overflow-hidden rounded-xl p-0"
+    className="relative flex h-[260px] w-full max-w-[340px] flex-col overflow-hidden rounded-xl p-0 min-[1025px]:h-auto min-[1025px]:min-h-[260px]"
     style={{ background: GRADIENT_BG }}
   >
     <div className="absolute right-0 top-0 z-0 pr-[19px] pt-8">
@@ -152,10 +155,10 @@ const InstructorCard = ({ lecture }: { lecture: LectureData }) => (
       </div>
 
       <div className="flex flex-1 flex-col gap-1">
-        <h4 className="text-xsmall18 font-bold text-neutral-0 md:text-small20">
+        <h4 className="text-xsmall18 font-bold text-neutral-0 md:text-small20 min-[1025px]:text-balance">
           {lecture.mentorName}
         </h4>
-        <p className="text-xxsmall14 text-neutral-30 md:text-small18">
+        <p className="text-xxsmall14 text-neutral-30 md:text-small18 min-[1025px]:text-balance">
           {lecture.topic}
         </p>
       </div>
@@ -181,7 +184,7 @@ export const Seminar = ({ lectures }: SeminarProps) => {
       </div>
 
       {hasLectures && (
-        <div className="mx-auto grid w-full max-w-[1060px] grid-cols-1 place-items-center justify-center gap-5 md:gap-5 min-[1025px]:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-[1060px] grid-cols-1 place-items-center justify-center gap-5 md:gap-5 min-[1025px]:grid-cols-2 min-[1025px]:items-stretch">
           {lectures!.map((lecture, index) => (
             <InstructorCard key={index} lecture={lecture} />
           ))}
@@ -202,7 +205,7 @@ const PortfolioBox = ({
   descriptionFontWeight,
 }: PortfolioBoxProps) => {
   return (
-    <div className="flex min-w-[320px] flex-1 flex-col">
+    <div className="flex min-w-[320px] flex-1 flex-col min-[1025px]:min-w-0">
       <div
         className="flex items-center justify-center rounded-t-sm py-[10px]"
         style={{ backgroundColor: headerBgColor }}

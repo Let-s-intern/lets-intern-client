@@ -123,14 +123,14 @@ function PortfolioIntroCheckList({
             : description.join('\n')}
         </Description>
       </div>
-      <div className="flex w-full flex-col gap-16 md:gap-32 md:px-16">
+      <div className="flex w-full flex-col gap-16 md:gap-32 md:px-16 min-[1025px]:px-0">
         {checkList.map((item, index) => (
           <div
             key={item.title[0]}
             className="flex w-full flex-col gap-6 md:items-center md:gap-10"
           >
             <Box
-              className="relative flex w-full max-w-[860px] flex-col py-6 text-small18 font-bold md:flex-row md:justify-center md:gap-1 md:p-10 md:text-medium24"
+              className="relative flex w-full max-w-[860px] flex-col py-6 text-small18 font-bold md:flex-row md:justify-center md:gap-1 md:p-10 md:text-medium24 min-[1025px]:flex-col min-[1025px]:items-center"
               style={styles.boxStyle}
             >
               <Badge style={styles.badgeStyle}>추천 {index + 1}</Badge>
@@ -140,7 +140,7 @@ function PortfolioIntroCheckList({
                 </span>
               ))}
             </Box>
-            <div className="flex w-full flex-col gap-5 px-5 md:pr-0 lg:pl-[min(calc(12vw-30px),120px)]">
+            <div className="flex w-full flex-col gap-5 px-5 md:pr-0 lg:pl-[min(calc(12vw-30px),120px)] min-[1025px]:pl-5">
               {item.content.map((group, index) => (
                 <CheckList
                   key={group[0]}
@@ -217,7 +217,9 @@ function CheckList({
       <div>
         <RxCheckbox color={checkboxColor} size={isDesktop ? 36 : 24} />
       </div>
-      <div className="flex flex-col md:flex-row md:gap-1">{children}</div>
+      <div className="flex flex-col md:flex-row md:gap-1 min-[1025px]:flex-col min-[1025px]:gap-0">
+        {children}
+      </div>
     </div>
   );
 }

@@ -90,7 +90,7 @@ function IntroSection({ config }: Props) {
           {bubbles.map((bubble, index) => (
             <div
               key={index}
-              className={`w-full min-w-0 ${index === 1 ? 'md:-mt-[90px]' : ''} ${index === 2 ? 'md:mx-auto md:mb-8 md:mt-5 md:w-fit' : ''}`}
+              className={`w-full min-w-0 ${index === 1 ? 'md:-mt-[90px] min-[1025px]:mt-9' : ''} ${index === 2 ? 'md:mx-auto md:mb-8 md:mt-5 md:w-fit min-[1025px]:mt-9' : ''}`}
             >
               <IntroBubble
                 align={bubble.align}

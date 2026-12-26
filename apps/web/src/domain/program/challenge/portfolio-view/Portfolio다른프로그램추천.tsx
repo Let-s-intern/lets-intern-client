@@ -305,7 +305,7 @@ const Portfolio다른프로그램추천 = ({
             </Heading2>
             <ProgramRecommendSlider
               buttonStyle={{ backgroundColor: styles.buttonBgColor }}
-              className="-mx-5 mt-8 max-w-[1000px] px-5 md:mx-auto md:mt-16 lg:px-0 min-[1025px]:px-8"
+              className="-mx-5 mt-8 max-w-[1000px] px-5 md:mx-auto md:mt-16 lg:px-0 min-[1025px]:[&>div>div>div]:h-auto min-[1025px]:[&>div>div]:w-auto min-[1025px]:[&>div]:grid min-[1025px]:[&>div]:min-w-0 min-[1025px]:[&>div]:grid-cols-3 min-[1025px]:[&>div]:gap-4"
               list={slideList}
               trailingSlide={curationTrailingSlide}
             />
