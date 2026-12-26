@@ -49,11 +49,12 @@ export type CommonBannerType =
   | 'HOME_TOP'
   | 'HOME_BOTTOM'
   | 'PROGRAM'
-  | 'MY_PAGE';
+  | 'MY_PAGE'
+  | 'MENTOR';
 
 // 공통 배너 아이템 스키마 (노출 중 - type 필수)
 export const commonBannerAdminListItemSchema = z.object({
-  type: z.enum(['HOME_TOP', 'HOME_BOTTOM', 'PROGRAM', 'MY_PAGE']),
+  type: z.enum(['HOME_TOP', 'HOME_BOTTOM', 'PROGRAM', 'MY_PAGE', 'MENTOR']),
   commonBannerId: z.number(),
   title: z.string().nullable().optional(),
   landingUrl: z.string().nullable().optional(),
@@ -370,16 +371,22 @@ export type CommonBannerFormValue = {
   homeMobileFile: File | null;
   programPcFile: File | null;
   programMobileFile: File | null;
+  mentorPcFile: File | null;
+  mentorMobileFile: File | null;
   // 수정 시 기존 fileId 보존용
   homePcFileId?: number | null;
   homeMobileFileId?: number | null;
   programPcFileId?: number | null;
   programMobileFileId?: number | null;
+  mentorPcFileId?: number | null;
+  mentorMobileFileId?: number | null;
   // 수정 시 기존 이미지 미리보기용
   homePcFileUrl?: string | null;
   homeMobileFileUrl?: string | null;
   programPcFileUrl?: string | null;
   programMobileFileUrl?: string | null;
+  mentorPcFileUrl?: string | null;
+  mentorMobileFileUrl?: string | null;
 };
 
 export const usePostCommonBannerForAdmin = ({
@@ -403,6 +410,8 @@ export const usePostCommonBannerForAdmin = ({
         homeMobileFileId,
         programPcFileId,
         programMobileFileId,
+        mentorPcFileId,
+        mentorMobileFileId,
       ] = await Promise.all([
         needsHome
           ? maybeUploadCommonBanner(form.homePcFile)
@@ -415,6 +424,12 @@ export const usePostCommonBannerForAdmin = ({
           : Promise.resolve(null),
         needsProgram
           ? maybeUploadCommonBanner(form.programMobileFile)
+          : Promise.resolve(null),
+        types.MENTOR
+          ? maybeUploadCommonBanner(form.mentorPcFile)
+          : Promise.resolve(null),
+        types.MENTOR
+          ? maybeUploadCommonBanner(form.mentorMobileFile)
           : Promise.resolve(null),
       ]);
 
@@ -477,6 +492,21 @@ export const usePostCommonBannerForAdmin = ({
             type: 'MY_PAGE',
             agentType: 'MOBILE',
             fileId: homeMobileFileId,
+          });
+      }
+
+      if (types.MENTOR) {
+        if (mentorPcFileId)
+          commonBannerDetailInfoList.push({
+            type: 'MENTOR',
+            agentType: 'PC',
+            fileId: mentorPcFileId,
+          });
+        if (mentorMobileFileId)
+          commonBannerDetailInfoList.push({
+            type: 'MENTOR',
+            agentType: 'MOBILE',
+            fileId: mentorMobileFileId,
           });
       }
 
@@ -558,6 +588,8 @@ export const useEditCommonBannerForAdmin = ({
         homeMobileFileId,
         programPcFileId,
         programMobileFileId,
+        mentorPcFileId,
+        mentorMobileFileId,
       ] = await Promise.all([
         needsHome && form.homePcFile
           ? maybeUploadCommonBanner(form.homePcFile)
@@ -571,6 +603,12 @@ export const useEditCommonBannerForAdmin = ({
         needsProgram && form.programMobileFile
           ? maybeUploadCommonBanner(form.programMobileFile)
           : Promise.resolve(form.programMobileFileId ?? null),
+        types.MENTOR && form.mentorPcFile
+          ? maybeUploadCommonBanner(form.mentorPcFile)
+          : Promise.resolve(form.mentorPcFileId ?? null),
+        types.MENTOR && form.mentorMobileFile
+          ? maybeUploadCommonBanner(form.mentorMobileFile)
+          : Promise.resolve(form.mentorMobileFileId ?? null),
       ]);
 
       const commonBannerDetailInfoList: CommonBannerDetailInfo[] = [];
@@ -632,6 +670,21 @@ export const useEditCommonBannerForAdmin = ({
             type: 'MY_PAGE',
             agentType: 'MOBILE',
             fileId: homeMobileFileId,
+          });
+      }
+
+      if (types.MENTOR) {
+        if (mentorPcFileId)
+          commonBannerDetailInfoList.push({
+            type: 'MENTOR',
+            agentType: 'PC',
+            fileId: mentorPcFileId,
+          });
+        if (mentorMobileFileId)
+          commonBannerDetailInfoList.push({
+            type: 'MENTOR',
+            agentType: 'MOBILE',
+            fileId: mentorMobileFileId,
           });
       }
 

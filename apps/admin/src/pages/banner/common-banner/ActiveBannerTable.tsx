@@ -9,6 +9,7 @@ const BANNER_TYPE_LABELS: Record<CommonBannerType, string> = {
   HOME_BOTTOM: '홈 하단',
   PROGRAM: '프로그램',
   MY_PAGE: '마이페이지',
+  MENTOR: '멘토 페이지',
 };
 
 const BANNER_TYPE_ORDER: CommonBannerType[] = [
@@ -16,6 +17,7 @@ const BANNER_TYPE_ORDER: CommonBannerType[] = [
   'HOME_BOTTOM',
   'PROGRAM',
   'MY_PAGE',
+  'MENTOR',
 ];
 
 interface ActiveBannerTableProps {

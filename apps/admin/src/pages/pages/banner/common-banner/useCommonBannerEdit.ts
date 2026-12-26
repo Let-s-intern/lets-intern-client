@@ -23,6 +23,7 @@ const mapDetailToFormValue = (
     HOME_BOTTOM: false,
     PROGRAM: false,
     MY_PAGE: false,
+    MENTOR: false,
   };
 
   let homePcFileId: number | null = null;
@@ -83,6 +84,8 @@ const mapDetailToFormValue = (
     homeMobileFile: null,
     programPcFile: null,
     programMobileFile: null,
+    mentorPcFile: null,
+    mentorMobileFile: null,
     homePcFileId,
     homeMobileFileId,
     programPcFileId,

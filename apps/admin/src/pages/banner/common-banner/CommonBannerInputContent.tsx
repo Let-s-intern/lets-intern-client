@@ -11,6 +11,7 @@ const BANNER_TYPE_LABELS: Record<CommonBannerType, string> = {
   HOME_BOTTOM: '홈 하단',
   PROGRAM: '프로그램 페이지',
   MY_PAGE: '마이페이지',
+  MENTOR: '멘토 페이지',
 };
 
 const BANNER_TYPES: CommonBannerType[] = [
@@ -18,6 +19,7 @@ const BANNER_TYPES: CommonBannerType[] = [
   'HOME_BOTTOM',
   'PROGRAM',
   'MY_PAGE',
+  'MENTOR',
 ];
 
 const ImageUploadBox = ({
@@ -113,6 +115,7 @@ const CommonBannerInputContent = ({ value, onChange }: Props) => {
   // 이미지 섹션 표시 여부
   const showHomeImages = hasHome || hasMyPage;
   const showProgramImages = hasProgram;
+  const showMentorImages = value.types.MENTOR;
 
   return (
     <div className="flex flex-col gap-6">
@@ -272,8 +275,38 @@ const CommonBannerInputContent = ({ value, onChange }: Props) => {
             </div>
           )}
 
+          {/* 멘토 페이지 배너: MENTOR 선택 시 표시 */}
+          {showMentorImages && (
+            <div className="flex flex-wrap gap-6">
+              <ImageUploadBox
+                label="멘토 페이지 배너 (PC, 56:9 비율)"
+                file={value.mentorPcFile}
+                previewUrl={value.mentorPcFileUrl}
+                onChange={(f) =>
+                  set({
+                    mentorPcFile: f,
+                    mentorPcFileUrl: null,
+                    mentorPcFileId: null,
+                  })
+                }
+              />
+              <ImageUploadBox
+                label="멘토 페이지 배너 (모바일, 16:5 비율)"
+                file={value.mentorMobileFile}
+                previewUrl={value.mentorMobileFileUrl}
+                onChange={(f) =>
+                  set({
+                    mentorMobileFile: f,
+                    mentorMobileFileUrl: null,
+                    mentorMobileFileId: null,
+                  })
+                }
+              />
+            </div>
+          )}
+
           {/* 아무 위치도 선택 안 한 경우 안내 */}
-          {!showHomeImages && !showProgramImages && (
+          {!showHomeImages && !showProgramImages && !showMentorImages && (
             <p className="text-sm text-gray-400">
               노출 위치를 선택하면 이미지 업로드 항목이 표시됩니다.
             </p>

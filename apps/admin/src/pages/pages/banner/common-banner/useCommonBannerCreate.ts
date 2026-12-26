@@ -21,12 +21,15 @@ const useCommonBannerCreate = () => {
       HOME_BOTTOM: false,
       PROGRAM: false,
       MY_PAGE: false,
+      MENTOR: false,
     },
     // 이미지 파일
     homePcFile: null,
     homeMobileFile: null,
     programPcFile: null,
     programMobileFile: null,
+    mentorPcFile: null,
+    mentorMobileFile: null,
   });
 
   const { mutate: tryCreateCommonBanner } = usePostCommonBannerForAdmin({

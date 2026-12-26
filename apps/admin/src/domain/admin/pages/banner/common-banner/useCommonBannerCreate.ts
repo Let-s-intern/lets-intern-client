@@ -23,12 +23,15 @@ const useCommonBannerCreate = () => {
       HOME_BOTTOM: false,
       PROGRAM: false,
       MY_PAGE: false,
+      MENTOR: false,
     },
     // 이미지 파일
     homePcFile: null,
     homeMobileFile: null,
     programPcFile: null,
     programMobileFile: null,
+    mentorPcFile: null,
+    mentorMobileFile: null,
   });
 
   const { mutate: tryCreateCommonBanner } = usePostCommonBannerForAdmin({
@@ -62,7 +65,8 @@ const useCommonBannerCreate = () => {
       !types.HOME_TOP &&
       !types.HOME_BOTTOM &&
       !types.PROGRAM &&
-      !types.MY_PAGE
+      !types.MY_PAGE &&
+      !types.MENTOR
     ) {
       alert('노출 위치를 하나 이상 선택해주세요.');
       return;
@@ -87,6 +91,15 @@ const useCommonBannerCreate = () => {
     }
     if (needsProgram && !value.programMobileFile) {
       alert('프로그램 배너 (모바일) 이미지를 업로드해주세요.');
+      return;
+    }
+
+    if (types.MENTOR && !value.mentorPcFile) {
+      alert('멘토 페이지 배너 (PC) 이미지를 업로드해주세요.');
+      return;
+    }
+    if (types.MENTOR && !value.mentorMobileFile) {
+      alert('멘토 페이지 배너 (모바일) 이미지를 업로드해주세요.');
       return;
     }
 
