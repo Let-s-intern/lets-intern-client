@@ -514,10 +514,9 @@ export const usePostCommonBannerForAdmin = ({
         commonBannerInfo: {
           title: form.title,
           landingUrl: form.landingUrl,
-          startDate: form.startDate
-            ? new Date(form.startDate).toISOString()
-            : null,
-          endDate: form.endDate ? new Date(form.endDate).toISOString() : null,
+          // 서버가 한국 시간 그대로 저장하고 비교한다. UTC 로 바꾸면 9시간 당겨진다
+          startDate: form.startDate || null,
+          endDate: form.endDate || null,
           isVisible: form.isVisible,
         },
         commonBannerDetailInfoList,
@@ -692,10 +691,9 @@ export const useEditCommonBannerForAdmin = ({
         commonBannerInfo: {
           title: form.title,
           landingUrl: form.landingUrl,
-          startDate: form.startDate
-            ? new Date(form.startDate).toISOString()
-            : null,
-          endDate: form.endDate ? new Date(form.endDate).toISOString() : null,
+          // 서버가 한국 시간 그대로 저장하고 비교한다. UTC 로 바꾸면 9시간 당겨진다
+          startDate: form.startDate || null,
+          endDate: form.endDate || null,
           isVisible: form.isVisible,
         },
         commonBannerDetailInfoList,
