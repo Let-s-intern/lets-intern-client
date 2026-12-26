@@ -1,4 +1,5 @@
 import MentorsListPage from '@/domain/mentors/MentorsListPage';
+import { getMentorBanner } from '@/domain/mentors/api/getMentorBanner';
 import { getCanonicalUrl } from '@/utils/url';
 import type { Metadata } from 'next';
 
@@ -21,8 +22,10 @@ export const metadata: Metadata = {
   },
 };
 
-const Page = () => {
-  return <MentorsListPage />;
+const Page = async () => {
+  const banner = await getMentorBanner();
+
+  return <MentorsListPage banner={banner} />;
 };
 
 export default Page;

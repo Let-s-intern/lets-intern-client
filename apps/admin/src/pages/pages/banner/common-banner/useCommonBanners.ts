@@ -61,6 +61,7 @@ const useCommonBanners = () => {
       HOME_BOTTOM: [],
       PROGRAM: [],
       MY_PAGE: [],
+      MENTOR: [],
     };
 
     if (activeTab !== 'active' || !activeBannerData?.commonBannerList)

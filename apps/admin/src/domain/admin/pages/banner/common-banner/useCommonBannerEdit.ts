@@ -24,16 +24,21 @@ const mapDetailToFormValue = (
     HOME_BOTTOM: false,
     PROGRAM: false,
     MY_PAGE: false,
+    MENTOR: false,
   };
 
   let homePcFileId: number | null = null;
   let homeMobileFileId: number | null = null;
   let programPcFileId: number | null = null;
   let programMobileFileId: number | null = null;
+  let mentorPcFileId: number | null = null;
+  let mentorMobileFileId: number | null = null;
   let homePcFileUrl: string | null = null;
   let homeMobileFileUrl: string | null = null;
   let programPcFileUrl: string | null = null;
   let programMobileFileUrl: string | null = null;
+  let mentorPcFileUrl: string | null = null;
+  let mentorMobileFileUrl: string | null = null;
 
   for (const item of detail.commonBannerDetailList ?? []) {
     types[item.type] = true;
@@ -55,6 +60,15 @@ const mapDetailToFormValue = (
       if (item.agentType === 'MOBILE') {
         programMobileFileId = item.fileId;
         programMobileFileUrl = item.fileUrl ?? null;
+      }
+    } else if (item.type === 'MENTOR') {
+      if (item.agentType === 'PC') {
+        mentorPcFileId = item.fileId;
+        mentorPcFileUrl = item.fileUrl ?? null;
+      }
+      if (item.agentType === 'MOBILE') {
+        mentorMobileFileId = item.fileId;
+        mentorMobileFileUrl = item.fileUrl ?? null;
       }
     } else if (item.type === 'MY_PAGE') {
       // MY_PAGE PC, MOBILE 모두 홈 배너 (모바일) 이미지 사용
@@ -84,14 +98,20 @@ const mapDetailToFormValue = (
     homeMobileFile: null,
     programPcFile: null,
     programMobileFile: null,
+    mentorPcFile: null,
+    mentorMobileFile: null,
     homePcFileId,
     homeMobileFileId,
     programPcFileId,
     programMobileFileId,
+    mentorPcFileId,
+    mentorMobileFileId,
     homePcFileUrl,
     homeMobileFileUrl,
     programPcFileUrl,
     programMobileFileUrl,
+    mentorPcFileUrl,
+    mentorMobileFileUrl,
   };
 };
 
@@ -145,7 +165,8 @@ const useCommonBannerEdit = () => {
       !types.HOME_TOP &&
       !types.HOME_BOTTOM &&
       !types.PROGRAM &&
-      !types.MY_PAGE
+      !types.MY_PAGE &&
+      !types.MENTOR
     ) {
       alert('노출 위치를 하나 이상 선택해주세요.');
       return;
@@ -178,6 +199,15 @@ const useCommonBannerEdit = () => {
       !value.programMobileFileId
     ) {
       alert('프로그램 배너 (모바일) 이미지를 업로드해주세요.');
+      return;
+    }
+
+    if (types.MENTOR && !value.mentorPcFile && !value.mentorPcFileId) {
+      alert('멘토 페이지 배너 (PC) 이미지를 업로드해주세요.');
+      return;
+    }
+    if (types.MENTOR && !value.mentorMobileFile && !value.mentorMobileFileId) {
+      alert('멘토 페이지 배너 (모바일) 이미지를 업로드해주세요.');
       return;
     }
 
