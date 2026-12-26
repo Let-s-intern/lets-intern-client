@@ -13,9 +13,9 @@ describe('AptitudeLatest', () => {
     mockUseLatestChallengeRedirect.mockClear();
   });
 
-  it("인적성 챌린지 타입인 'ETC' 로 리다이렉트 훅을 호출한다", () => {
+  it("인적성 챌린지 타입인 'APTITUDE' 로 리다이렉트 훅을 호출한다", () => {
     render(<AptitudeLatest />);
-    expect(mockUseLatestChallengeRedirect).toHaveBeenCalledWith('ETC');
+    expect(mockUseLatestChallengeRedirect).toHaveBeenCalledWith('APTITUDE');
   });
 
   it('리다이렉트 대기 중 로딩 문구를 보여준다', () => {

@@ -114,6 +114,8 @@ const userMagnetInfoSchema = z.object({
 export const userMagnetDetailResponseSchema = z.object({
   magnetInfo: userMagnetInfoSchema,
   viewDate: z.string().nullable().optional(),
+  // 이 마그넷을 신청했는지. 비로그인이면 null
+  appliedLaunchAlert: z.boolean().nullable().optional(),
 });
 
 export type UserMagnetDetailResponse = z.infer<

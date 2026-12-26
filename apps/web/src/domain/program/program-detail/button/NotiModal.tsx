@@ -141,12 +141,18 @@ const NotiModal = ({
           *출시 알림 신청 시 마케팅 정보 수신에 동의한 것으로 간주됩니다.
         </p>
 
+        {isQueryError && (
+          <p role="alert" className="text-xsmall14 text-system-error">
+            지금은 알림을 신청할 수 없어요. 잠시 후 다시 시도해 주세요.
+          </p>
+        )}
+
         {/* 신청 버튼 */}
         <button
           onClick={handleSubmit}
           disabled={isDisabled}
           className={`w-full rounded-xs py-3 text-xsmall16 ${
-            isAlreadyApplied
+            isAlreadyApplied || isQueryError
               ? 'cursor-not-allowed bg-neutral-80 text-neutral-40'
               : 'bg-primary text-white'
           }`}
