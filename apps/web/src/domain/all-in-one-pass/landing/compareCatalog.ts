@@ -15,7 +15,7 @@ export const CHALLENGE_PRICES: Partial<Record<ChallengeType, number>> = {
   PERSONAL_STATEMENT_LARGE_CORP: 128500, // 대기업 공채 자소서
   PORTFOLIO: 88500, // 포트폴리오 2주 완성
   MEETING_PREPARATION: 75000, // 면접 준비 끝장
-  ETC: 79000, // 인적성 검사 수리/추리 뽀개기
+  APTITUDE: 79000, // 인적성 검사 수리/추리 뽀개기
   MARKETING: 99000, // 마케팅 서류 완성 올인원
   HR: 89000, // HR/인사 직무
   PM: 79000, // PM/서비스기획

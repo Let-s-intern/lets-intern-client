@@ -45,7 +45,7 @@ export const COMPARE_COMBOS: CompareCombo[] = [
         price: 128500,
       },
       {
-        challengeType: 'ETC',
+        challengeType: 'APTITUDE',
         name: '인적성 챌린지',
         regularPrice: 109000,
         price: 79000,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useGetLaunchAlertQuery } from '@/api/magnet/magnet';
+import { useGetUserMagnetDetailQuery } from '@/api/magnet/magnet';
 import useAuthStore from '@/store/useAuthStore';
 import { useToast } from '@letscareer/ui';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,7 @@ interface SuggestSeminarCtaProps {
  * 클릭 시 마그넷(SEMINAR_MAGNET_ID, env 세팅) 신청 모달을 연다.
  * - 비로그인: 로그인 페이지로 보낸 뒤 /seminar 로 복귀.
  * - 이미 제안(신청)한 경우: 모달 대신 "이미 제안했다" 토스트로 안내.
- *   (마그넷 99 = 출시알림 마그넷이므로 appliedLaunchAlert 로 제출 여부 판단.)
+ *   (출시알림 전체가 아니라 이 마그넷의 신청 여부만 본다.)
  */
 const SuggestSeminarCta = ({ variant = 'card' }: SuggestSeminarCtaProps) => {
   const router = useRouter();
@@ -26,10 +26,11 @@ const SuggestSeminarCta = ({ variant = 'card' }: SuggestSeminarCtaProps) => {
   const { isLoggedIn } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const { data: launchAlert } = useGetLaunchAlertQuery({
-    enabled: isLoggedIn,
-  });
-  const alreadyApplied = launchAlert?.appliedLaunchAlert === true;
+  const { data: magnetDetail } = useGetUserMagnetDetailQuery(
+    SEMINAR_MAGNET_ID,
+    { enabled: isLoggedIn },
+  );
+  const alreadyApplied = magnetDetail?.appliedLaunchAlert === true;
 
   const handleClick = () => {
     if (!isLoggedIn) {

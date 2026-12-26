@@ -94,7 +94,7 @@ export const CHALLENGE_ITEMS: ChallengeModalItem[] = [
     desc: '면접은 답변을 외우는 시험이 아니라, 내 경험을 질문에 맞게 꺼내 말하는 연습이에요. 7일 동안 빈출 질문과 답변 전략, 실전 연습 템플릿을 따라가며 면접장에서 바로 꺼내 말할 수 있는 나만의 면접 답변 세트를 완성하세요.',
     badges: DEFAULT_BADGES,
     group: 'core',
-    challengeType: 'ETC',
+    challengeType: 'APTITUDE',
   },
   // 아래 3종은 시안 7-3 (직무별 챌린지). 설명 영역이 없어 desc 는 썸네일에 적힌 소개 문구를 쓴다.
   {

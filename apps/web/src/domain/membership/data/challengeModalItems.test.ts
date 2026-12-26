@@ -39,8 +39,10 @@ describe('CHALLENGE_ITEMS', () => {
     expect(new Set(types).size).toBe(types.length);
   });
 
-  it('인적성 챌린지가 ETC 타입으로 포함돼 있다', () => {
-    const aptitude = CHALLENGE_ITEMS.find((i) => i.challengeType === 'ETC');
+  it('인적성 챌린지가 APTITUDE 타입으로 포함돼 있다', () => {
+    const aptitude = CHALLENGE_ITEMS.find(
+      (i) => i.challengeType === 'APTITUDE',
+    );
     expect(aptitude).toBeDefined();
     expect(aptitude?.url).toBe('/challenge/aptitude/latest');
     expect(aptitude?.src).toBe('challenge-aptitude.webp');
