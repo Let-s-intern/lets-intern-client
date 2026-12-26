@@ -99,7 +99,7 @@ export default function ChallengeTabNavigation({ challengeType }: Props) {
   return (
     <nav
       className={twMerge(
-        'sticky z-20 flex w-full items-center justify-center border-b-2 border-neutral-80 bg-white px-4 text-xsmall14 font-semibold transition-all md:gap-20 md:px-0 md:text-xsmall16',
+        'sticky z-20 flex w-full items-center justify-center border-b-2 border-neutral-80 bg-white px-4 text-xsmall14 font-semibold transition-all md:gap-20 md:px-0 md:text-xsmall16 min-[1025px]:max-xl:gap-8',
         scrollStyleClassName,
       )}
     >
