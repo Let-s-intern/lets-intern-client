@@ -6,11 +6,16 @@ import { AsyncBoundary } from '@/common/boundary/AsyncBoundary';
 import { MOBILE_MEDIA_QUERY } from '@/utils/constants';
 import { useMediaQuery } from '@mui/material';
 
+import type { MentorBanner } from './api/getMentorBanner';
 import BannerSection from './section/BannerSection';
 import MentorCardSection from './section/MentorCardSection';
 import MentorFilterSection from './section/MentorFilterSection';
 
-const MentorsListPage = () => {
+interface MentorsListPageProps {
+  banner: MentorBanner | null;
+}
+
+const MentorsListPage = ({ banner }: MentorsListPageProps) => {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const isMobile = useMediaQuery(MOBILE_MEDIA_QUERY);
   const cardSectionRef = useRef<HTMLDivElement>(null);
@@ -31,7 +36,7 @@ const MentorsListPage = () => {
 
   return (
     <main className="flex w-full flex-col">
-      <BannerSection />
+      <BannerSection banner={banner} />
       <div className="mx-auto min-h-[calc(100vh-4rem)] w-full max-w-[1120px] px-5 sm:min-h-[calc(100vh-6rem)] xl:px-0">
         <MentorFilterSection
           selected={selected}
