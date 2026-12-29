@@ -18,6 +18,8 @@ export const challengeUserInfoSchema = z.object({
 
 export const challengeValidUserSchema = z.object({
   isAccessible: z.boolean().nullable(),
+  /** 대시보드 대신 이동할 노션 링크. 대시보드를 쓰는 챌린지면 없다 */
+  notionUrl: z.string().nullish(),
 });
 
 // /prev (legacy challenge) 응답은 일부 필드가 null 이거나 datetime 포맷이

@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import ChallengeInquiryLauncher from '../../inquiry/floating/ChallengeInquiryLauncher';
 import RecommendedProgramSection from '../../my-challenge/recommended-program/RecommendedProgramSection';
 import NavBar from './NavBar';
+import NotionDashboardEntry from './NotionDashboardEntry';
 
 export const GOAL_DATE = dayjs('2025-01-19');
 const CHALLENGE_DASHBOARD_ID_THRESHOLD =
@@ -102,6 +103,24 @@ const ChallengeLayout = ({ children }: { children: React.ReactNode }) => {
 
   if (isLoading || redirecting) {
     return <LoadingContainer />;
+  }
+
+  // 문의·피드백 같은 하위 화면은 알림 링크로 바로 들어오므로 그대로 둔다
+  const isDashboardHome =
+    pathname === `/challenge/${applicationId}/${programId}`;
+  if (
+    isDashboardHome &&
+    accessibleData?.notionUrl &&
+    isValidUserInfo &&
+    hasChallengeGoal
+  ) {
+    return (
+      <NotionDashboardEntry
+        challengeId={Number(programId)}
+        notionUrl={accessibleData.notionUrl}
+        startDate={challenge?.startDate}
+      />
+    );
   }
 
   return (
