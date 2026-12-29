@@ -11,7 +11,9 @@ export default function StaticPageView({
 }) {
   return (
     <StaticPageFrame
+      id={page.id}
       slug={page.slug}
+      version={page.version}
       title={page.title ?? fallbackTitle}
       html={prepareStaticHtml(page.html)}
     />

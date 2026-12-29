@@ -24,6 +24,8 @@ describe('/event/[slug]', () => {
 
   it('노출 중이면 iframe 으로 보여준다', async () => {
     mocked.mockResolvedValue({
+      id: 1,
+      version: 'a_index',
       slug: 'winter-k7x2',
       title: '윈터',
       description: null,
