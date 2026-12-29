@@ -3,6 +3,10 @@ import { fileType, getUploadErrorMessage, uploadFile } from '@/api/file';
 import { usePostChallengeMutation } from '@/api/program';
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
+import {
+  getNotionUrlError,
+  toNotionUrlPayload,
+} from '@/domain/admin/program/challenge/notionUrl';
 import ChallengeThemeColorField, {
   hasChallengeThemeColor,
 } from '@/domain/admin/program/challenge/ChallengeThemeColorField';
@@ -202,6 +206,12 @@ const ChallengeCreate: React.FC = () => {
       return;
     }
 
+    const notionUrlError = getNotionUrlError(input.notionUrl);
+    if (notionUrlError) {
+      snackbar(notionUrlError);
+      return;
+    }
+
     setLoading(true);
 
     const basicPriceInfo = {
@@ -271,6 +281,7 @@ const ChallengeCreate: React.FC = () => {
 
     const req: CreateChallengeReq = {
       ...input,
+      notionUrl: toNotionUrlPayload(input.notionUrl),
       desc: JSON.stringify(contentToSave),
       priceInfo: newPriceInfo,
       // 버전이 없으면 지금 요청과 같도록 필드를 보내지 않는다
@@ -407,6 +418,7 @@ const ChallengeCreate: React.FC = () => {
             }}
             setInput={setInput}
             hasVersions={versions.length > 0}
+            notionUrl={input.notionUrl ?? null}
           />
           <ImageUpload
             label="썸네일 이미지 업로드"

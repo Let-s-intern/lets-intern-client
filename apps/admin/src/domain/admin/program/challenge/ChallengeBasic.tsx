@@ -27,6 +27,8 @@ import {
 } from '@mui/material';
 import React from 'react';
 import SelectFormControl from '../ui/form/SelectFormControl';
+import ChallengeDashboardEntryField from './ChallengeDashboardEntryField';
+import { NotionUrlValue } from './notionUrl';
 
 interface ChallengeBasicProps<
   T extends CreateChallengeReq | UpdateChallengeReq,
@@ -47,6 +49,9 @@ interface ChallengeBasicProps<
   setInput: React.Dispatch<React.SetStateAction<Omit<T, 'desc'>>>;
   /** 버전이 있으면 목록·상세에는 버전 노출 제목이 보인다는 안내를 붙인다 */
   hasVersions?: boolean;
+  /** 대시보드 입장 방식의 현재 값 */
+  notionUrl?: NotionUrlValue;
+  savedNotionUrl?: string | null;
 }
 
 const ChallengeBasic = React.memo(
@@ -55,6 +60,8 @@ const ChallengeBasic = React.memo(
     defaultValue,
     setInput,
     hasVersions = false,
+    notionUrl,
+    savedNotionUrl,
   }: ChallengeBasicProps<T>) => {
     const onChange = (e: SelectChangeEvent) => {
       setInput((prev) => ({ ...prev, [e.target!.name]: e.target!.value }));
@@ -255,6 +262,13 @@ const ChallengeBasic = React.memo(
           placeholder="참여코드가 있을 때만 입력하세요 (없으면 비워두세요)"
           defaultValue={defaultValue?.chatPassword}
           onChange={onChange}
+        />
+        <ChallengeDashboardEntryField
+          value={notionUrl}
+          savedUrl={savedNotionUrl}
+          onChange={(value) =>
+            setInput((prev) => ({ ...prev, notionUrl: value }))
+          }
         />
       </div>
     );

@@ -8,12 +8,18 @@ import {
 import { ChallengeMentorList } from '@/api/mentor/mentorSchema';
 import {
   useGetChallengeQuery,
+  getChallengeNotionUrlQueryKey,
+  useChallengeNotionUrlQuery,
   useGetChallengeQueryKey,
   usePatchChallengeMutation,
 } from '@/api/program';
 import ChallengePreviewButton from '@/domain/admin/ChallengePreviewButton';
 import EditorApp from '@/common/lexical/EditorApp';
 import ChallengeBasic from '@/domain/admin/program/challenge/ChallengeBasic';
+import {
+  getNotionUrlError,
+  toNotionUrlPayload,
+} from '@/domain/admin/program/challenge/notionUrl';
 import ChallengeThemeColorField, {
   hasChallengeThemeColor,
 } from '@/domain/admin/program/challenge/ChallengeThemeColorField';
@@ -137,6 +143,8 @@ const ChallengeEdit: React.FC = () => {
     enabled: Boolean(challengeIdString),
     refetchOnWindowFocus: false,
   });
+  const { data: savedNotionUrl } =
+    useChallengeNotionUrlQuery(challengeIdString);
   const { data: challengeMentorData } =
     useAdminChallengeMentorListQuery(challengeIdString);
   const postMentorMutation = usePostAdminChallengeMentor();
@@ -273,6 +281,12 @@ const ChallengeEdit: React.FC = () => {
       }
     }
 
+    const notionUrlError = getNotionUrlError(input.notionUrl);
+    if (notionUrlError) {
+      snackbar(notionUrlError);
+      return;
+    }
+
     setLoading(true);
 
     let basicPriceInfo = defaultBasicPriceInfo;
@@ -355,6 +369,7 @@ const ChallengeEdit: React.FC = () => {
     const req: Parameters<typeof patchChallenge>[0] = {
       ...input,
       challengeId: Number(challengeIdString),
+      notionUrl: toNotionUrlPayload(input.notionUrl),
       desc: JSON.stringify(contentToSave),
       priceInfo: newPriceInfo,
       versionInfo: versionDrafts
@@ -386,6 +401,9 @@ const ChallengeEdit: React.FC = () => {
     }
     await client.invalidateQueries({
       queryKey: [useGetChallengeQueryKey, Number(challengeIdString)],
+    });
+    await client.invalidateQueries({
+      queryKey: getChallengeNotionUrlQueryKey(challengeIdString),
     });
     // 새로 추가한 버전의 id 는 다시 받은 상세에만 있다. 편집본을 버리고 상세를 보여준다
     setVersionDrafts(null);
@@ -509,6 +527,10 @@ const ChallengeEdit: React.FC = () => {
             defaultValue={challenge}
             setInput={setInput}
             hasVersions={(versionDrafts ?? challenge.versionList).length > 0}
+            notionUrl={
+              input.notionUrl === undefined ? savedNotionUrl : input.notionUrl
+            }
+            savedNotionUrl={savedNotionUrl}
           />
           <ImageUpload
             label="썸네일 이미지 업로드"

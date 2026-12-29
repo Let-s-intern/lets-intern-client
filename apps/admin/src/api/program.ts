@@ -4,7 +4,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { z } from 'zod';
 
+import axiosV2 from '@/utils/axiosV2';
 import { client } from '@/utils/client';
 import {
   ChallengeIdSchema,
@@ -247,6 +249,29 @@ export const useGetChallengeQuery = ({
     queryFn: async () => {
       const res = await axios.get(`/challenge/${challengeId}`);
       return getChallengeIdSchema.parse(res.data.data);
+    },
+  });
+};
+
+export const getChallengeNotionUrlQueryKey = (
+  challengeId: string | undefined,
+) => ['challenge-notion-url', challengeId];
+
+/**
+ * 대시보드 대신 이동할 노션 링크. 대시보드를 쓰는 챌린지면 null.
+ * 챌린지 상세 API 는 로그인 없이 열려서 링크를 싣지 않는다. 어드민 전용 API 로 따로 받는다
+ */
+export const useChallengeNotionUrlQuery = (challengeId: string | undefined) => {
+  return useQuery({
+    enabled: Boolean(challengeId),
+    refetchOnWindowFocus: false,
+    queryKey: getChallengeNotionUrlQueryKey(challengeId),
+    queryFn: async () => {
+      const res = await axiosV2.get(
+        `/admin/challenge/${challengeId}/notion-url`,
+      );
+      return z.object({ notionUrl: z.string().nullable() }).parse(res.data.data)
+        .notionUrl;
     },
   });
 };
