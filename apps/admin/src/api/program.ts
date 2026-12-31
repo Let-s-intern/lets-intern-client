@@ -257,9 +257,16 @@ export const getChallengeNotionUrlQueryKey = (
   challengeId: string | undefined,
 ) => ['challenge-notion-url', challengeId];
 
+export const challengeNotionUrlSchema = z.object({
+  /** 대시보드 대신 이동할 링크. 대시보드를 쓰는 챌린지면 null */
+  notionUrl: z.string().nullable(),
+  /** 인적성 플랫폼 상품 코드. 이 필드가 없는 이전 서버도 받는다 */
+  learningProductCode: z.string().nullish(),
+});
+
 /**
- * 대시보드 대신 이동할 노션 링크. 대시보드를 쓰는 챌린지면 null.
- * 챌린지 상세 API 는 로그인 없이 열려서 링크를 싣지 않는다. 어드민 전용 API 로 따로 받는다
+ * 대시보드 이동 링크와 인적성 플랫폼 상품 코드.
+ * 챌린지 상세 API 는 로그인 없이 열려서 이 값을 싣지 않는다. 어드민 전용 API 로 따로 받는다
  */
 export const useChallengeNotionUrlQuery = (challengeId: string | undefined) => {
   return useQuery({
@@ -270,8 +277,7 @@ export const useChallengeNotionUrlQuery = (challengeId: string | undefined) => {
       const res = await axiosV2.get(
         `/admin/challenge/${challengeId}/notion-url`,
       );
-      return z.object({ notionUrl: z.string().nullable() }).parse(res.data.data)
-        .notionUrl;
+      return challengeNotionUrlSchema.parse(res.data.data);
     },
   });
 };

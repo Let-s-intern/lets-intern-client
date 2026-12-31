@@ -28,6 +28,7 @@ import {
 import React from 'react';
 import SelectFormControl from '../ui/form/SelectFormControl';
 import ChallengeDashboardEntryField from './ChallengeDashboardEntryField';
+import LearningProductField from './LearningProductField';
 import { NotionUrlValue } from './notionUrl';
 
 interface ChallengeBasicProps<
@@ -52,6 +53,8 @@ interface ChallengeBasicProps<
   /** 대시보드 입장 방식의 현재 값 */
   notionUrl?: NotionUrlValue;
   savedNotionUrl?: string | null;
+  /** 인적성 플랫폼 상품의 현재 값 */
+  learningProductCode?: string | null;
 }
 
 const ChallengeBasic = React.memo(
@@ -62,6 +65,7 @@ const ChallengeBasic = React.memo(
     hasVersions = false,
     notionUrl,
     savedNotionUrl,
+    learningProductCode,
   }: ChallengeBasicProps<T>) => {
     const onChange = (e: SelectChangeEvent) => {
       setInput((prev) => ({ ...prev, [e.target!.name]: e.target!.value }));
@@ -268,6 +272,12 @@ const ChallengeBasic = React.memo(
           savedUrl={savedNotionUrl}
           onChange={(value) =>
             setInput((prev) => ({ ...prev, notionUrl: value }))
+          }
+        />
+        <LearningProductField
+          value={learningProductCode}
+          onChange={(value) =>
+            setInput((prev) => ({ ...prev, learningProductCode: value }))
           }
         />
       </div>

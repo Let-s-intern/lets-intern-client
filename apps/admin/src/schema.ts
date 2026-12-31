@@ -410,8 +410,10 @@ export type CreateChallengeReq = {
   deadline: string; // "2024-10-12T06:24:10.873"
   chatLink: string;
   chatPassword: string;
-  // 대시보드 대신 이동할 노션 링크. 빈 문자열·null 이면 대시보드를 쓴다
+  // 대시보드 대신 이동할 노션 또는 인적성 플랫폼 링크. 빈 문자열·null 이면 대시보드를 쓴다
   notionUrl?: string | null;
+  // 인적성 플랫폼 상품 코드(gsat). 생략은 변경 없음, 빈 문자열은 사용 안 함
+  learningProductCode?: string;
   challengeType: ChallengeType;
   // 프로그램 분류
   programTypeInfo: {
@@ -451,6 +453,8 @@ export type UpdateChallengeReq = {
   chatPassword?: string;
   // 생략은 변경 없음, 빈 문자열은 대시보드 사용으로 되돌리기
   notionUrl?: string | null;
+  // 인적성 플랫폼 상품 코드(gsat). 생략은 변경 없음, 빈 문자열은 사용 안 함
+  learningProductCode?: string;
   challengeType?: ChallengeType;
   isVisible?: boolean;
   programTypeInfo?: {

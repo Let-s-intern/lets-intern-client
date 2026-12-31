@@ -419,6 +419,7 @@ const ChallengeCreate: React.FC = () => {
             setInput={setInput}
             hasVersions={versions.length > 0}
             notionUrl={input.notionUrl ?? null}
+            learningProductCode={input.learningProductCode ?? null}
           />
           <ImageUpload
             label="썸네일 이미지 업로드"

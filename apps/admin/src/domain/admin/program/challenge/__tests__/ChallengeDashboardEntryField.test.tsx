@@ -16,16 +16,16 @@ describe('ChallengeDashboardEntryField', () => {
     render(<ChallengeDashboardEntryField value={null} onChange={() => {}} />);
 
     expect(screen.getByText('대시보드 사용')).toBeInTheDocument();
-    expect(screen.queryByLabelText('노션 링크')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('이동 링크')).not.toBeInTheDocument();
   });
 
-  it('노션으로 이동이면 저장된 링크를 보여준다', () => {
+  it('외부 페이지로 이동이면 저장된 링크를 보여준다', () => {
     render(<ChallengeDashboardEntryField value={URL} onChange={() => {}} />);
 
-    expect(screen.getByLabelText('노션 링크')).toHaveValue(URL);
+    expect(screen.getByLabelText('이동 링크')).toHaveValue(URL);
   });
 
-  it('노션을 고르면 저장된 링크로, 대시보드를 고르면 null 로 바뀐다', () => {
+  it('외부 페이지를 고르면 저장된 링크로, 대시보드를 고르면 null 로 바뀐다', () => {
     const onChange = vi.fn();
     const { rerender } = render(
       <ChallengeDashboardEntryField
@@ -34,7 +34,7 @@ describe('ChallengeDashboardEntryField', () => {
         onChange={onChange}
       />,
     );
-    choose('노션으로 이동');
+    choose('외부 페이지로 이동');
     expect(onChange).toHaveBeenLastCalledWith(URL);
 
     rerender(<ChallengeDashboardEntryField value={URL} onChange={onChange} />);
@@ -55,9 +55,18 @@ describe('ChallengeDashboardEntryField', () => {
 });
 
 describe('notionUrl', () => {
-  it.each([undefined, null, URL, 'https://www.notion.so/page-1', ` ${URL} `])(
-    '%s 는 저장할 수 있다',
-    (value) => expect(getNotionUrlError(value)).toBeNull(),
+  it.each([
+    undefined,
+    null,
+    URL,
+    'https://www.notion.so/page-1',
+    ` ${URL} `,
+    'https://gongchae.letscareer.co.kr',
+    'https://gongchae.letscareer.co.kr/',
+    'https://gongchae.letscareer.co.kr/gsat?from=lc',
+    'https://gongchae.letscareer.co.kr?from=lc',
+  ])('%s 는 저장할 수 있다', (value) =>
+    expect(getNotionUrlError(value)).toBeNull(),
   );
 
   it.each([
@@ -66,6 +75,14 @@ describe('notionUrl', () => {
     'http://a.notion.site/x',
     'https://evil.com/notion.site',
     'https://evilnotion.site/x',
+    'http://gongchae.letscareer.co.kr',
+    'https://www.letscareer.co.kr',
+    'https://a.gongchae.letscareer.co.kr',
+    'https://gongchae.letscareer.co.kr.evil.com',
+    'https://gongchae.letscareer.co.kr@evil.com',
+    'https://user@gongchae.letscareer.co.kr',
+    'https://gongchae.letscareer.co.kr:8443/gsat',
+    'https://evil.com/gongchae.letscareer.co.kr',
   ])('"%s" 는 저장할 수 없다', (value) =>
     expect(getNotionUrlError(value)).not.toBeNull(),
   );
