@@ -81,6 +81,7 @@ const toProgramCardConfig = (
     challengeVersionTitle,
     canChangeVersion,
     canUpgradePlan,
+    learningProductCode,
   } = application;
 
   const isChallenge = programType === 'CHALLENGE';
@@ -138,8 +139,10 @@ const toProgramCardConfig = (
       ? getReportThumbnail(reportType)
       : (programThumbnail ?? '');
 
+  // 인적성 플랫폼에서 수강하는 챌린지는 시작 전에도 들어가 둘러볼 수 있다.
   const isChallengeDashboardVisible =
-    pricePlanType !== 'LIGHT' && programStartDate?.isBefore(dayjs());
+    pricePlanType !== 'LIGHT' &&
+    (Boolean(learningProductCode) || programStartDate?.isBefore(dayjs()));
   const isDashboardVisible = isChallenge
     ? isChallengeDashboardVisible
     : isLive || isLiveMentoring;

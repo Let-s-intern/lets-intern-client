@@ -111,6 +111,32 @@ describe('toMypageApplicationCardConfig - 오픈채팅방', () => {
   });
 });
 
+describe('toMypageApplicationCardConfig - 시작 전 대시보드 입장 (LC-3798)', () => {
+  const beforeStart: MypageApplication = {
+    ...baseChallenge,
+    programStatusType: 'PREV',
+    programStartDate: dayjs().add(10, 'day'),
+    programEndDate: dayjs().add(30, 'day'),
+  };
+
+  it('인적성 플랫폼 챌린지는 시작 전에도 입장 버튼을 둔다', () => {
+    const config = toMypageApplicationCardConfig({
+      ...beforeStart,
+      learningProductCode: 'gsat',
+    });
+    expect(config.actionButton).toEqual({
+      label: '대시보드 입장',
+      href: '/challenge/1/100',
+    });
+  });
+
+  it('다른 챌린지는 지금처럼 시작 전에 버튼을 두지 않는다', () => {
+    expect(
+      toMypageApplicationCardConfig(beforeStart).actionButton,
+    ).toBeUndefined();
+  });
+});
+
 describe('LIVE_MENTORING 신청 카드', () => {
   const liveMentoringApplication: MypageApplication = {
     ...baseChallenge,

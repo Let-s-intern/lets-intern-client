@@ -18,7 +18,7 @@ export const challengeUserInfoSchema = z.object({
 
 export const challengeValidUserSchema = z.object({
   isAccessible: z.boolean().nullable(),
-  /** 대시보드 대신 이동할 노션 링크. 대시보드를 쓰는 챌린지면 없다 */
+  /** 대시보드 대신 이동할 노션 또는 인적성 플랫폼 링크. 대시보드를 쓰는 챌린지면 없다 */
   notionUrl: z.string().nullish(),
 });
 

@@ -143,8 +143,8 @@ const ChallengeEdit: React.FC = () => {
     enabled: Boolean(challengeIdString),
     refetchOnWindowFocus: false,
   });
-  const { data: savedNotionUrl } =
-    useChallengeNotionUrlQuery(challengeIdString);
+  const { data: savedEntry } = useChallengeNotionUrlQuery(challengeIdString);
+  const savedNotionUrl = savedEntry?.notionUrl;
   const { data: challengeMentorData } =
     useAdminChallengeMentorListQuery(challengeIdString);
   const postMentorMutation = usePostAdminChallengeMentor();
@@ -531,6 +531,10 @@ const ChallengeEdit: React.FC = () => {
               input.notionUrl === undefined ? savedNotionUrl : input.notionUrl
             }
             savedNotionUrl={savedNotionUrl}
+            learningProductCode={
+              input.learningProductCode ??
+              (savedEntry && (savedEntry.learningProductCode ?? null))
+            }
           />
           <ImageUpload
             label="썸네일 이미지 업로드"
