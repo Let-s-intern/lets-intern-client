@@ -11,6 +11,10 @@ import LoadingContainer from '@/common/loading/LoadingContainer';
 import { AsyncBoundary } from '@/common/boundary/AsyncBoundary';
 // [LETSCON] 현장 라이브 쿠폰 차단에만 쓴다. 행사 종료 후 아래 조건과 함께 지운다
 import { LETSCON_OFFLINE_LIVE_ID } from '@/domain/letscon/data/live';
+import {
+  buildPurchaseEntryPath,
+  usePurchaseWindow,
+} from '@/domain/challenge-purchase/utils/purchaseWindow';
 import { MEMBERSHIP_CHALLENGE_ID as LEGACY_MEMBERSHIP_CHALLENGE_ID } from '@/domain/membership-legacy/lib/membershipChallenge';
 import { MEMBERSHIP_CHALLENGE_ID } from '@/domain/membership/lib/membershipChallenge';
 import {
@@ -64,6 +68,8 @@ const PaymentInputContent = () => {
   const { isLoggedIn, isInitialized } = useAuthStore();
   const { isLoading, months, banks } = useInstallmentPayment();
   const patchUserMutation = usePatchUser();
+  // 외부 서비스가 연 구매 창이면 패스 권유를 빼고, 나갈 곳을 홈이 아니라 구매 창 첫 화면으로 둔다
+  const purchaseWindow = usePurchaseWindow();
 
   const {
     query: { data: program, isLoading: programLoading },
@@ -356,8 +362,15 @@ const PaymentInputContent = () => {
 
   const goHome = useCallback(() => {
     initProgramApplicationForm();
-    router.push('/');
-  }, [router]);
+    router.push(
+      purchaseWindow
+        ? buildPurchaseEntryPath(
+            purchaseWindow.productCode,
+            purchaseWindow.redirectUri,
+          )
+        : '/',
+    );
+  }, [purchaseWindow, router]);
 
   // 잘못된 접근이면 폼 대신 안내 다이얼로그만 렌더(program 로딩 여부와 무관하게 노출).
   // 확인 버튼·Escape 등 어떤 방식으로 닫혀도 잘못된 접근이므로 항상 홈으로 이동한다
@@ -509,6 +522,7 @@ const PaymentInputContent = () => {
             </div>
           </div>
           {programApplicationData.programType === 'challenge' &&
+            !purchaseWindow &&
             !isMembership &&
             !programApplicationData.membershipDiscount && (
               <PassUpgradeSection
@@ -545,6 +559,7 @@ const PaymentInputContent = () => {
         disabled={!isFormValid}
         floatingSlot={
           programApplicationData.programType === 'challenge' &&
+          !purchaseWindow &&
           !isMembership &&
           !programApplicationData.membershipDiscount ? (
             <PassFloatingBanner

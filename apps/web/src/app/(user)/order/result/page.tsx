@@ -10,6 +10,12 @@ import {
   getPaymentMethodLabel,
   paymentResultSearchParamsSchema,
 } from '@/data/getPaymentSearchParams';
+import PurchaseReturn from '@/domain/challenge-purchase/ui/PurchaseReturn';
+import {
+  buildPurchaseEntryPath,
+  readPurchaseWindow,
+  usePurchaseWindow,
+} from '@/domain/challenge-purchase/utils/purchaseWindow';
 import ApplicationSummaryCard from '@/domain/program/paymentSuccess/ApplicationSummaryCard';
 import DescriptionBox from '@/domain/program/paymentSuccess/DescriptionBox';
 import {
@@ -37,6 +43,8 @@ const PaymentResultContent = () => {
   const searchParams = useSearchParams();
   const router = useRouter();
   const queryClient = useQueryClient();
+  // 외부 서비스가 연 구매 창이면 대시보드 대신 그 서비스로 돌려보낸다 (LC-3800)
+  const purchaseWindow = usePurchaseWindow();
 
   const [result, setResult] = useState<PostApplicationResult | null | 'error'>(
     null,
@@ -73,8 +81,11 @@ const PaymentResultContent = () => {
     if (searchParams.get('postApplicationDone') === 'true') {
       // 즉시 리다이렉트 하면 알 수 없는 이유로 제대로 navigate 되지 않음. SSR 관련 이슈로 추정
       setTimeout(() => {
+        const opened = readPurchaseWindow();
         router.push(
-          `/program/${programApplicationData.programType}/${programApplicationData.programId}`,
+          opened
+            ? buildPurchaseEntryPath(opened.productCode, opened.redirectUri)
+            : `/program/${programApplicationData.programType}/${programApplicationData.programId}`,
         );
       }, 100);
       return;
@@ -188,13 +199,19 @@ const PaymentResultContent = () => {
     isVodPassSelected(programApplicationData) || vodPassResult != null;
 
   const returnLink = useMemo(() => {
+    if (purchaseWindow) {
+      return buildPurchaseEntryPath(
+        purchaseWindow.productCode,
+        purchaseWindow.redirectUri,
+      );
+    }
     const base = `/program/${programApplicationData.programType}/${programApplicationData.programId}`;
     if (!params) {
       return base;
     }
 
     return `${base}?${searchParams.toString()}`;
-  }, [params, searchParams]);
+  }, [params, purchaseWindow, searchParams]);
 
   const isChallenge = programApplicationData.programType === 'challenge';
   const paidAmount = Number(searchParams.get('amount'));
@@ -326,7 +343,12 @@ const PaymentResultContent = () => {
                       {getVodPassResultNotice(vodPassResult)}
                     </p>
                   )}
-                  {isSuccess ? (
+                  {isSuccess && purchaseWindow ? (
+                    <PurchaseReturn
+                      redirectUri={purchaseWindow.redirectUri}
+                      auto
+                    />
+                  ) : isSuccess ? (
                     <div className="flex w-full gap-3">
                       {dashboardHref ? (
                         <Link
@@ -358,24 +380,27 @@ const PaymentResultContent = () => {
                       다시 결제하기
                     </Link>
                   )}
-                  {isSuccess && isChallenge && programStartDate && (
-                    <div className="flex flex-col gap-2 rounded-[16px] border border-neutral-90 bg-neutral-95 px-5 py-6 md:px-7">
-                      <p className="flex items-center gap-1.5 text-xsmall16 font-bold text-neutral-0">
-                        <LuCheck
-                          className="h-5 w-5 text-primary"
-                          aria-hidden="true"
-                        />
-                        이렇게 시작해요!
-                      </p>
-                      <p className="text-xsmall14 text-neutral-30 md:text-xsmall16">
-                        {programStartDate.format('M/D(dd)')} 시작 안내를
-                        카톡으로 보내드려요.
-                        <br />
-                        상세 일정과 미션은 챌린지 대시보드에서 볼 수 있어요.
-                      </p>
-                    </div>
-                  )}
-                  {isSuccess && (
+                  {isSuccess &&
+                    !purchaseWindow &&
+                    isChallenge &&
+                    programStartDate && (
+                      <div className="flex flex-col gap-2 rounded-[16px] border border-neutral-90 bg-neutral-95 px-5 py-6 md:px-7">
+                        <p className="flex items-center gap-1.5 text-xsmall16 font-bold text-neutral-0">
+                          <LuCheck
+                            className="h-5 w-5 text-primary"
+                            aria-hidden="true"
+                          />
+                          이렇게 시작해요!
+                        </p>
+                        <p className="text-xsmall14 text-neutral-30 md:text-xsmall16">
+                          {programStartDate.format('M/D(dd)')} 시작 안내를
+                          카톡으로 보내드려요.
+                          <br />
+                          상세 일정과 미션은 챌린지 대시보드에서 볼 수 있어요.
+                        </p>
+                      </div>
+                    )}
+                  {isSuccess && !purchaseWindow && (
                     <Link
                       href="/program"
                       className="other_program self-center text-xsmall14 text-neutral-40 underline"
@@ -385,7 +410,7 @@ const PaymentResultContent = () => {
                   )}
                 </div>
                 {/* 챌린지 결제 성공 시 오른쪽에 올인원 패스 업셀. 대상이 아니면 카드가 비어 칸이 사라진다 */}
-                {isSuccess && isChallenge && (
+                {isSuccess && !purchaseWindow && isChallenge && (
                   <div className="w-full empty:hidden md:max-w-[484px] md:flex-1">
                     <PassUpsellCard
                       challengeId={programApplicationData.programId ?? 0}

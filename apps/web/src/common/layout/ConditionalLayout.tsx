@@ -5,6 +5,7 @@ import ChannelTalkBtn from '@/common/layout/channel/ChannelTalkBtn';
 import Footer from '@/common/layout/footer/Footer';
 import NavBar from '@/common/layout/header/NavBar';
 import { BIGFIRM_PATH } from '@/domain/bigfirm/data/links';
+import { usePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
 import { STATIC_PAGE_PATH_PREFIX } from '@/domain/static-page/paths';
 // [LETSCON] 행사 종료 후 아래 조건과 함께 지운다
 import { LETSCON_PATH } from '@/domain/letscon/data/links';
@@ -14,12 +15,21 @@ import MentorJoinLayout, {
 import { usePathname } from 'next/navigation';
 import React from 'react';
 
+/** 챌린지 구매 창이 지나는 기존 결제 화면 */
+const PURCHASE_STEP_PATHS = [
+  '/payment-input',
+  '/payment',
+  '/order/result',
+  '/order/fail',
+];
+
 interface ConditionalLayoutProps {
   children: React.ReactNode;
 }
 
 const ConditionalLayout = ({ children }: ConditionalLayoutProps) => {
   const pathname = usePathname();
+  const purchaseWindow = usePurchaseWindow();
   const isLoginPage = pathname === '/login';
   const isDarkPage = pathname.startsWith('/challenge/feedback-mentoring');
   const isCurationPage = pathname.startsWith('/curation');
@@ -44,11 +54,15 @@ const ConditionalLayout = ({ children }: ConditionalLayoutProps) => {
   // 오공고 마이페이지가 iframe 으로 넣는 구매한 가이드북 목록(LC-3677). 목록만 보이도록 빈 레이아웃이다.
   const isGuidebookListEmbedPage = pathname === '/guidebook/my';
 
+  // 인적성 플랫폼 등이 팝업으로 여는 챌린지 구매 창의 첫 화면(LC-3800)
+  const isChallengePurchasePage = pathname.startsWith('/purchase/challenge/');
+
   if (
     isSsoLoginPage ||
     isVodPassPurchasePage ||
     isGuidebookPurchasePage ||
-    isGuidebookListEmbedPage
+    isGuidebookListEmbedPage ||
+    isChallengePurchasePage
   ) {
     return <div>{children}</div>;
   }
@@ -95,11 +109,19 @@ const ConditionalLayout = ({ children }: ConditionalLayoutProps) => {
     );
   }
 
+  // 구매 창에서 온 결제 단계. 위처럼 따로 return 하면 children 이 다시 마운트돼 /order/result 가 신청을 두 번 보낸다.
+  // 구매 창 여부는 첫 렌더 뒤에 정해지므로, children 자리는 그대로 두고 둘레만 뺀다.
+  const isPurchaseStep =
+    purchaseWindow !== null && PURCHASE_STEP_PATHS.includes(pathname);
+
   return (
     <div>
-      <NavBar isLoginPage={isLoginPage} disableFixed={isCurationPage} />
+      {!isPurchaseStep && (
+        <NavBar isLoginPage={isLoginPage} disableFixed={isCurationPage} />
+      )}
       <div className="min-h-[31rem] w-full">{children}</div>
-      {!isLoginPage &&
+      {!isPurchaseStep &&
+        !isLoginPage &&
         !isDarkPage &&
         !isCurationPage &&
         (isAllInOnePassDashboard ? (
@@ -109,8 +131,10 @@ const ConditionalLayout = ({ children }: ConditionalLayoutProps) => {
         ) : (
           <Footer />
         ))}
-      {!isLoginPage && !isCurationPage && <ChannelTalkBtn />}
-      {!isLoginPage && !isCurationPage && <BottomNavBarWithPathname />}
+      {!isPurchaseStep && !isLoginPage && !isCurationPage && <ChannelTalkBtn />}
+      {!isPurchaseStep && !isLoginPage && !isCurationPage && (
+        <BottomNavBarWithPathname />
+      )}
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 
 let mockPathname = '/';
 jest.mock('next/navigation', () => ({
@@ -28,6 +29,11 @@ jest.mock('@/store/useAuthStore', () => ({
   default: (selector: (s: typeof mockAuth) => unknown) => selector(mockAuth),
 }));
 
+import { savePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
+import {
+  initProgramApplicationForm,
+  setProgramApplicationForm,
+} from '@/store/useProgramStore';
 import ConditionalLayout from './ConditionalLayout';
 
 describe('ConditionalLayout — /sso/login (LC-3208)', () => {
@@ -209,5 +215,76 @@ describe('ConditionalLayout — 시즌 이벤트 (LC-3767)', () => {
     );
 
     expect(screen.getByTestId('footer')).toBeInTheDocument();
+  });
+});
+
+describe('ConditionalLayout — 챌린지 구매 창 (LC-3800)', () => {
+  const onMount = jest.fn();
+  const Child = () => {
+    useEffect(() => {
+      onMount();
+    }, []);
+    return <div data-testid="step" />;
+  };
+  const renderLayout = () =>
+    render(
+      <ConditionalLayout>
+        <Child />
+      </ConditionalLayout>,
+    );
+  const openWindow = () =>
+    savePurchaseWindow({
+      productCode: 'gsat',
+      redirectUri: 'https://gongchae.letscareer.co.kr/auth/callback',
+      challengeId: 505,
+    });
+
+  beforeEach(() => {
+    onMount.mockClear();
+    window.sessionStorage.clear();
+    initProgramApplicationForm();
+  });
+
+  it('구매 창 첫 화면은 둘레 없이 그린다', () => {
+    mockPathname = '/purchase/challenge/gsat';
+    renderLayout();
+    expect(screen.queryByTestId('navbar')).not.toBeInTheDocument();
+  });
+
+  it.each(['/payment-input', '/payment', '/order/result', '/order/fail'])(
+    '고른 챌린지를 결제하는 %s 에서는 둘레를 뺀다',
+    (path) => {
+      mockPathname = path;
+      openWindow();
+      setProgramApplicationForm({ programType: 'challenge', programId: 505 });
+      renderLayout();
+      expect(screen.queryByTestId('navbar')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('footer')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('bottom-nav')).not.toBeInTheDocument();
+    },
+  );
+
+  it('같은 탭에서 다른 프로그램을 결제하면 평소 화면이다', () => {
+    mockPathname = '/payment-input';
+    openWindow();
+    setProgramApplicationForm({ programType: 'challenge', programId: 999 });
+    renderLayout();
+    expect(screen.getByTestId('navbar')).toBeInTheDocument();
+  });
+
+  it('둘레가 빠질 때 결제 화면을 다시 마운트하지 않는다 — 신청이 두 번 나가지 않아야 한다', () => {
+    mockPathname = '/order/result';
+    setProgramApplicationForm({ programType: 'challenge', programId: 505 });
+    const view = renderLayout();
+    expect(screen.getByTestId('navbar')).toBeInTheDocument();
+
+    openWindow();
+    view.rerender(
+      <ConditionalLayout>
+        <Child />
+      </ConditionalLayout>,
+    );
+    expect(screen.queryByTestId('navbar')).not.toBeInTheDocument();
+    expect(onMount).toHaveBeenCalledTimes(1);
   });
 });
