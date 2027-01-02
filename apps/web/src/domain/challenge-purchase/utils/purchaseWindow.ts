@@ -1,12 +1,11 @@
 import useProgramStore from '@/store/useProgramStore';
 import { useSyncExternalStore } from 'react';
+import { isProductCode } from './purchasePath';
 
 // 인적성 플랫폼 등 외부 서비스가 팝업으로 여는 챌린지 구매 창(LC-3800).
 // 결제 단계는 기존 화면(/payment-input, /payment, /order/*)을 그대로 쓰므로, 구매 창에서 왔다는 표시를
 // 그 창에만 남는 sessionStorage 에 둔다. 토스에 다녀와도 같은 창이면 남아 있다.
 const STORAGE_KEY = 'challengePurchaseWindow';
-
-export const REDIRECT_URI_PARAM = 'redirect_uri';
 
 export interface PurchaseWindow {
   productCode: string;
@@ -14,18 +13,6 @@ export interface PurchaseWindow {
   redirectUri: string;
   challengeId: number;
 }
-
-export const isProductCode = (value: string) =>
-  /^[a-z0-9_-]{1,50}$/i.test(value);
-
-export const buildPurchaseEntryPath = (
-  productCode: string,
-  redirectUri: string | null,
-) => {
-  const path = `/purchase/challenge/${productCode}`;
-  if (!redirectUri) return path;
-  return `${path}?${new URLSearchParams({ [REDIRECT_URI_PARAM]: redirectUri })}`;
-};
 
 const readRaw = () => {
   try {

@@ -15,8 +15,8 @@ import { useProductChallengesQuery, usePurchaseChallengeQuery } from '../api';
 import {
   buildPurchaseEntryPath,
   REDIRECT_URI_PARAM,
-  savePurchaseWindow,
-} from '../utils/purchaseWindow';
+} from '../utils/purchasePath';
+import { savePurchaseWindow } from '../utils/purchaseWindow';
 import PurchaseReturn from './PurchaseReturn';
 
 const Notice = ({ children }: { children: ReactNode }) => (

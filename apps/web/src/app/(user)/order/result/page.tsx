@@ -11,8 +11,8 @@ import {
   paymentResultSearchParamsSchema,
 } from '@/data/getPaymentSearchParams';
 import PurchaseReturn from '@/domain/challenge-purchase/ui/PurchaseReturn';
+import { buildPurchaseEntryPath } from '@/domain/challenge-purchase/utils/purchasePath';
 import {
-  buildPurchaseEntryPath,
   readPurchaseWindow,
   usePurchaseWindow,
 } from '@/domain/challenge-purchase/utils/purchaseWindow';

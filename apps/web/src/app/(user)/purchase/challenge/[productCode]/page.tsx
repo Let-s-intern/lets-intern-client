@@ -1,5 +1,5 @@
 import ChallengePurchaseView from '@/domain/challenge-purchase/ui/ChallengePurchaseView';
-import { isProductCode } from '@/domain/challenge-purchase/utils/purchaseWindow';
+import { isProductCode } from '@/domain/challenge-purchase/utils/purchasePath';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';

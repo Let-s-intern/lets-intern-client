@@ -11,10 +11,8 @@ import LoadingContainer from '@/common/loading/LoadingContainer';
 import { AsyncBoundary } from '@/common/boundary/AsyncBoundary';
 // [LETSCON] 현장 라이브 쿠폰 차단에만 쓴다. 행사 종료 후 아래 조건과 함께 지운다
 import { LETSCON_OFFLINE_LIVE_ID } from '@/domain/letscon/data/live';
-import {
-  buildPurchaseEntryPath,
-  usePurchaseWindow,
-} from '@/domain/challenge-purchase/utils/purchaseWindow';
+import { buildPurchaseEntryPath } from '@/domain/challenge-purchase/utils/purchasePath';
+import { usePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
 import { MEMBERSHIP_CHALLENGE_ID as LEGACY_MEMBERSHIP_CHALLENGE_ID } from '@/domain/membership-legacy/lib/membershipChallenge';
 import { MEMBERSHIP_CHALLENGE_ID } from '@/domain/membership/lib/membershipChallenge';
 import {

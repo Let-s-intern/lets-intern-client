@@ -2,10 +2,8 @@
 
 import { useProgramQuery } from '@/api/program';
 import { paymentFailSearchParamsSchema } from '@/data/getPaymentSearchParams';
-import {
-  buildPurchaseEntryPath,
-  usePurchaseWindow,
-} from '@/domain/challenge-purchase/utils/purchaseWindow';
+import { buildPurchaseEntryPath } from '@/domain/challenge-purchase/utils/purchasePath';
+import { usePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
 import PaymentInfoRow from '@/domain/program/paymentSuccess/PaymentInfoRow';
 import ProgramCard from '@/domain/program/ProgramCard';
 import useProgramStore from '@/store/useProgramStore';
