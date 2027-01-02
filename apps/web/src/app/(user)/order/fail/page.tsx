@@ -2,6 +2,8 @@
 
 import { useProgramQuery } from '@/api/program';
 import { paymentFailSearchParamsSchema } from '@/data/getPaymentSearchParams';
+import { buildPurchaseEntryPath } from '@/domain/challenge-purchase/utils/purchasePath';
+import { usePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
 import PaymentInfoRow from '@/domain/program/paymentSuccess/PaymentInfoRow';
 import ProgramCard from '@/domain/program/ProgramCard';
 import useProgramStore from '@/store/useProgramStore';
@@ -15,6 +17,7 @@ import { useMemo } from 'react';
 const PaymentFailContent = () => {
   const { data: programApplicationData } = useProgramStore();
   const searchParams = useSearchParams();
+  const purchaseWindow = usePurchaseWindow();
 
   const params = useMemo(() => {
     const obj = searchParamsToObject(searchParams);
@@ -64,6 +67,12 @@ const PaymentFailContent = () => {
   }
 
   const returnLink = useMemo(() => {
+    if (purchaseWindow) {
+      return buildPurchaseEntryPath(
+        purchaseWindow.productCode,
+        purchaseWindow.redirectUri,
+      );
+    }
     const base = `/program/${programApplicationData.programType}/${programApplicationData.programId}`;
     if (!params) {
       return base;
@@ -71,7 +80,7 @@ const PaymentFailContent = () => {
     const urlSearchParams = new URLSearchParams();
     urlSearchParams.set('contentIndex', 'pay');
     return `${base}?${urlSearchParams.toString()}`;
-  }, [params, programApplicationData]);
+  }, [params, programApplicationData, purchaseWindow]);
 
   return (
     <div className="mx-auto max-w-5xl px-5" data-program-text={programTitle}>

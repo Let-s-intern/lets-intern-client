@@ -54,6 +54,7 @@ import useProgramStore, {
   initProgramApplicationForm,
   setProgramApplicationForm,
 } from '@/store/useProgramStore';
+import { savePurchaseWindow } from '@/domain/challenge-purchase/utils/purchaseWindow';
 import PaymentResult from './page';
 
 const FORM = {
@@ -323,5 +324,42 @@ describe('order/result 화면', () => {
     expect(
       screen.queryByText(/결제 내역을 확인해 주세요/),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('챌린지 구매 창에서 온 결제 (LC-3800)', () => {
+  const REDIRECT_URI = 'https://gongchae.letscareer.co.kr/auth/callback';
+
+  beforeEach(() => {
+    savePurchaseWindow({
+      productCode: 'gsat',
+      redirectUri: REDIRECT_URI,
+      challengeId: 406,
+    });
+    seed(false, 70000);
+    mockSearch = TOSS_QUERY(70000);
+  });
+  afterEach(() => window.sessionStorage.clear());
+
+  it('성공하면 대시보드와 다른 프로그램 링크 대신 돌아가기만 보인다', async () => {
+    postMock.mockResolvedValue(SUCCESS_RESPONSE);
+    renderPage();
+
+    expect(
+      await screen.findByRole('button', { name: '강의실로 돌아가기' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('다른 프로그램 둘러보기')).toBeNull();
+    expect(screen.queryByText('결제 내역 확인하기')).toBeNull();
+  });
+
+  it('실패하면 구매 창 첫 화면으로 돌아가 다시 결제한다', async () => {
+    postMock.mockRejectedValue(apiError(400, 'INVALID_PRICE'));
+    renderPage();
+
+    const link = await screen.findByRole('link', { name: '다시 결제하기' });
+    expect(link).toHaveAttribute(
+      'href',
+      `/purchase/challenge/gsat?redirect_uri=${encodeURIComponent(REDIRECT_URI)}`,
+    );
   });
 });
